@@ -1,0 +1,5 @@
+{%- assign t = site.data.i18n[page.lang] | default: site.data.i18n.en -%}
+{%- if page.created -%}
+<span class="date-created">{{ t.created }} <time datetime="{{ page.created | date_to_xmlschema }}">{% include date.html date=page.created format=include.format %}</time></span>
+<span class="date-updated">{{ t.updated }} <time datetime="{{ page.updated | date_to_xmlschema }}">{% include date.html date=page.updated format=include.format %}</time></span>
+{%- endif -%}

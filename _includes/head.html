@@ -1,0 +1,29 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>
+  // Set the theme before paint to avoid a flash.
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem("theme"); } catch (e) {}
+    if (!t) t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", t);
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="{{ '/assets/css/main.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✦</text></svg>">
+{% if page.hidden %}<meta name="robots" content="noindex">{% endif %}
+{% feed_meta %}
+{%- if page.lang and page.lang != site.lang %}
+<link type="application/atom+xml" rel="alternate" href="{{ '/' | append: page.lang | append: '/feed.xml' | absolute_url }}" title="{{ site.title }} ({{ site.data.i18n[page.lang].name }})">
+{%- endif %}
+{%- if page.versions.size > 1 %}
+{%- for v in page.versions %}
+<link rel="alternate" hreflang="{{ v.lang }}" href="{{ v.url | absolute_url }}">
+{%- endfor %}
+<link rel="alternate" hreflang="x-default" href="{{ page.versions.first.url | absolute_url }}">
+{%- endif %}
+{% seo %}

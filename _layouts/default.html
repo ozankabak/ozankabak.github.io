@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="{{ page.lang | default: site.lang | default: 'en' }}">
+<head>
+  {% include head.html %}
+</head>
+<body>
+  <div class="wrap">
+    {% include header.html %}
+    <main>
+      {{ content }}
+      {% if page.created and page.collection != "posts" %}<p class="page-dates">{% include page-dates.html %}</p>{% endif %}
+    </main>
+    {% include footer.html %}
+  </div>
+</body>
+</html>

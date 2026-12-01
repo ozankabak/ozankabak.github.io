@@ -1,0 +1,12 @@
+<footer class="site-footer">
+  <span>© {{ site.time | date: "%Y" }} {{ site.author.name }}</span>
+  {% include social.html %}
+</footer>
+<script>
+  document.querySelector(".theme-toggle").addEventListener("click", function () {
+    var root = document.documentElement;
+    var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("theme", next); } catch (e) {}
+  });
+</script>

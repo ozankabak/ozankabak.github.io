@@ -1,0 +1,18 @@
+{%- comment -%}
+  EN / TR switch on posts that have a translation. _plugins/translations.rb
+  fills page.versions (every language of this post, English first).
+  Renders nothing when the post has no translation.
+{%- endcomment -%}
+{%- if page.versions.size > 1 -%}
+{%- assign t = site.data.i18n[page.lang] | default: site.data.i18n.en -%}
+<nav class="lang-switch" aria-label="{{ t.switch_label }}">
+  {%- for v in page.versions -%}
+  {%- assign name = site.data.i18n[v.lang].name | default: v.lang -%}
+  {%- if v.lang == page.lang %}
+  <span aria-current="page" lang="{{ v.lang }}" title="{{ name }}">{{ v.lang | upcase }}</span>
+  {%- else %}
+  <a href="{{ v.url | relative_url }}" hreflang="{{ v.lang }}" lang="{{ v.lang }}" title="{{ name }}">{{ v.lang | upcase }}</a>
+  {%- endif -%}
+  {%- endfor %}
+</nav>
+{%- endif -%}

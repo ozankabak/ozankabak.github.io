@@ -1,0 +1,11 @@
+{%- comment -%}
+  A date in the current page's language.
+  Usage: {% include date.html date=page.created %}  (optional: format="%b %-d")
+{%- endcomment -%}
+{%- assign t = site.data.i18n[page.lang] | default: site.data.i18n.en -%}
+{%- assign fmt = include.format | default: t.date_format -%}
+{%- if t.months.size > 0 and fmt contains "%B" -%}
+  {%- assign m = include.date | date: "%-m" | minus: 1 -%}
+  {%- assign fmt = fmt | replace: "%B", t.months[m] -%}
+{%- endif -%}
+{{- include.date | date: fmt -}}

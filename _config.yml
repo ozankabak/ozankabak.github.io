@@ -1,0 +1,82 @@
+title: Mehmet Ozan Kabak
+description: >-
+  Writing about algorithms, math, AI or whatever else I'm thinking about or learning these days.
+url: https://ozankabak.github.io
+baseurl: ""
+lang: en
+
+author:
+  name: Mehmet Ozan Kabak
+  bio: >-
+    I like thinking about algorithms, AI, math, physics and start-ups, among other things.
+    This is where I keep projects, notes, essays and the occasional deep dive.
+  ai_note: >-
+    A note on AI usage: the ideas and arguments here are mine, but AI does much of the drafting.
+  email: ""
+  location: ""
+
+# Links shown on the home page and in the footer:
+social:
+  github: ozankabak
+  linkedin: mehmet-ozan-kabak
+  x: MehmetOzanKabak
+  mastodon: ""
+
+# Header navigation:
+nav:
+  - title: Blog
+    url: /blog/
+  - title: About
+    url: /about/
+
+# How many posts to list on the home page:
+home_posts: 5
+
+# Resume: _plugins/resume.rb compiles `source` (LaTeX) to a PDF at `url` on
+# every build, without the private contact lines in resume/contact.tex.
+resume:
+  source: resume/Mehmet Ozan Kabak Resume.tex
+  url: /assets/files/mehmet-ozan-kabak-resume.pdf
+
+# ----------------------------------------
+# Build settings (Jekyll 4, built by .github/workflows/pages.yml)
+# ----------------------------------------
+markdown: kramdown
+kramdown:
+  input: GFM
+  syntax_highlighter: rouge
+permalink: /blog/:year/:title/
+timezone: US/Pacific
+
+plugins:
+  - jekyll-feed
+  - jekyll-seo-tag
+  - jekyll-sitemap
+
+feed:
+  path: feed.xml
+  collections:
+    tr_posts:              # Turkish posts (_posts/tr/) get their own feed
+      path: /tr/feed.xml
+
+# Languages posts are translated into. A file in _posts/tr/ with the same name
+# as one in _posts/ is that post's Turkish version. They're kept out of the
+# English lists and feed (see "Translations" in the README and
+# _plugins/translations.rb). Each language also needs a `defaults` entry below.
+translations: [tr]
+
+defaults:
+  - scope: { path: "", type: posts }
+    values: { layout: post }
+  - scope: { path: "_posts/tr", type: posts }
+    values: { lang: tr, locale: tr_TR, permalink: "/tr/blog/:year/:title/" }
+  - scope: { path: "" }
+    values: { layout: page }
+
+exclude:
+  - README.md
+  - Gemfile
+  - Gemfile.lock
+  - vendor
+  - .bundle
+  - resume   # LaTeX source; only publish the built PDF

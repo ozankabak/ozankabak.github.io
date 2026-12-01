@@ -1,0 +1,76 @@
+<svg class="figure-svg" viewBox="0 0 720 400" role="img" aria-labelledby="fsmtr-title fsmtr-desc" xmlns="http://www.w3.org/2000/svg">
+  <title id="fsmtr-title">Sonlu durum makinesi olarak ajan harness'ı</title>
+  <desc id="fsmtr-desc">Dört durum: THINKING, TOOL_EXECUTION, ERROR_RECOVERY ve SUSPENDED. Ajanın durumu (notlar, çıktılar, sohbet kaydı, depolama) her adımda THINKING'in bağlamına yazılır. THINKING araç çağrılarını TOOL_EXECUTION'a gönderir, o da sonuçları geri döndürür. LLM hataları, geçersiz depolama anahtarları ve araç hataları ERROR_RECOVERY'ye gider; bu durum ya hatayı THINKING'e geri besler ya da SUSPENDED'a geçip vazgeçer. THINKING işi bitince, vazgeçince ya da kullanıcıya soru sorunca SUSPENDED'a geçer.</desc>
+  <defs>
+    <marker id="fsmtr-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" style="fill: var(--muted)"/>
+    </marker>
+    <marker id="fsmtr-arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" style="fill: var(--accent)"/>
+    </marker>
+  </defs>
+  <style>
+    .figure-svg { font-family: var(--font); }
+    .figure-svg text { fill: var(--text); }
+    .fsm-state { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+    .fsm-main { fill: var(--accent-soft); stroke: var(--accent); }
+    .figure-svg .fsm-name { font: 600 13px var(--mono); letter-spacing: .02em; }
+    .fsm-edge { fill: none; stroke: var(--muted); stroke-width: 1.5; marker-end: url(#fsmtr-arrow); }
+    .fsm-render { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 5 4; marker-end: url(#fsmtr-arrow-accent); }
+    .fsm-label { font-size: 12.5px; }
+    .figure-svg .fsm-label { fill: var(--muted); }
+    .fsm-panel { fill: none; stroke: var(--border); stroke-width: 1.5; stroke-dasharray: 4 4; }
+    .figure-svg .fsm-panel-title { font-size: 12px; font-weight: 600; letter-spacing: .08em; fill: var(--muted); }
+    .fsm-item { font-size: 13px; }
+  </style>
+
+  <!-- Agent state, rendered into context -->
+  <rect class="fsm-panel" x="20" y="28" width="160" height="128" rx="10"/>
+  <text class="fsm-panel-title" x="36" y="52">AJAN DURUMU</text>
+  <text class="fsm-item" x="36" y="78">Notlar</text>
+  <text class="fsm-item" x="36" y="100">Çıktılar</text>
+  <text class="fsm-item" x="36" y="122">Sohbet kaydı</text>
+  <text class="fsm-item" x="36" y="144">Depolama (anahtarlar)</text>
+  <path class="fsm-render" d="M180,92 L246,92"/>
+  <text class="fsm-label" x="186" y="82">her adımda</text>
+  <text class="fsm-label" x="186" y="112">eklenir</text>
+
+  <!-- States -->
+  <rect class="fsm-state fsm-main" x="250" y="66" width="150" height="52" rx="10"/>
+  <text class="fsm-name" x="325" y="97" text-anchor="middle">THINKING</text>
+  <rect class="fsm-state" x="520" y="66" width="180" height="52" rx="10"/>
+  <text class="fsm-name" x="610" y="97" text-anchor="middle">TOOL_EXECUTION</text>
+  <rect class="fsm-state" x="400" y="276" width="180" height="52" rx="10"/>
+  <text class="fsm-name" x="490" y="307" text-anchor="middle">ERROR_RECOVERY</text>
+  <rect class="fsm-state" x="110" y="276" width="150" height="52" rx="10"/>
+  <text class="fsm-name" x="185" y="307" text-anchor="middle">SUSPENDED</text>
+
+  <!-- Entry -->
+  <path class="fsm-edge" d="M325,16 L325,62"/>
+  <text class="fsm-label" x="333" y="38">kullanıcı mesajı</text>
+
+  <!-- THINKING <-> TOOL_EXECUTION -->
+  <path class="fsm-edge" d="M400,82 L516,82"/>
+  <text class="fsm-label" x="458" y="74" text-anchor="middle">araç çağrıları</text>
+  <path class="fsm-edge" d="M520,104 L404,104"/>
+  <text class="fsm-label" x="462" y="124" text-anchor="middle">sonuçlar</text>
+
+  <!-- Into ERROR_RECOVERY -->
+  <path class="fsm-edge" d="M610,118 L536,272"/>
+  <text class="fsm-label" x="590" y="184">geçersiz anahtar,</text>
+  <text class="fsm-label" x="590" y="200">araç hatası</text>
+  <path class="fsm-edge" d="M355,118 L460,272"/>
+  <text class="fsm-label" x="412" y="168">LLM hatası</text>
+
+  <!-- Out of ERROR_RECOVERY -->
+  <path class="fsm-edge" d="M430,276 L328,122"/>
+  <text class="fsm-label" x="390" y="226" text-anchor="end">hata geri beslenir,</text>
+  <text class="fsm-label" x="390" y="242" text-anchor="end">yeniden dene</text>
+  <path class="fsm-edge" d="M400,302 L264,302"/>
+  <text class="fsm-label" x="332" y="294" text-anchor="middle">vazgeç</text>
+  <text class="fsm-label" x="332" y="346" text-anchor="middle">(kurtarılamaz ya da çok fazla hata)</text>
+
+  <!-- THINKING -> SUSPENDED -->
+  <path class="fsm-edge" d="M285,118 L205,272"/>
+  <text class="fsm-label" x="62" y="210">bitir, vazgeç</text>
+  <text class="fsm-label" x="62" y="226">ya da kullanıcıya sor</text></svg>

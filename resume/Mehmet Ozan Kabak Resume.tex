@@ -1,0 +1,98 @@
+% LaTeX resume using res.cls
+\documentclass[line, margin]{res}
+\setlength{\topmargin}{-1.25cm}
+\setlength{\textheight}{25.75cm}
+\usepackage{xcolor}
+\definecolor{linkblue}{rgb}{0.1,0.2,0.55}
+\usepackage[colorlinks=true,urlcolor=linkblue,linkcolor=linkblue]{hyperref}
+\sectionskip=2.5ex plus 1ex minus -.2ex % tighter than res.cls default (3.5ex) to fit two pages
+\begin{document}
+\name{Mehmet Ozan Kabak}
+% Contact lines (address, phone, email) live in contact.tex, which is gitignored.
+% The website build defines \PublicResume and leaves them out, so the public PDF
+% has no contact details. Compiling this file yourself includes them.
+\ifdefined\PublicResume\else\InputIfFileExists{contact.tex}{}{}\fi
+
+\begin{resume}
+
+\section{Summary}
+Two-time founder with an academic background (Stanford EE Ph.D.) who builds systems that make computation trustworthy: exact query engines, ML compilers, and agent harnesses for verifiable domains. Production experience across three safety-related approaches: content-safety classifiers, AI control for agents, and verifiable execution for agents. \href{https://datafusion.apache.org/}{Apache DataFusion} PMC member; granted ML-compiler patent.
+
+\section{Work Experience}
+{\sl Co-founder and CEO} \hfill January 2022 -- November 2026 \\
+Synnada Inc. (raised \$4.3M; team of up to 13; wound down in 2026)
+\begin{itemize}
+\item Made Synnada a main contributor to Apache DataFusion, building streaming execution features (e.g. \href{https://synnada.medium.com/general-purpose-stream-joins-via-pruning-symmetric-hash-joins-94cc69a4847}{pruning symmetric hash joins}, \href{https://synnada.medium.com/running-windowing-queries-in-stream-processing-93068d3a5}{streaming window queries}) and leading an \href{https://github.com/apache/datafusion/pull/16217}{overhaul of its equivalence and ordering system}. Co-authored the DataFusion SIGMOD 2024 paper; became a PMC member and coached teammates onto the PMC.
+\item Led Aras, Synnada's streaming-first DataFusion extension: plain SQL over static data and Kafka/Kinesis streams, with \href{https://synnada.medium.com/the-sliding-window-hash-join-algorithm-efficiently-joining-infinite-streams-with-order-preservation-379d115c8499}{order-preserving sliding window joins}, checkpointing, watermarks, cost-based join ordering, and novel \emph{aggregative joins} (similar to groupjoins) for cheap, bounded-memory aggregate-over-join queries.
+\item Designed Mithril, a composable ML compiler that optimizes one logical model and lowers it to standalone, readable code for JAX, PyTorch, NumPy, MLX, GGML, C and CUDA, generating gradients where a backend has none; symbolic shape inference, unified model/data parallelism. U.S. Patent 12,705,037 B1.
+\item Designed Agentia, an agent harness that treats the model as an untrusted generator: it derives a conflict structure from model-proposed tool calls, admits a compatible subset under a deterministic execution plan, rejects the rest with actionable reasons, and corrects looping agents. Tools pass Python objects by reference; a cacheable prefix and small state tail avoid compaction.
+\item Built Recurse, a serverless platform for hosting custom agents for verification-driven work (design-space search, performance tuning, artifact generation). Coding agents typically supply a prompt, typed Python tools and independent verifiers; the harness runs the agent, executes tool calls in parallel and iterates on measurements until a check accepts a result. Agents deploy as MCP servers.
+\end{itemize}
+{\sl Senior Software Engineer} \hfill July 2020 -- December 2021 \\
+Meta Platforms Inc. (f.k.a. Facebook Inc.), New York, NY
+\begin{itemize}
+\item Instagram Signals and Insights Platform (IGSP), the hub for ML signals that detect policy-violating content: worked on classifier evaluation across heterogeneous datasets, and shipped Online Score Distribution Tracking (OSDT), which applies conformal prediction to live scores to detect when a classifier drifts.
+\item Content Interest Graph (CIG): developed a Bayesian method that pools several labelers per item to learn both soft labels and each labeler's accuracy.
+\item Instagram Reels: designed a knob in Reels ranking that trades content diversity off against content already known to interest each user.
+\end{itemize}
+{\sl Founder} \hfill May 2019 -- December 2021 \\
+Gordius Technologies Inc., New York, NY
+\begin{itemize}
+\item Built an ML-driven market-making system trading across multiple currencies and exchanges, on streaming-first data/ML infrastructure for real-time feeds.
+\end{itemize}
+{\sl Staff Software Engineer} \hfill November 2018 -- March 2019 \\
+Naver Labs Inc., Berkeley, CA
+\begin{itemize}
+\item Worked on SLAM for safety-critical autonomous urban air vehicles.
+\end{itemize}
+{\sl Member of the Technical Staff} \hfill January 2016 -- November 2018 \\
+OptumSoft Inc., Menlo Park, CA
+\begin{itemize}
+\item Developed analytics modules for OptumSoft's SaaS IoT platform for industrial monitoring and control: time-series analysis, anomaly detection, and fault detection and diagnosis through semi-supervised and unsupervised machine learning. Also worked on the in-house time-series data management technology.
+\end{itemize}
+{\sl Software Engineer} \hfill Summer 2014 -- January 2016 \\
+Striim Inc., Palo Alto, CA
+\begin{itemize}
+\item Designed and implemented machine learning and predictive analytics modules for Striim's streaming data integration platform: online (incremental) algorithms and data structures for time-series forecasting, classification, recommendation, clustering and hyper-parameter optimization.
+\end{itemize}
+{\sl Research Assistant} \hfill Fall 2011 -- Fall 2014 \\
+Mark Horowitz Research Group, Electrical Engineering Dept., Stanford University, CA
+\begin{itemize}
+\item Applied non-linear optimization and equation-solving algorithms to electrical engineering problems, including optimization-based analog/RF circuit design and circuits with provably guaranteed start-up behavior.
+\item \emph{Thesis:} \href{https://purl.stanford.edu/bq661ps6144}{Analog Circuit Start-up Behavior Analysis: An Interval Arithmetic Based Approach} (advisor: Mark Horowitz). Prototyped as an industrial tool at Texas Instruments' Analog EDA Group (internship, Summer 2012).
+\end{itemize}
+{\sl Earlier} \hfill 2005 -- 2011 \\
+Stanford, Ada Poon Group: wireless power transfer for biomedical applications (2009--2011); Google Summer of Code (2008); CERN, ALICE data acquisition (2005).
+
+\section{Publications and Patents}
+A. Lamb, Y. Shen, D. Heres, J. Chakraborty, {\bf M. O. Kabak}, L.-C. Hsieh, C. Sun. \href{https://doi.org/10.1145/3626246.3653368}{\sl Apache Arrow DataFusion: A Fast, Embeddable, Modular Analytic Query Engine.} SIGMOD 2024 (Industrial Track). \\[3pt]
+{\bf M. O. Kabak}. \href{https://patents.google.com/patent/US12705037B1/en}{\sl Systems and methods for deployments of machine learning models for multiple software frameworks, hardware targets, parallelization and distribution modes.} U.S. Patent 12,705,037 B1, granted August 2026; continuation pending. \\[3pt]
+{\bf M. O. Kabak}. {\sl Implementing virtual agents featuring constraint-based execution and signature-based supervision of tool invocations.} U.S. utility patent application (Agentia), pending.
+
+\section{Research Projects}
+{\sl Robust optimization algorithms}: Improving training stability through bracketing line searches via cubic-proxy/Aitken acceleration and conjugate gradients, with arbitrary-precision evaluation and a 103,680-problem deterministic benchmark corpus. \\[3pt]
+{\sl Exact circuit synthesis}: Exact search algorithms for minimum-error NAND circuits with checkable optimality proofs; certified optima up to 8 gates on MNIST tasks. Proved split (dual) certificates can be quadratically smaller than per-sample ones (paper in prep.). \\[3pt]
+{\sl Formal methods}: Certifying correctness and computational complexity of data flow and scheduling problems via Lean 4.
+
+\section{Talks}
+\href{https://www.youtube.com/watch?v=GruBeVDoWq4}{\sl Building a Unified Compute Engine with Apache DataFusion}, Amsterdam \hfill Jan 2025 \\
+{\sl From San Francisco Bay Area to Ankara: Story of Synnada.ai} (Turkish) \hfill Dec 2024 \\
+\href{https://www.youtube.com/watch?v=z38WY9uZtt4}{\sl Towards ``Unified'' Compute Engines}, CMU Database Group Seminar \hfill Nov 2024 \\
+\href{https://www.youtube.com/watch?v=qnorYSe7hFE}{\sl One Compute to Rule Them All}, DataFusion Meetup, Belgrade \hfill Sep 2024
+
+\section{Education}
+{\sl Ph.D.} in Electrical Engineering, 2015, Stanford University, CA \\
+{\sl M.S.} in Electrical Engineering, 2010, Stanford University, CA \hfill GPA: 4.10/4.00 \\
+{\sl B.S.} in Electrical/Electronics Engineering, 2008, METU, Turkey \hfill GPA: 3.99/4.00 \\
+{\sl B.S.} in Computer Engineering, 2008, METU, Turkey \hfill GPA: 3.98/4.00
+
+\section{Awards}
+{\sl Bronze Medal}, International Physics Olympiad, Bali, Indonesia \hfill 2002 \\
+{\sl Gold Medal}, National Physics Olympiad, Turkey \hfill 2002 \\
+Stanford EE Department Fellowship \hfill 2008
+
+\section{Other}
+U.S. citizen. Languages: English (fluent), Turkish (native), German (basic).
+
+\end{resume}
+\end{document}

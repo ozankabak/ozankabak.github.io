@@ -1,0 +1,28 @@
+# Interface text for each language the site is written in. Pages pick their
+# language from `lang` in front matter (posts in _posts/tr/ get `lang: tr`,
+# everything else uses `lang` from _config.yml).
+#
+# To support another language, copy the `tr:` block and translate it, then add
+# the language to `translations`, `defaults` and `feed` in _config.yml.
+
+en:
+  name: English
+  date_format: "%b %-d, %Y"   # strftime; used when `months` is empty
+  months: []
+  created: Created
+  updated: Updated
+  min_read: min read
+  older: Older
+  newer: Newer
+  switch_label: Read this post in
+
+tr:
+  name: Türkçe
+  date_format: "%-d %B %Y"    # %B is replaced with the month names below
+  months: [Ocak, Şubat, Mart, Nisan, Mayıs, Haziran, Temmuz, Ağustos, Eylül, Ekim, Kasım, Aralık]
+  created: Yayın
+  updated: Güncelleme
+  min_read: dk okuma
+  older: Daha eski
+  newer: Daha yeni
+  switch_label: Bu yazıyı şu dilde okuyun
