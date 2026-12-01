@@ -1,0 +1,22 @@
+---
+layout: default
+---
+<section class="intro">
+  <h1>Hi, I'm {{ site.author.name }}.</h1>
+  <p class="lead">{{ site.author.bio }}</p>
+  {% if site.author.ai_note %}<p class="ai-note">{{ site.author.ai_note }}</p>{% endif %}
+  {% include social.html %}
+</section>
+
+<section class="recent">
+  <div class="section-head">
+    <h2>Recent writing</h2>
+    {% if site.posts.size > site.home_posts %}<a href="{{ '/blog/' | relative_url }}">All posts →</a>{% endif %}
+  </div>
+  {% if site.posts.size > 0 %}
+    {% assign recent = site.posts | slice: 0, site.home_posts %}
+    {% include post-list.html posts=recent excerpts=true %}
+  {% else %}
+    <p class="muted">No posts yet.</p>
+  {% endif %}
+</section>

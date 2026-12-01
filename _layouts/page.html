@@ -1,0 +1,10 @@
+---
+layout: default
+---
+<article class="page">
+  {% if page.title %}<h1 class="page-title">{{ page.title }}</h1>{% endif %}
+  <div class="prose"{% if page.collapse_sublists %} data-collapse-sublists{% endif %}>
+    {{ content }}
+  </div>
+</article>
+{% if page.collapse_sublists %}<script src="{{ '/assets/js/collapse-sublists.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>{% endif %}

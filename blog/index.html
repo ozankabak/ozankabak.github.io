@@ -1,0 +1,13 @@
+---
+layout: default
+title: Blog
+---
+<h1 class="page-title">Blog</h1>
+{% if site.posts.size == 0 %}<p class="muted">No posts yet.</p>{% endif %}
+{% assign by_year = site.posts | group_by_exp: "post", "post.date | date: '%Y'" %}
+{% for year in by_year %}
+<section class="year">
+  <h2>{{ year.name }}</h2>
+  {% include post-list.html posts=year.items excerpts=true date_format="%b %-d" %}
+</section>
+{% endfor %}
