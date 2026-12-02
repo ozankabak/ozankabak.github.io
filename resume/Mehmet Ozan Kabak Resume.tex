@@ -24,7 +24,7 @@ Synnada Inc. (raised \$4.3M; team of up to 13; wound down in 2026)
 \begin{itemize}
 \item Made Synnada a main contributor to Apache DataFusion, building streaming execution features (e.g. \href{https://synnada.medium.com/general-purpose-stream-joins-via-pruning-symmetric-hash-joins-94cc69a4847}{pruning symmetric hash joins}, \href{https://synnada.medium.com/running-windowing-queries-in-stream-processing-93068d3a5}{streaming window queries}) and leading an \href{https://github.com/apache/datafusion/pull/16217}{overhaul of its equivalence and ordering system}. Co-authored the DataFusion SIGMOD 2024 paper; became a PMC member and coached teammates onto the PMC.
 \item Led Aras, Synnada's streaming-first DataFusion extension: plain SQL over static data and Kafka/Kinesis streams, with \href{https://synnada.medium.com/the-sliding-window-hash-join-algorithm-efficiently-joining-infinite-streams-with-order-preservation-379d115c8499}{order-preserving sliding window joins}, checkpointing, watermarks, cost-based join ordering, and novel \emph{aggregative joins} (similar to groupjoins) for cheap, bounded-memory aggregate-over-join queries.
-\item Designed Mithril, a composable ML compiler that optimizes one logical model and lowers it to standalone, readable code for JAX, PyTorch, NumPy, MLX, GGML, C and CUDA, generating gradients where a backend has none; symbolic shape inference, unified model/data parallelism. U.S. Patent 12,705,037 B1.
+\item Designed Mithril, a composable ML compiler that optimizes one logical model and lowers it to standalone, readable code for JAX, PyTorch, NumPy, MLX, GGML, C and CUDA, generating gradients where a backend has none; symbolic shape inference, unified model/data parallelism. \href{https://patents.google.com/patent/US12705037B1/en}{U.S. Patent 12,705,037 B1}.
 \item Designed Agentia, an agent harness that treats the model as an untrusted generator: it derives a conflict structure from model-proposed tool calls, admits a compatible subset under a deterministic execution plan, rejects the rest with actionable reasons, and corrects looping agents. Tools pass Python objects by reference; a cacheable prefix and small state tail avoid compaction.
 \item Built Recurse, a serverless platform for hosting custom agents for verification-driven work (design-space search, performance tuning, artifact generation). Coding agents typically supply a prompt, typed Python tools and independent verifiers; the harness runs the agent, executes tool calls in parallel and iterates on measurements until a check accepts a result. Agents deploy as MCP servers.
 \end{itemize}
@@ -38,7 +38,7 @@ Meta Platforms Inc. (f.k.a. Facebook Inc.), New York, NY
 {\sl Founder} \hfill May 2019 -- December 2021 \\
 Gordius Technologies Inc., New York, NY
 \begin{itemize}
-\item Built an ML-driven market-making system trading across multiple currencies and exchanges, on streaming-first data/ML infrastructure for real-time feeds.
+\item Built an algorithmic trading system for arbitrage, ML-driven market making and short-term speculative trading across multiple currencies and exchanges, on streaming-first data and ML infrastructure.
 \end{itemize}
 {\sl Staff Software Engineer} \hfill November 2018 -- March 2019 \\
 Naver Labs Inc., Berkeley, CA
@@ -48,12 +48,12 @@ Naver Labs Inc., Berkeley, CA
 {\sl Member of the Technical Staff} \hfill January 2016 -- November 2018 \\
 OptumSoft Inc., Menlo Park, CA
 \begin{itemize}
-\item Developed analytics modules for OptumSoft's SaaS IoT platform for industrial monitoring and control: time-series analysis, anomaly detection, and fault detection and diagnosis through semi-supervised and unsupervised machine learning. Also worked on the in-house time-series data management technology.
+\item Built time-series analytics, anomaly detection, and fault detection and diagnosis with semi-supervised and unsupervised machine learning for OptumSoft's SaaS industrial IoT platform. Also worked on its in-house time-series data management.
 \end{itemize}
 {\sl Software Engineer} \hfill Summer 2014 -- January 2016 \\
 Striim Inc., Palo Alto, CA
 \begin{itemize}
-\item Designed and implemented machine learning and predictive analytics modules for Striim's streaming data integration platform: online (incremental) algorithms and data structures for time-series forecasting, classification, recommendation, clustering and hyper-parameter optimization.
+\item Built online (incremental) machine learning and predictive analytics for Striim's streaming data integration platform: time-series forecasting, classification, recommendation, clustering and hyperparameter optimization.
 \end{itemize}
 {\sl Research Assistant} \hfill Fall 2011 -- Fall 2014 \\
 Mark Horowitz Research Group, Electrical Engineering Dept., Stanford University, CA
