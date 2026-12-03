@@ -27,3 +27,22 @@
 <link rel="alternate" hreflang="x-default" href="{{ page.versions.first.url | absolute_url }}">
 {%- endif %}
 {% seo %}
+{%- if jekyll.environment == "production" %}
+{%- comment %} GoatCounter analytics (dashboard: https://ozankabak.goatcounter.com). Production builds only, so local previews aren't counted. {% endcomment %}
+<script data-goatcounter="https://ozankabak.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>
+  // Count resume PDF opens (left or middle click) as a GoatCounter event.
+  (function () {
+    var resume = {{ site.resume.url | relative_url | jsonify }};
+    function track(e) {
+      if (e.type === "auxclick" && e.button !== 1) return;
+      var a = e.target.closest && e.target.closest("a[href]");
+      if (!a || a.pathname !== resume) return;
+      if (window.goatcounter && window.goatcounter.count)
+        window.goatcounter.count({ path: "resume-pdf", title: "Resume PDF", event: true });
+    }
+    document.addEventListener("click", track);
+    document.addEventListener("auxclick", track);
+  })();
+</script>
+{%- endif %}
