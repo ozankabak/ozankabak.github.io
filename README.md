@@ -17,6 +17,8 @@ Personal homepage and blog, built with [Jekyll](https://jekyllrb.com/) and publi
 | `_plugins/git_dates.rb` | Adds each page's creation and update dates from git history (see "Creation and update dates"). |
 | `_plugins/post_updates.rb` | Dates each post's list of updates and links each entry to its commit; stops the build if the list's rules are broken (see "Updates"). |
 | `script/check-updates`, `.githooks/pre-push` | Run the same check before every push (see "Updates"). |
+| `_private/` | A submodule with the files I keep private, such as unpublished posts and the resume's contact lines (see ["Private files"](#private-files)). |
+| `_plugins/private.rb` | Shows the private posts in a local preview, never on the live site. |
 | `resume/` | LaTeX source of the resume (`res.cls` style). The build turns it into the PDF (see "Resume"). |
 | `_plugins/resume.rb` | Compiles the resume to `assets/files/mehmet-ozan-kabak-resume.pdf` on every build. |
 | `assets/css/main.css` | All styling, including dark mode colours at the top. |
@@ -42,9 +44,17 @@ and open <http://localhost:4000>. The preview uses the same Gemfile as the live 
 
 The resume's source is `resume/Mehmet Ozan Kabak Resume.tex`. Every build (local and on GitHub) compiles it with `pdflatex` and publishes the PDF at `/assets/files/mehmet-ozan-kabak-resume.pdf`; the About page links to it and shows its last update time (the last commit that touches `resume/`, or `resume.updated` in `_config.yml` to set it manually). Settings are under `resume:` in `_config.yml`.
 
-Contact details (address, phone, email) live in `resume/contact.tex`, are not under version control, so they never reach GitHub or the website. Compiling the `.tex` yourself (e.g. in TeXShop or with `pdflatex`) includes them; the website build leaves them out. PDFs and LaTeX by-products inside `resume/` are gitignored too.
+Contact details (address, phone, email) live in `_private/resume/contact.tex`, in the [private submodule](#private-files), so they never reach this repository or the website. Compiling the `.tex` yourself (e.g. in TeXShop or with `pdflatex`) includes them; the website build leaves them out. PDFs and LaTeX by-products inside `resume/` are gitignored.
 
 To build the resume in the local preview you need `pdflatex`: install [MacTeX](https://www.tug.org/mactex/) or the smaller BasicTeX (`brew install --cask basictex`). Without it the preview warns, and the resume link is broken in the preview only (the live site is built on GitHub, which has LaTeX). The preview doesn't watch `resume/`, so restart `jekyll serve` after editing the resume.
+
+## Private files
+
+`_private/` is a git submodule that points to a private repository, `ozankabak.github.io-private`. It holds what I keep out of this repository: posts I haven't published, such as my writing guide, and the resume's contact lines. Its folders mirror this repository's (`_posts/`, `_includes/`, `assets/`, `resume/`), so publishing a file means moving it to the same path here.
+
+Without access to the private repository, `_private/` stays empty and everything else still works. The deploy workflow doesn't fetch it either, so nothing in it reaches the site. With access, `git submodule update --init` fills it. A local preview then shows the private posts as hidden posts at their usual URLs, with their figures and images (`_plugins/private.rb`); a production build leaves them out.
+
+A change inside `_private/` is a commit in the private repository, followed by a commit here that moves the submodule to it. Push the private repository first, so this one never points to a commit that GitHub doesn't have.
 
 ## Publishing
 

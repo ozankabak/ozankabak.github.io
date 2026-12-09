@@ -181,6 +181,10 @@ ul.updates time { display: block; font-variant-numeric: tabular-nums; }
 .prose figure.diagram .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .prose figure.diagram svg { display: block; width: 100%; min-width: 34rem; height: auto; margin-bottom: .5rem; }
 .prose figcaption { text-align: center; color: var(--muted); font-size: .875rem; }
+.prose details { margin: 0 0 1.25rem; padding: .6rem 1rem; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+.prose details > summary { cursor: pointer; color: var(--muted); }
+.prose details[open] > summary { margin-bottom: 1rem; }
+.prose details > :last-child { margin-bottom: 0; }
 .prose blockquote { margin-left: 0; padding: .1rem 0 .1rem 1.1rem; border-left: 3px solid var(--border); color: var(--muted); }
 .prose hr { border: 0; border-top: 1px solid var(--border); margin: 2.5rem 0; }
 .prose table { width: 100%; border-collapse: collapse; font-size: .95rem; display: block; overflow-x: auto; }

@@ -35,7 +35,7 @@ nav:
 home_posts: 5
 
 # Resume: _plugins/resume.rb compiles `source` (LaTeX) to a PDF at `url` on
-# every build, without the private contact lines in resume/contact.tex.
+# every build, without the private contact lines in _private/resume/contact.tex.
 resume:
   source: resume/Mehmet Ozan Kabak Resume.tex
   url: /assets/files/mehmet-ozan-kabak-resume.pdf

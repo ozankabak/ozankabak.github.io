@@ -8,10 +8,11 @@
 \sectionskip=2.5ex plus 1ex minus -.2ex % tighter than res.cls default (3.5ex) to fit two pages
 \begin{document}
 \name{Mehmet Ozan Kabak}
-% Contact lines (address, phone, email) live in contact.tex, which is gitignored.
+% Contact lines (address, phone, email) live in ../_private/resume/contact.tex,
+% in the private submodule.
 % The website build defines \PublicResume and leaves them out, so the public PDF
 % has no contact details. Compiling this file yourself includes them.
-\ifdefined\PublicResume\else\InputIfFileExists{contact.tex}{}{}\fi
+\ifdefined\PublicResume\else\InputIfFileExists{../_private/resume/contact.tex}{}{}\fi
 
 \begin{resume}
 
