@@ -20,8 +20,8 @@ The rules that matter most:
 ## Where things go
 
 - Posts: `_posts/YYYY-MM-DD-slug.md`. The [README](README.md#writing-posts) describes the front matter.
-- Turkish versions: `tr/_posts/`, with the same filename as the English post. A Turkish original sets `original: true`; translations follow step 9 of the guide.
-- When you change a post that has a translation, make the same change in the other version, translating it by meaning, and tell me anything you couldn't carry over.
+- Turkish versions: the same path under `tr/` (`tr/about.md`, `tr/_posts/<same filename>`). A Turkish original sets `original: true`; translations follow step 9 of the guide. Interface text and the home page intro are in `_data/i18n.yml`, one block per language.
+- When you change a page or post that has a translation, make the same change in the other version, translating it by meaning, and tell me anything you couldn't carry over.
 - Post images: `assets/images/posts/<slug>/`. `cover.png` (1200x630, `cover-tr.png` for Turkish) is the `image:`; `band.png` and `band-dark.png` (1200x300) are the `banner:` and `banner_dark:`.
 - Figures: inline SVG in `_includes/figures/<name>.svg` (and `<name>.tr.svg`), colored with the site's CSS variables so they follow light and dark mode. Embed with `<figure class="diagram"><div class="scroll">{% include figures/<name>.svg %}</div><figcaption>…</figcaption></figure>`.
 - Files I don't want public yet: the same path inside `_private/`. Commit there first, then commit the submodule change here.

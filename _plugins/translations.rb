@@ -1,16 +1,20 @@
 # frozen_string_literal: true
 
-# Translations of posts, and hidden posts.
+# Translations of posts and pages, and hidden posts.
 #
-# English versions live in _posts/. A translation is a file with the SAME
-# filename in the _posts/ folder of a language folder, e.g.
+# English is the default language. Each other language has a folder that
+# holds its pages and, in its _posts/ folder, its posts. A translation has
+# the same path as the English file inside that folder, e.g.
 #
 #   _posts/2026-11-30-hello-world.md      ->  /blog/2026/hello-world/
 #   tr/_posts/2026-11-30-hello-world.md   ->  /tr/blog/2026/hello-world/
+#   about.md                              ->  /about/
+#   tr/about.md                           ->  /tr/about/
 #
 # _config.yml lists the languages under `translations:`, and a `defaults`
-# entry there gives each language folder its `lang` and URL. To pair files whose names
-# differ, give both the same `translation_key:` in front matter.
+# entry there gives each language folder its `lang` and post URLs. Posts
+# pair by filename (or a shared `translation_key:` in front matter), pages
+# by URL without the language prefix.
 #
 # This plugin:
 #
@@ -22,14 +26,15 @@
 # - marks which version of each post is the original, the one I wrote:
 #   English unless another version has `original: true` in front matter (a
 #   post that exists only in one language is its own original). Each post
-#   gets page.original (true/false) and page.original_lang, and
-#   site.listed_posts holds the originals, newest first, so the home page and
-#   blog list show each post in the language it was written in, with pills
-#   linking to its translations;
-# - gives every post that has a translation
+#   gets page.original (true/false) and page.original_lang;
+# - fills site.lists, one list per language, newest first, for the home page
+#   and the blog list. A language's list shows every post that has a version
+#   in that language, in that language, and every post written in English
+#   that has none, in English;
+# - gives every post and page that has a translation
 #     page.versions      [{lang, url, title}, ...] for all languages, English first
 #     page.translations  the same list without the page itself
-#   which the post layout uses for the EN/TR switch and head.html for hreflang.
+#   which the layouts use for the language switch and head.html for hreflang.
 #
 # The build still renders hidden posts (`hidden: true` in front matter) at
 # their URL, but this plugin leaves them out of the home page, blog list,
@@ -71,8 +76,11 @@ module Translations
       hidden_collection.docs.replace(hidden)
       hidden.each { |doc| link_neighbours([doc]) } # no Older/Newer links
 
-      originals = pair(all_by_lang, [default_lang] + langs, default_lang)
-      site.config["listed_posts"] = (originals - hidden).sort.reverse
+      order = [default_lang] + langs
+      groups = pair(all_by_lang, order, default_lang)
+      site.config["lists"] = order.to_h { |lang| [lang, list(groups, lang, default_lang, hidden)] }
+      pair_pages(site, langs, order)
+      describe_pages(site, langs)
     end
 
     private
@@ -92,7 +100,50 @@ module Translations
       end
     end
 
-    # Returns the original of every post (one document per post).
+    # The posts that lists in `lang` show, newest first: each post's version
+    # in `lang`, or else its original when that is in the default language.
+    def list(groups, lang, default_lang, hidden)
+      groups.each_value.filter_map do |docs|
+        doc = docs[lang]
+        doc ||= docs[default_lang] if docs[default_lang]&.data&.dig("original")
+        doc unless doc.nil? || hidden.include?(doc)
+      end.sort.reverse
+    end
+
+    # jekyll-seo-tag falls back to site.description, which is English, so a
+    # page in another language with no description gets that language's.
+    def describe_pages(site, langs)
+      site.pages.each do |page|
+        lang = langs.find { |l| page.url.start_with?("/#{l}/") }
+        page.data["description"] ||= site.data.dig("i18n", lang, "description") if lang
+      end
+    end
+
+    # Pages pair by URL: /tr/about/ is the Turkish version of /about/.
+    def pair_pages(site, langs, order)
+      groups = Hash.new { |h, k| h[k] = {} }
+      site.pages.each do |page|
+        next unless page.html?
+
+        lang = langs.find { |l| page.url.start_with?("/#{l}/") }
+        key = lang ? page.url.delete_prefix("/#{lang}") : page.url
+        groups[key][lang || order.first] = page
+      end
+      groups.each_value do |pages|
+        next if pages.size < 2
+
+        versions = pages.sort_by { |lang, _| order.index(lang) }.map do |lang, page|
+          { "lang" => lang, "url" => page.url, "title" => page.data["title"] || site.config["title"] }
+        end
+        pages.each do |lang, page|
+          page.data["versions"] = versions
+          page.data["translations"] = versions.reject { |v| v["lang"] == lang }
+        end
+      end
+    end
+
+    # Pairs the versions of each post, and returns them as
+    # { key => { lang => document } }.
     def pair(by_lang, order, default_lang)
       groups = Hash.new { |h, k| h[k] = {} }
       by_lang.each do |lang, docs|
@@ -108,14 +159,13 @@ module Translations
         end
       end
 
-      originals = groups.each_value.map do |docs|
+      groups.each_value do |docs|
         original_lang = docs.find { |_, doc| [true, "true", "yes"].include?(doc.data["original"]) }&.first
         original_lang ||= docs.key?(default_lang) ? default_lang : docs.keys.first
         docs.each do |lang, doc|
           doc.data["original"] = lang == original_lang
           doc.data["original_lang"] = original_lang
         end
-        docs[original_lang]
       end
 
       groups.each_value do |docs|
@@ -130,7 +180,7 @@ module Translations
         end
       end
 
-      originals
+      groups
     end
   end
 end

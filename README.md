@@ -6,13 +6,14 @@ Personal homepage and blog, built with [Jekyll](https://jekyllrb.com/) and publi
 
 | Path | What it is |
 |------|------------|
-| `_config.yml` | Name, bio, social links and nav configuration. |
-| `index.html` | Home page: introduction plus the most recent posts. |
+| `_config.yml` | Name, social links, languages and build settings. |
+| `index.html` | Home page: introduction plus the most recent posts (`_includes/home.html`). |
 | `about.md` | About page, plain Markdown. |
-| `blog/index.html` | All posts, grouped by year. |
+| `blog/index.html` | All posts, grouped by year (`_includes/blog.html`). |
+| `tr/` | The Turkish site: the same pages at the same paths, and Turkish posts in `tr/_posts/` (see ["Translations"](#translations)). |
 | `_posts/` | Blog posts, one Markdown file each (see ["Writing posts"](#writing-posts)). Turkish versions go in `tr/_posts/` (see ["Translations"](#translations)). |
-| `_data/i18n.yml` | Interface text (dates, "min read", …) for each language. |
-| `_plugins/translations.rb` | Pairs each post with its translation for the EN/TR switch and hreflang links, and marks which version is the original. |
+| `_data/i18n.yml` | Text for each language: navigation, the home page intro, the AI note, dates, "min read" and so on. |
+| `_plugins/translations.rb` | Pairs each post and page with its translation for the EN/TR switch and hreflang links, marks which version of a post is the original, and builds each language's list of posts. |
 | `_layouts/`, `_includes/` | HTML templates. |
 | `_plugins/git_dates.rb` | Adds each page's creation and update dates from git history (see ["Creation and update dates"](#creation-and-update-dates)). |
 | `_plugins/post_updates.rb` | Dates each post's list of updates and links each entry to its commit; stops the build if the list's rules are broken (see ["Updates"](#updates)). |
@@ -27,7 +28,7 @@ Personal homepage and blog, built with [Jekyll](https://jekyllrb.com/) and publi
 | `Gemfile` | Jekyll 4 and its plugins, used both locally and by the deploy workflow. |
 | `.github/workflows/pages.yml` | Builds the site and deploys it to GitHub Pages on every push to `master`. |
 
-To add another page, drop a Markdown file in the root (for example `projects.md`) with `title` and `permalink` front matter, and add it to `nav` in `_config.yml`.
+To add another page, drop a Markdown file in the root (for example `projects.md`) with `title` and `permalink` front matter, and add it to each language's `nav` in `_data/i18n.yml`. Its Turkish version goes at the same path in `tr/` (`tr/projects.md`, permalink `/tr/projects/`).
 
 ## Run locally
 
@@ -198,22 +199,29 @@ After a later rename, add the newer old URL to the list and keep the earlier one
 
 ## Translations
 
-Any post can have a Turkish version with its own URL. The English version lives in `_posts/`, the Turkish one in `tr/_posts/` **with the same filename**:
+The site has an English and a Turkish side. English pages live at the root, Turkish ones at the same path under `tr/`, and the build pairs them by URL:
 
 ```
+index.html                             ->  /
+tr/index.html                          ->  /tr/
+about.md                               ->  /about/
+tr/about.md                            ->  /tr/about/
 _posts/2026-11-30-hello-world.md       ->  /blog/2026/hello-world/
 tr/_posts/2026-11-30-hello-world.md    ->  /tr/blog/2026/hello-world/
 ```
 
-The build pairs the two files by name. If the names ever need to differ, put the same `translation_key: some-key` in both files' front matter instead. Keep the `date:` line the same in both, so both versions show the same publish date.
+Everything under `tr/` gets `lang: tr` from `defaults` in `_config.yml`. A page's language decides its navigation, the home page intro, the AI note, dates and other interface text, all of which live in `_data/i18n.yml`. The home page and the blog list are shared includes (`_includes/home.html`, `_includes/blog.html`), so `index.html` and `tr/index.html` hold only front matter.
 
-One version is the original, the one I wrote, and the other is its translation. The original is the English version unless the Turkish one has `original: true` in its front matter. A post that exists in only one language is its own original. Translations follow step 9 of my writing guide.
+Posts pair by filename. If the names ever need to differ, put the same `translation_key: some-key` in both files' front matter instead. Keep the `date:` line the same in both, so both versions show the same publish date.
 
-When a post has a translation:
+One version of a post is the original, the one I wrote, and the others are its translations. The original is the English version unless another one has `original: true` in its front matter. A post that exists in only one language is its own original. Translations follow step 9 of my writing guide.
 
-- Both versions get a small **EN | TR** switch above the title that jumps to the other one. Posts without a translation show no switch.
-- The home page and the blog list show the post once, in its original language, with a small button next to its title that goes straight to the translation.
-- The translation ends with a line saying it is a translation of the original, made by AI.
-- The Turkish page is marked `lang="tr"`, and its dates, "dk okuma" and "Daha eski / Daha yeni" links are in Turkish. These strings live in `_data/i18n.yml`.
-- Both pages list each other as `hreflang` alternates, so search engines show the right language.
+How the site uses this:
+
+- Every page has an **EN | TR** switch in the header. It goes to the page's version in the other language, or to that language's home page when there is none.
+- Each language's home page and blog list show every post that has a version in that language, in that language. They also show posts I wrote in English that have no version in that language, in English. A post written in another language, with no version in this one, doesn't appear. Next to a post's title, a small button links to another version: on English lists, one for each translation; on other lists, one for the English version, if there is one. A post shown in English on another language's list gets none.
+- A translated post ends with a line saying it is a translation of the original, made by AI.
+- Turkish pages are marked `lang="tr"`, and their dates, "dk okuma" and "Daha eski / Daha yeni" links are in Turkish.
+- The versions of a page or post list each other as `hreflang` alternates, so search engines show the right language.
 - Each language has its own feed: English posts in `/feed.xml`, Turkish ones in `/tr/feed.xml`. Older/Newer links stay within the post's language.
+- The 404 page is a single page in both languages, because GitHub Pages serves only `/404.html`.

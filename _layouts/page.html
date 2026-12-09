@@ -1,9 +1,10 @@
 ---
 layout: default
 ---
+{% assign t = site.data.i18n[page.lang] | default: site.data.i18n.en %}
 <article class="page">
   {% if page.title %}<h1 class="page-title">{{ page.title }}</h1>{% endif %}
-  <div class="prose"{% if page.collapse_sublists %} data-collapse-sublists{% endif %}>
+  <div class="prose"{% if page.collapse_sublists %} data-collapse-sublists data-show-more="{{ t.show_more }}" data-show-less="{{ t.show_less }}"{% endif %}>
     {{ content }}
   </div>
 </article>

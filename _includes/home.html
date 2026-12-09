@@ -1,0 +1,24 @@
+{%- comment -%}
+  The home page, in the page's language (index.html, tr/index.html).
+{%- endcomment -%}
+{%- assign t = site.data.i18n[page.lang] | default: site.data.i18n.en -%}
+{%- assign listed = site.lists[page.lang] | default: site.posts -%}
+<section class="intro">
+  <h1>{{ t.greeting | replace: "%NAME%", site.author.name }}</h1>
+  <p class="lead">{{ t.bio }}</p>
+  {% include ai-note.html %}
+  {% include social.html %}
+</section>
+
+<section class="recent">
+  <div class="section-head">
+    <h2>{{ t.recent_writing }}</h2>
+    {% if listed.size > site.home_posts %}<a href="{{ t.home | append: 'blog/' | relative_url }}">{{ t.all_posts }}</a>{% endif %}
+  </div>
+  {% if listed.size > 0 %}
+    {% assign recent = listed | slice: 0, site.home_posts %}
+    {% include post-list.html posts=recent excerpts=true %}
+  {% else %}
+    <p class="muted">{{ t.no_posts }}</p>
+  {% endif %}
+</section>
