@@ -23,7 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0  # full history, for each page's created/updated dates (_plugins/git_dates.rb)
+          fetch-depth: 0  # full history, for each page's creation and update dates (_plugins/git_dates.rb)
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: "3.4"

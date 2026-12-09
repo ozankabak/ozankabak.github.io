@@ -1,0 +1,32 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Checks the rules of every post's `updates:` list in the history of one
+# commit (default: HEAD). .githooks/pre-push runs it on each commit you push;
+# the build runs the same check. See "Updates" in the README.
+#
+#   bundle exec ruby script/check-updates [commit]
+
+require "jekyll"
+require_relative "../_plugins/post_updates"
+
+rev = ARGV.fetch(0, "HEAD")
+root = File.expand_path("..", __dir__)
+i18n = SafeYAML.load_file(File.join(root, "_data/i18n.yml"))
+lang = SafeYAML.load_file(File.join(root, "_config.yml"))["lang"] || "en"
+history = PostUpdates::History.new(root, rev: rev, default_lang: lang,
+                                         corrections: i18n.transform_values { |t| t["note_correction"] })
+errors = history.posts.filter_map do |path|
+  history.entries(path)
+  nil
+rescue PostUpdates::Error => e
+  e.message
+end
+
+if errors.empty?
+  exit 0
+else
+  warn "Post updates: #{errors.join("\n")}"
+  warn "See \"Updates\" in the README. Fix the commits before pushing."
+  exit 1
+end

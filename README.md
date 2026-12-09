@@ -14,11 +14,13 @@ Personal homepage and blog, built with [Jekyll](https://jekyllrb.com/) and publi
 | `_data/i18n.yml` | Interface text (dates, "min read", …) for each language. |
 | `_plugins/translations.rb` | Pairs each post with its translation for the EN/TR switch and hreflang links, and marks which version is the original. |
 | `_layouts/`, `_includes/` | HTML templates. |
-| `_plugins/git_dates.rb` | Adds each page's created and updated dates from git history (see "Created and updated dates"). |
+| `_plugins/git_dates.rb` | Adds each page's creation and update dates from git history (see "Creation and update dates"). |
+| `_plugins/post_updates.rb` | Dates each post's list of updates and links each entry to its commit; stops the build if the list's rules are broken (see "Updates"). |
+| `script/check-updates`, `.githooks/pre-push` | Run the same check before every push (see "Updates"). |
 | `resume/` | LaTeX source of the resume (`res.cls` style). The build turns it into the PDF (see "Resume"). |
 | `_plugins/resume.rb` | Compiles the resume to `assets/files/mehmet-ozan-kabak-resume.pdf` on every build. |
 | `assets/css/main.css` | All styling, including dark mode colours at the top. |
-| `assets/js/side-notes.js` | Shows a footnote as a side note when the reader hovers over or taps its marker. |
+| `assets/js/side-notes.js` | Shows a footnote, or a post's list of updates, as a side note when the reader hovers over or taps its marker. |
 | `assets/js/collapse-sublists.js` | Clamps long sub-bullets to three lines with click to expand (pages with `collapse_sublists: true`). |
 | `Gemfile` | Jekyll 4 and its plugins, used both locally and by the deploy workflow. |
 | `.github/workflows/pages.yml` | Builds the site and deploys it to GitHub Pages on every push to `master`. |
@@ -93,28 +95,12 @@ image: /assets/images/posts/hello-world/cover.jpg
 | `published`   | no       | Set to `false` to keep a draft out of the site. |
 | `original`    | no       | Set to `true` on the version you wrote, when that isn't the English one (see "Translations"). |
 | `hidden`      | no       | Set to `true` to build the post but leave it out of every list, feed and the sitemap, with no Older/Newer links and a `noindex` tag. Its URL still works, so you can keep it for yourself or share it privately. |
-| `created`     | no       | Overrides the "Created" date (see below). |
-| `updated`     | no       | Overrides the "Updated" date (see below). |
+| `created`     | no       | Sets the creation date by hand (see "Creation and update dates"). |
+| `updated`     | no       | Sets the update date by hand (see "Creation and update dates"). |
+| `updates`     | no       | Notes for readers on what changed since publishing (see "Updates"). |
+| `redirect_from` | no     | Old URLs that should forward to this post (see "Renaming a post"). |
 
 Drafts can also live in `_drafts/` without a date in the name; they are only shown when you run `bundle exec jekyll serve --drafts` locally.
-
-### Created and updated dates
-
-Every page and post shows two dates, filled in automatically from version control history:
-
-- **Created**: the first commit that added the file. Renames are followed, so moving or renaming a file keeps its date.
-- **Updated**: the last commit that changed the file.
-
-A file that isn't committed yet shows today's date for both. Posts show the dates under the title (and the created date in post lists); other pages show them in a small line at the bottom.
-
-To set either date by hand, for example for something you wrote long before it went on the site, add it to the front matter of any page or post:
-
-```yaml
-created: 2019-05-04
-updated: 2026-12-01 14:30:00
-```
-
-For a post, a `date:` in the front matter also counts as its created date (the date in the filename doesn't). An override always wins over version control. The deploy workflow checks out the full history (`fetch-depth: 0`) so these dates are right on the live site too.
 
 ### 3. Add images
 
@@ -137,6 +123,65 @@ Fenced code blocks (```` ```python ````) get syntax highlighting.
 Write math in LaTeX between double dollar signs: `$$\sigma$$` inside a sentence, or on separate lines with a blank line before and after for a formula on a line of its own. MathJax renders it, and it loads only on posts that contain math. Every formula on a line of its own gets a number. Give it a `\label{eq:name}` and refer to it in the text with `\eqref{eq:name}`. The Math section of [`_posts/2026-11-30-hello-world.md`](_posts/2026-11-30-hello-world.md) shows a working example.
 
 To preview before pushing, see "Run locally" above.
+
+## Dates, updates and renames
+
+### Creation and update dates
+
+Every page and post shows its dates, filled in automatically from git history:
+
+- **Creation date**: the date of the first commit to add the file. The build follows renames, so moving or renaming a file keeps its date.
+- **Update date**: on a page, the date of the last commit to change the file. On a post, the date of its newest entry in the list of updates (see ["Updates"](#updates)). A post with no entries shows no update date, since typo fixes and rewording don't count as updates.
+
+A file that isn't committed yet shows today's date. Posts show the dates under the title (and the creation date in post lists); other pages show them in a small line at the bottom.
+
+To set either date by hand, for example for something you wrote long before it went on the site, add it to the front matter of any page or post:
+
+```yaml
+created: 2019-05-04
+updated: 2026-12-01 14:30:00
+```
+
+For a post, a `date:` in the front matter also counts as its creation date (the date in the filename doesn't). A date set by hand always wins over git history. The deploy workflow checks out the full history (`fetch-depth: 0`), so these dates are right on the live site too.
+
+### Updates
+
+A post keeps a list of the changes a reader should know about: corrections, additions, changed conclusions. You write the notes in the front matter, oldest first, and add each one in the same commit as the change it describes:
+
+```yaml
+updates:
+  - Corrected the write-after-write example
+  - Added a section on retries
+```
+
+The build looks up the commit adding each note and shows the list in an "Updates" section at the end of the post, newest first: the commit's date, then the note, linked to that commit's diff of the post on GitHub. The update date under the title is the date of the newest entry. It links to the section, and hovering over (or tapping) it shows the list as a side note, the same way footnotes do. A note you haven't committed yet shows today's date and no link.
+
+Three rules tie every entry to the right commit, and the build (`_plugins/post_updates.rb`) stops with an error naming the commit if one is broken:
+
+1. **New notes go at the end.**
+2. **No commit changes or removes a note that an earlier commit adds.** The build checks only the history as it stands, so before you push you can rewrite unpushed commits however you like, as long as the resulting chain of commits follows the rules. Finish the rewrite before you run the build: until then, an edited note fails it. Once you push, a wrong note stays, and a correction note (rule 3) fixes it.
+3. **A commit that adds a note also changes something else in the post**, so its link shows the change itself. The one exception is a note that corrects an earlier note. It starts with "Correction to an earlier note:" ("Önceki bir notun düzeltmesi:" in Turkish; both are `note_correction` in `_data/i18n.yml`) and may come in a commit that changes nothing else in the post. Because of its colon, YAML needs the note in quotes: `- "Correction to an earlier note: …"`.
+
+The same check runs before every push, because a broken rule that reaches GitHub can only be fixed by rewriting history. Turn the hook on once per clone:
+
+```sh
+git config core.hooksPath .githooks
+```
+
+To run the check by hand: `bundle exec ruby script/check-updates`.
+
+The build follows the file through renames. Each language version keeps its own list, in its own language. Links need `repository:` in `_config.yml`.
+
+### Renaming a post
+
+A post's URL comes from its filename, so renaming the file (or setting `slug:`) moves the post to a new URL. Keep the old URL working by listing it in the front matter. [jekyll-redirect-from](https://github.com/jekyll/jekyll-redirect-from) then publishes a page there that forwards readers to the new URL:
+
+```yaml
+redirect_from:
+  - /blog/2026/old-slug/
+```
+
+After a later rename, add the newer old URL to the list and keep the earlier ones. Each old URL then forwards straight to the current one. Do the same in the translation, with its own old URL (`/tr/blog/2026/old-slug/`). The creation date and the list of updates follow the file through the rename on their own.
 
 ## Translations
 

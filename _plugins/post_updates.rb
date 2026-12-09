@@ -1,0 +1,180 @@
+# frozen_string_literal: true
+
+# A post's list of updates: the changes a reader should know about.
+#
+# The author writes the notes in the post's front matter, oldest first:
+#
+#   updates:
+#     - Corrected the write-after-write example
+#     - Added a section on retries
+#
+# Git supplies the rest. Walking the post's history (following renames), the
+# plugin finds the commit adding each note and replaces the list with
+# entries that have `date` (the commit's author date), `note`, `sha` and
+# `url` (the commit on GitHub, scrolled to this file's diff; needs
+# `repository` in _config.yml), newest first. A note that is not committed
+# yet gets the build time and no link.
+#
+# Three rules tie every entry to the right commit:
+#
+#   1. New notes go at the end.
+#   2. No commit changes or removes a note that an earlier commit adds.
+#   3. A commit that adds a note also changes something else in the post,
+#      unless the note corrects an earlier note and says so: It starts with
+#      `note_correction` from _data/i18n.yml ("Correction to an earlier
+#      note:" in English).
+#
+# A broken rule stops the build with an error that names the commit. The
+# same check runs before every push (.githooks/pre-push calls
+# script/check-updates, which uses PostUpdates::History below). The README's
+# "Updates" section explains how to use it.
+
+require "digest"
+require "open3"
+require "time"
+
+module PostUpdates
+  class Error < StandardError; end
+
+  # The history of the posts at one revision. Plain Ruby apart from Jekyll's
+  # YAML helpers, so script/check-updates can use it outside a build.
+  class History
+    # `corrections` maps a language to its note_correction prefix; a post's
+    # language is its folder under _posts/ (none: `default_lang`).
+    def initialize(dir, rev: "HEAD", repository: nil, corrections: {}, default_lang: "en")
+      @dir = dir
+      @rev = rev
+      @repository = repository
+      @corrections = corrections
+      @default_lang = default_lang
+    end
+
+    # Post files at this revision.
+    def posts
+      git("ls-tree", "-r", "--name-only", @rev, "--", "_posts").lines.map(&:strip).select { |p| p.end_with?(".md", ".markdown") }
+    end
+
+    # The entries for one post, newest first. `working` is the list in the
+    # working copy, if there is one to check beyond the last commit.
+    # Raises PostUpdates::Error when a rule is broken.
+    def entries(path, working: nil, now: Time.now)
+      return [] if Array(working).empty? && !ever_had_updates?(path)
+
+      working &&= plain(working, path, "The uncommitted version")
+
+      seen = [] # the committed notes so far, oldest first
+      rest = nil # everything else in the post at the previous commit
+      out = []
+
+      commits(path).each do |c|
+        notes, now_rest = split(git("show", "#{c[:sha]}:#{c[:path]}"), path, "Commit #{c[:sha][0, 7]}")
+        check(notes, seen, path, "Commit #{c[:sha][0, 7]}")
+        added = notes.drop(seen.size)
+        if added.any? && now_rest == rest && !added.all? { |note| correction?(note, path) }
+          raise Error, "#{path}: Commit #{c[:sha][0, 7]} adds a note to `updates` but changes nothing else in the post (rule 3). " \
+                       "Only a note that starts with \"#{correction_prefix(path)}\" may come in a commit that changes nothing else in the post."
+        end
+
+        url = "https://github.com/#{@repository}/commit/#{c[:sha]}#diff-#{Digest::SHA256.hexdigest(c[:path])}" if @repository
+        added.each { |note| out << { "date" => c[:date], "note" => note, "sha" => c[:sha], "url" => url } }
+        seen = notes
+        rest = now_rest
+      end
+
+      if working
+        check(working, seen, path, "The uncommitted version")
+        working.drop(seen.size).each { |note| out << { "date" => now, "note" => note, "sha" => nil, "url" => nil } }
+      end
+      out.reverse
+    end
+
+    private
+
+    def correction?(note, path)
+      prefix = correction_prefix(path)
+      !prefix.to_s.empty? && note.start_with?(prefix)
+    end
+
+    def correction_prefix(path)
+      lang = path[%r{\A_posts/([^/]+)/}, 1] || @default_lang
+      @corrections[lang]
+    end
+
+    # Rules 1 and 2: The earlier notes come first, unchanged.
+    def check(notes, seen, path, who)
+      return if notes.first(seen.size) == seen
+
+      raise Error, "#{path}: #{who} changes, removes or reorders an earlier note in `updates` (rules 1 and 2). " \
+                   "The committed notes are: #{seen.inspect}."
+    end
+
+    # Oldest first: sha, author date and the file's path in each commit.
+    def commits(path)
+      out = git("log", "--follow", "--name-only", "--format=%x1e%H %aI", @rev, "--", path)
+      # git can't combine --follow with --reverse, so reverse here.
+      out.split("\x1e").reverse.filter_map do |record|
+        head, *files = record.lines.map(&:strip).reject(&:empty?)
+        next unless head && files.first
+
+        sha, date = head.split(" ", 2)
+        { sha: sha, date: Time.iso8601(date).localtime, path: files.first }
+      end
+    end
+
+    # Removing the whole list breaks rule 2 too, so a post that ever had a
+    # list gets checked even when it has none now.
+    def ever_had_updates?(path)
+      !git("log", "--follow", "-G", "^updates:", "--format=%H", @rev, "--", path).strip.empty?
+    end
+
+    # The post's notes, and everything else in it (front matter and text).
+    def split(content, path, who)
+      match = content.match(Jekyll::Document::YAML_FRONT_MATTER_REGEXP)
+      return [[], content] unless match
+
+      front = SafeYAML.load(match[1])
+      front = {} unless front.is_a?(Hash)
+      notes = plain(front.delete("updates"), path, who)
+      [notes, [front, match.post_match]]
+    end
+
+    # Every note must be plain text. YAML reads an unquoted note that
+    # contains ": ", such as a correction note, as a key and a value.
+    def plain(list, path, who)
+      Array(list).each do |note|
+        next if note.is_a?(String)
+
+        raise Error, "#{path}: #{who} has a note in `updates` that YAML doesn't read as text: #{note.inspect}. " \
+                     "Put the note in quotes."
+      end
+    end
+
+    # git's output, or "" if git fails (no repository, no history yet).
+    def git(*args)
+      out, status = Open3.capture2("git", "-C", @dir, *args, err: File::NULL)
+      status.success? ? out.force_encoding(Encoding::UTF_8) : ""
+    rescue Errno::ENOENT
+      ""
+    end
+  end
+
+  class Generator < Jekyll::Generator
+    safe true
+    priority :high # before git_dates.rb, which dates the post by its latest update
+
+    def generate(site)
+      i18n = site.data["i18n"] || {}
+      history = History.new(site.source, repository: site.config["repository"],
+                                         corrections: i18n.transform_values { |t| t["note_correction"] },
+                                         default_lang: site.config["lang"] || "en")
+      site.documents.each do |doc|
+        next unless doc.write? && doc.collection.label.end_with?("posts")
+
+        working = Array(doc.data["updates"])
+        doc.data["updates"] = history.entries(doc.relative_path, working: working, now: site.time)
+      end
+    rescue Error => e
+      raise Jekyll::Errors::FatalException, "Post updates: #{e.message} See \"Updates\" in the README."
+    end
+  end
+end

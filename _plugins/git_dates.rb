@@ -2,8 +2,10 @@
 
 # Gives every page and post two dates, read from git history:
 #
-#   page.created  first commit that touched the file (following renames)
-#   page.updated  last commit that touched the file
+#   page.created  first commit to touch the file (following renames)
+#   page.updated  pages: last commit to touch the file
+#                 posts: the latest entry in page.updates, set by
+#                 post_updates.rb (no entries: no update date)
 #
 # A file with no history yet (e.g. not committed) gets the build time.
 # Front matter wins over git:
@@ -11,8 +13,9 @@
 #   created: 2019-05-04     # also: an explicit `date:` in a post's front matter
 #   updated: 2026-12-01     # also: `last_modified_at:`
 #
-# `updated` is also copied to `last_modified_at`, which jekyll-seo-tag,
-# jekyll-sitemap and jekyll-feed use for "modified" timestamps.
+# The plugin also copies `updated` (or, if there is none, `created`) to
+# `last_modified_at`, which jekyll-seo-tag, jekyll-sitemap and jekyll-feed
+# use for "modified" timestamps.
 
 require "open3"
 require "time"
@@ -20,7 +23,7 @@ require "time"
 module GitDates
   class Generator < Jekyll::Generator
     safe true
-    priority :high
+    priority :normal # after post_updates.rb
 
     def generate(site)
       @site = site
@@ -44,14 +47,18 @@ module GitDates
 
       updated = parse(data["updated"], relative_path, "updated")
       updated ||= parse(data["last_modified_at"], relative_path, "last_modified_at")
-      updated ||= git.call.first || @site.time
+      updated ||= post?(item) ? data["updates"]&.first&.fetch("date") : (git.call.first || @site.time)
 
       data["created"] = created
       data["updated"] = updated
-      data["last_modified_at"] ||= updated
+      data["last_modified_at"] ||= updated || created
     end
 
-    # Newest first: one author date per commit that touched the file.
+    def post?(item)
+      item.respond_to?(:collection) && item.collection && item.collection.label.end_with?("posts")
+    end
+
+    # Newest first: one author date per commit touching the file.
     def git_history(relative_path)
       out, status = Open3.capture2(
         "git", "-C", @site.source, "log", "--follow", "--format=%aI", "--", relative_path,
@@ -91,7 +98,7 @@ module GitDates
       out, status = Open3.capture2("git", "-C", @site.source, "rev-parse", "--is-shallow-repository", err: File::NULL)
       return unless status.success? && out.strip == "true"
 
-      Jekyll.logger.warn "Git dates:", "shallow clone, so created/updated dates may be wrong. Fetch full history (fetch-depth: 0)."
+      Jekyll.logger.warn "Git dates:", "shallow clone, so creation and update dates may be wrong. Fetch full history (fetch-depth: 0)."
     rescue Errno::ENOENT
       nil
     end

@@ -3,6 +3,8 @@ description: >-
   Writing about algorithms, math, AI or whatever else I'm thinking about or learning these days.
 url: https://ozankabak.github.io
 baseurl: ""
+# GitHub repository; links in a post's list of updates point to its commits.
+repository: ozankabak/ozankabak.github.io
 lang: en
 
 author:
@@ -52,6 +54,7 @@ plugins:
   - jekyll-feed
   - jekyll-seo-tag
   - jekyll-sitemap
+  - jekyll-redirect-from
 
 feed:
   path: feed.xml
@@ -80,3 +83,4 @@ exclude:
   - vendor
   - .bundle
   - resume   # LaTeX source; only publish the built PDF
+  - script   # repository tools, such as script/check-updates
