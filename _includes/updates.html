@@ -1,0 +1,17 @@
+{%- comment -%}
+  The list of updates at the end of a post or page (see "Updates" in the
+  README). _plugins/post_updates.rb fills page.updates, newest first.
+  With on_target=true (pages), the list shows only after the reader clicks
+  the update date, and a second click hides it (assets/js/side-notes.js);
+  hovering over the date shows it as a side note either way.
+{%- endcomment -%}
+{%- assign t = site.data.i18n[page.lang] | default: site.data.i18n.en -%}
+{% if page.updates.size > 0 %}
+<section class="post-updates{% if include.on_target %} on-target{% endif %}" id="post-updates">
+  <h2>{{ t.updates_label }}</h2>
+  <ul class="updates">
+    {% for u in page.updates %}<li><time datetime="{{ u.date | date_to_xmlschema }}">{% include date.html date=u.date %}</time> {% if u.url %}<a href="{{ u.url }}">{{ u.note | escape }}</a>{% else %}{{ u.note | escape }}{% endif %}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}

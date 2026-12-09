@@ -24,15 +24,7 @@ layout: default
   <div class="prose">
     {{ content }}
   </div>
-  {% if page.updates.size > 0 %}
-  <section class="post-updates" id="post-updates">
-    <h2>{{ t.updates_label }}</h2>
-    <ul class="updates">
-      {% for u in page.updates %}<li><time datetime="{{ u.date | date_to_xmlschema }}">{% include date.html date=u.date %}</time> {% if u.url %}<a href="{{ u.url }}">{{ u.note | escape }}</a>{% else %}{{ u.note | escape }}{% endif %}</li>
-      {% endfor %}
-    </ul>
-  </section>
-  {% endif %}
+  {% include updates.html %}
   <footer class="ai-footer">
     <p>{{ t.ai_footer }}</p>
     {% if page.original == false %}{% assign src = t.lang_names[page.original_lang] | default: page.original_lang %}<p>{{ t.translated_from | replace: "%LANG%", src }}</p>{% endif %}
@@ -45,4 +37,3 @@ layout: default
   {% endif %}
 </article>
 {% if page.math or content contains '\[' or content contains '\(' %}{% include mathjax.html %}{% endif %}
-{% if page.updates.size > 0 or content contains 'class="footnote"' %}<script src="{{ '/assets/js/side-notes.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>{% endif %}

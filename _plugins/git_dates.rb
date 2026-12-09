@@ -1,13 +1,13 @@
 # frozen_string_literal: true
 
-# Gives every page and post two dates, read from git history:
+# Gives every page and post two dates:
 #
 #   page.created  first commit to touch the file (following renames)
-#   page.updated  pages: last commit to touch the file
-#                 posts: the latest entry in page.updates, set by
-#                 post_updates.rb (no entries: no update date)
+#   page.updated  the latest entry in page.updates, set by post_updates.rb
+#                 (no entries: no update date)
 #
-# A file with no history yet (e.g. not committed) gets the build time.
+# A file with no history yet (e.g. not committed) gets the build time as
+# its creation date.
 # Front matter wins over git:
 #
 #   created: 2019-05-04     # also: an explicit `date:` in a post's front matter
@@ -38,24 +38,18 @@ module GitDates
       return unless File.file?(File.join(@site.source, relative_path))
 
       data = item.data
-      history = nil
-      git = -> { history ||= git_history(relative_path) }
 
       created = parse(data["created"], relative_path, "created")
       created ||= parse(explicit_post_date(item), relative_path, "date") if item.respond_to?(:collection) && item.collection&.label == "posts"
-      created ||= git.call.last || @site.time
+      created ||= git_history(relative_path).last || @site.time
 
       updated = parse(data["updated"], relative_path, "updated")
       updated ||= parse(data["last_modified_at"], relative_path, "last_modified_at")
-      updated ||= post?(item) ? data["updates"]&.first&.fetch("date") : (git.call.first || @site.time)
+      updated ||= Array(data["updates"]).first&.fetch("date")
 
       data["created"] = created
       data["updated"] = updated
       data["last_modified_at"] ||= updated || created
-    end
-
-    def post?(item)
-      item.respond_to?(:collection) && item.collection && item.collection.label.end_with?("posts")
     end
 
     # Newest first: one author date per commit touching the file.
