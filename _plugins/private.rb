@@ -8,7 +8,7 @@
 # this repository's, so publishing a file means moving it to the same path
 # here:
 #
-#   _private/_posts/       posts, with Turkish versions in _private/_posts/tr/
+#   _private/_posts/       posts, with Turkish versions in _private/tr/_posts/
 #   _private/_includes/    includes, such as figures
 #   _private/assets/       images and other static files
 #   _private/resume/       contact.tex, which the resume's .tex reads
@@ -42,7 +42,7 @@ module PrivateFiles
       site.static_files << Jekyll::StaticFile.new(site, root, File.join("/assets", File.dirname(rel)), File.basename(rel))
     end
 
-    Dir.glob("_posts/**/*.{md,markdown,html}", base: root).sort.each do |rel|
+    Dir.glob("{,*/}_posts/**/*.{md,markdown,html}", base: root).sort.each do |rel|
       doc = Jekyll::Document.new(File.join(root, rel), site: site, collection: site.posts)
       # Read it as if it sat at the same path in this repository, so front
       # matter defaults, languages and URLs work as for a public post.

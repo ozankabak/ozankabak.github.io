@@ -40,7 +40,7 @@ module PostUpdates
   # YAML helpers, so script/check-updates can use it outside a build.
   class History
     # `corrections` maps a language to its note_correction prefix; a post's
-    # language is its folder under _posts/ (none: `default_lang`).
+    # language is the folder that holds its _posts/ (none: `default_lang`).
     def initialize(dir, rev: "HEAD", repository: nil, corrections: {}, default_lang: "en")
       @dir = dir
       @rev = rev
@@ -51,7 +51,9 @@ module PostUpdates
 
     # Post files at this revision.
     def posts
-      git("ls-tree", "-r", "--name-only", @rev, "--", "_posts").lines.map(&:strip).select { |p| p.end_with?(".md", ".markdown") }
+      git("ls-tree", "-r", "--name-only", @rev).lines.map(&:strip).select do |p|
+        p.match?(%r{\A(?:[^/]+/)?_posts/}) && p.end_with?(".md", ".markdown")
+      end
     end
 
     # The entries for one post, newest first. `working` is the list in the
@@ -96,7 +98,7 @@ module PostUpdates
     end
 
     def correction_prefix(path)
-      lang = path[%r{\A_posts/([^/]+)/}, 1] || @default_lang
+      lang = path[%r{\A([^/]+)/_posts/}, 1] || @default_lang
       @corrections[lang]
     end
 

@@ -3,13 +3,13 @@
 # Translations of posts, and hidden posts.
 #
 # English versions live in _posts/. A translation is a file with the SAME
-# filename in a language subfolder of _posts/, e.g.
+# filename in the _posts/ folder of a language folder, e.g.
 #
 #   _posts/2026-11-30-hello-world.md      ->  /blog/2026/hello-world/
-#   _posts/tr/2026-11-30-hello-world.md   ->  /tr/blog/2026/hello-world/
+#   tr/_posts/2026-11-30-hello-world.md   ->  /tr/blog/2026/hello-world/
 #
 # _config.yml lists the languages under `translations:`, and a `defaults`
-# entry there gives each subfolder its `lang` and URL. To pair files whose names
+# entry there gives each language folder its `lang` and URL. To pair files whose names
 # differ, give both the same `translation_key:` in front matter.
 #
 # This plugin:
@@ -49,8 +49,11 @@ module Translations
       all_by_lang = { default_lang => [] }
       langs.each { |lang| all_by_lang[lang] = [] }
       posts.each do |doc|
-        lang = langs.find { |l| doc.relative_path.start_with?("_posts/#{l}/") } || default_lang
+        lang = langs.find { |l| doc.relative_path.start_with?("#{l}/_posts/") } || default_lang
         doc.data["lang"] = lang
+        # Jekyll turns the folders above _posts/ into categories; a language
+        # folder isn't one.
+        doc.data["categories"] = Array(doc.data["categories"]) - [lang] unless lang == default_lang
         all_by_lang[lang] << doc
       end
 

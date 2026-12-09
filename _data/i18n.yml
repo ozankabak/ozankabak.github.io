@@ -1,5 +1,5 @@
 # Interface text for each language the site is written in. Pages pick their
-# language from `lang` in front matter (posts in _posts/tr/ get `lang: tr`,
+# language from `lang` in front matter (posts in tr/_posts/ get `lang: tr`,
 # everything else uses `lang` from _config.yml).
 #
 # To support another language, copy the `tr:` block and translate it, then add
