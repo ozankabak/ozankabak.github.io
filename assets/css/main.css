@@ -203,3 +203,9 @@ div.highlighter-rouge pre { margin: 0; }
   .site-nav { gap: .9rem; }
   .post-row { flex-direction: column; gap: .1rem; }
 }
+
+/* Math (MathJax): wide displayed equations scroll instead of overflowing the page. */
+.prose mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; max-width: 100%; padding: .25rem 0; }
+/* \eqref links look like the other links in the text, not in the browser's default link blue that MathJax uses. */
+.prose mjx-container a[data-mjx-href] { color: var(--accent); text-decoration: underline; text-decoration-color: var(--accent-soft); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.prose mjx-container a[data-mjx-href]:hover { text-decoration-color: var(--accent); }
