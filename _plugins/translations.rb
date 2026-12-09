@@ -2,32 +2,39 @@
 
 # Translations of posts, and hidden posts.
 #
-# Posts are written in English in _posts/. A translation is a file with the
-# SAME filename in a language subfolder of _posts/, e.g.
+# English versions live in _posts/. A translation is a file with the SAME
+# filename in a language subfolder of _posts/, e.g.
 #
 #   _posts/2026-11-30-hello-world.md      ->  /blog/2026/hello-world/
 #   _posts/tr/2026-11-30-hello-world.md   ->  /tr/blog/2026/hello-world/
 #
-# Languages are listed under `translations:` in _config.yml; a `defaults` entry
-# there gives each subfolder its `lang` and URL. To pair files whose names
+# _config.yml lists the languages under `translations:`, and a `defaults`
+# entry there gives each subfolder its `lang` and URL. To pair files whose names
 # differ, give both the same `translation_key:` in front matter.
 #
 # This plugin:
 #
 # - moves posts with `hidden: true` out of every list (see below);
 # - moves translated posts out of site.posts into a "<lang>_posts" collection
-#   (e.g. site.tr_posts), so the home page, blog list and main feed stay
-#   English, and jekyll-feed can build /tr/feed.xml from it;
+#   (e.g. site.tr_posts), so the main feed stays English and jekyll-feed
+#   can build /tr/feed.xml from it;
 # - links Older/Newer on a translated post to other posts in its language;
+# - marks which version of each post is the original, the one I wrote:
+#   English unless another version has `original: true` in front matter (a
+#   post that exists only in one language is its own original). Each post
+#   gets page.original (true/false) and page.original_lang, and
+#   site.listed_posts holds the originals, newest first, so the home page and
+#   blog list show each post in the language it was written in, with pills
+#   linking to its translations;
 # - gives every post that has a translation
 #     page.versions      [{lang, url, title}, ...] for all languages, English first
 #     page.translations  the same list without the page itself
 #   which the post layout uses for the EN/TR switch and head.html for hreflang.
 #
-# Hidden posts (`hidden: true` in front matter) are still built at their URL,
-# but they're left out of the home page, blog list, feeds, sitemap and
-# Older/Newer links, and head.html marks them noindex. They're kept in a
-# "hidden_posts" collection so they still get rendered.
+# The build still renders hidden posts (`hidden: true` in front matter) at
+# their URL, but this plugin leaves them out of the home page, blog list,
+# feeds, sitemap and Older/Newer links, and head.html marks them noindex.
+# The plugin keeps them in a "hidden_posts" collection, which Jekyll renders.
 
 module Translations
   class Generator < Jekyll::Generator
@@ -61,7 +68,8 @@ module Translations
       hidden_collection.docs.replace(hidden)
       hidden.each { |doc| link_neighbours([doc]) } # no Older/Newer links
 
-      pair(all_by_lang, [default_lang] + langs)
+      originals = pair(all_by_lang, [default_lang] + langs, default_lang)
+      site.config["listed_posts"] = (originals - hidden).sort.reverse
     end
 
     private
@@ -81,7 +89,8 @@ module Translations
       end
     end
 
-    def pair(by_lang, order)
+    # Returns the original of every post (one document per post).
+    def pair(by_lang, order, default_lang)
       groups = Hash.new { |h, k| h[k] = {} }
       by_lang.each do |lang, docs|
         docs.each do |doc|
@@ -96,6 +105,16 @@ module Translations
         end
       end
 
+      originals = groups.each_value.map do |docs|
+        original_lang = docs.find { |_, doc| [true, "true", "yes"].include?(doc.data["original"]) }&.first
+        original_lang ||= docs.key?(default_lang) ? default_lang : docs.keys.first
+        docs.each do |lang, doc|
+          doc.data["original"] = lang == original_lang
+          doc.data["original_lang"] = original_lang
+        end
+        docs[original_lang]
+      end
+
       groups.each_value do |docs|
         next if docs.size < 2
 
@@ -107,6 +126,8 @@ module Translations
           doc.data["translations"] = versions.reject { |v| v["lang"] == lang }
         end
       end
+
+      originals
     end
   end
 end

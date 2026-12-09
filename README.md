@@ -12,7 +12,7 @@ Personal homepage and blog, built with [Jekyll](https://jekyllrb.com/) and publi
 | `blog/index.html` | All posts, grouped by year. |
 | `_posts/` | Blog posts, one Markdown file each (see "Writing posts"). Turkish translations go in `_posts/tr/` (see "Translations"). |
 | `_data/i18n.yml` | Interface text (dates, "min read", …) for each language. |
-| `_plugins/translations.rb` | Pairs each post with its translation for the EN/TR switch and hreflang links. |
+| `_plugins/translations.rb` | Pairs each post with its translation for the EN/TR switch and hreflang links, and marks which version is the original. |
 | `_layouts/`, `_includes/` | HTML templates. |
 | `_plugins/git_dates.rb` | Adds each page's created and updated dates from git history (see "Created and updated dates"). |
 | `resume/` | LaTeX source of the resume (`res.cls` style). The build turns it into the PDF (see "Resume"). |
@@ -91,6 +91,7 @@ image: /assets/images/posts/hello-world/cover.jpg
 | `banner_alt`  | no       | Alt text for the banner. Leave it out if the banner is decorative. |
 | `math`        | no       | Set to `true` to load MathJax on a post whose math the build doesn't detect (see "Code and math" below). |
 | `published`   | no       | Set to `false` to keep a draft out of the site. |
+| `original`    | no       | Set to `true` on the version you wrote, when that isn't the English one (see "Translations"). |
 | `hidden`      | no       | Set to `true` to build the post but leave it out of every list, feed and the sitemap, with no Older/Newer links and a `noindex` tag. Its URL still works, so you can keep it for yourself or share it privately. |
 | `created`     | no       | Overrides the "Created" date (see below). |
 | `updated`     | no       | Overrides the "Updated" date (see below). |
@@ -139,7 +140,7 @@ To preview before pushing, see "Run locally" above.
 
 ## Translations
 
-Posts are written in English. Any post can also have a Turkish version with its own URL, which you can share with Turkish readers:
+Any post can have a Turkish version with its own URL, which you can share with Turkish readers:
 
 ```
 _posts/2026-11-30-hello-world.md       ->  /blog/2026/hello-world/
@@ -148,13 +149,15 @@ _posts/tr/2026-11-30-hello-world.md    ->  /tr/blog/2026/hello-world/
 
 To add one, copy the English file into `_posts/tr/` **with the same filename**, then translate the title, description, tags and text. Keep the `date:` line, so both versions show the same publish date. That's all: the build pairs the two files by name.
 
+One version is the original, the one I wrote, and the other is its translation. The original is the English version unless the Turkish one has `original: true` in its front matter. A post that exists in only one language is its own original.
+
 When a post has a translation:
 
 - Both versions get a small **EN | TR** switch above the title that jumps to the other one. Posts without a translation show no switch.
-- On the home page and the blog list, the post appears once, with a small **TR** button next to its title that goes straight to the Turkish version.
+- The home page and the blog list show the post once, in its original language, with a small button next to its title that goes straight to the translation.
 - The Turkish page is marked `lang="tr"`, and its dates, "dk okuma" and "Daha eski / Daha yeni" links are in Turkish. These strings live in `_data/i18n.yml`.
 - Both pages list each other as `hreflang` alternates, so search engines show the right language.
-- Turkish posts stay out of the home page, the blog list and the main feed. They have their own feed at `/tr/feed.xml`, and their Older/Newer links go to other Turkish posts.
+- Each language has its own feed: English posts in `/feed.xml`, Turkish ones in `/tr/feed.xml`. Older/Newer links stay within the post's language.
 
 If the two filenames ever need to differ, put the same `translation_key: some-key` in both files' front matter instead.
 

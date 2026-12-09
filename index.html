@@ -8,13 +8,14 @@ layout: default
   {% include social.html %}
 </section>
 
+{% assign listed = site.listed_posts | default: site.posts %}
 <section class="recent">
   <div class="section-head">
     <h2>Recent writing</h2>
-    {% if site.posts.size > site.home_posts %}<a href="{{ '/blog/' | relative_url }}">All posts →</a>{% endif %}
+    {% if listed.size > site.home_posts %}<a href="{{ '/blog/' | relative_url }}">All posts →</a>{% endif %}
   </div>
-  {% if site.posts.size > 0 %}
-    {% assign recent = site.posts | slice: 0, site.home_posts %}
+  {% if listed.size > 0 %}
+    {% assign recent = listed | slice: 0, site.home_posts %}
     {% include post-list.html posts=recent excerpts=true %}
   {% else %}
     <p class="muted">No posts yet.</p>
