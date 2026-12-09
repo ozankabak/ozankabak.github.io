@@ -5,6 +5,8 @@ description: "İlk yazı. Aynı zamanda bir yazıda kullanılabilecek her şeyin
 tags: [meta, yazı]
 hidden: true   # yazar için örnek yazı, hiçbir listede görünmez
 # image: /assets/images/posts/hello-world/cover.jpg   # isteğe bağlı sosyal medya önizlemesi (.jpg/.png)
+updates:
+  - Dipnot, uzun metin, şekil, yazı içi bağlantı ve güncelleme örnekleri ekledim
 ---
 
 Bu, yeni sitedeki ilk yazı. Aynı zamanda bir şablon: Yeni bir yazı için bu dosyayı kopyalayıp adını değiştir, metnin yerine de kendi metnini yaz.
@@ -44,6 +46,57 @@ $$
 
 Burada $$n$$ örnek sayısı. Ayrı satırdaki her formül otomatik olarak bir numara alır. Bir formüle gönderme yapmak için ona bir `\label{…}` ver, ondan söz ederken de numarasının yanında kısa bir ifade kullan. Örneğin standart hata formülü \eqref{eq:standard-error}, örnek sayısını dört katına çıkarmanın hatayı yarıya indirdiğini gösteriyor.
 
+## Dipnotlar
+
+Dipnot, cümleyi bölecek bir yorumu taşır.[^aside] Numarasının üzerine gelince ya da numaraya dokununca dipnot metnin yanında görünür: Geniş ekranda kenar boşluğunda, dar ekranda numaranın altında. Dipnotun tamamı yazının sonunda durmaya devam eder.
+
+Aynı kaynağa birden fazla yerden atıf yapılıyorsa hepsi tek bir dipnotu paylaşır. Dipnot, kaynağı tanıtan bir cümleyle açılır. Ardından metindeki sırayla, atıf yapan her yer için o yerin adını taşıyan bir madde gelir. Her madde kendi yerine geri bağlanır. Yandaki not da açılış cümlesini ve yalnızca okurun üzerinde durduğu numaranın maddesini gösterir. Aşağıdaki README dipnotu böyle bir dipnot: Ona iki bölüm atıf yapıyor.
+
+## Uzun Metinler
+
+Uzun bir paragraf, madde ya da liste yalnızca ilk üç satırını gösterebilir. Gerisi bir tık uzakta kalır. Bir paragrafı işaretlemek için hemen altındaki satıra, araya boş satır koymadan `{:.clamp}` yaz.[^readme] Bu paragrafta bu işaret var, bu yüzden çoğu ekranda üç satırdan sonra kesiliyor. Üzerine tıklayınca ya da gizli "Devamını göster" düğmesinde Enter'a basınca devamı açılıyor. Bir tık daha onu yeniden kapatıyor. Üç satıra sığan metin olduğu gibi kalır, yani işaret kısa bir paragrafa zarar vermez.
+{:.clamp}
+
+- {:.clamp} Tek bir madde, bu madde gibi, işareti başında alır. Yukarıdaki paragraf gibi kapanır: İlk üç satır görünür kalır, bir tık da devamını gösterir. Bunu, okurların çoğunun atlayabileceği uzun bir ara not taşıyan madde için kullan. Çevresindeki kısa maddeler olduğu gibi görünmeye devam eder.
+- İşareti olmayan bir madde olduğu gibi kalır.
+
+Bütün bir liste işareti hemen altındaki satırda alır. O zaman her maddesi ayrı ayrı kapanır:
+
+- İşaretli bir listenin ilk maddesi. Dar bir ekranda bu metin üç satırı aşar, bu yüzden okur tıklayana kadar kapalı kalır. Geniş bir ekranda sığabilir, o zaman da olduğu gibi kalır.
+- İkinci madde, birinciden ayrı kapanır. Bir maddeye tıklamak hiçbir zaman başka bir maddeyi açmaz. Böylece okur yalnızca ilgilendiği maddeleri açıp gerisini kapalı bırakabilir.
+{:.clamp}
+
+Başka bir maddenin altındaki bütün maddeleri tek tek işaretlemeden kapatmak için ön bilgiye (*front matter*) `collapse_sublists: true` ekle. Hakkımda sayfası da böyle yapıyor.
+
+## Şekiller
+
+Şekil, `_includes/figures/` içindeki satır içi bir SVG'dir. Sitenin CSS değişkenleriyle çizildiği için açık ve koyu moda uyar. Metni Türkçe bir sürüm gerektiriyorsa o sürüm yanında `<isim>.tr.svg` olarak durur. Şekli şöyle ekle:
+
+```liquid
+{% raw %}<figure class="diagram"><div class="scroll">{% include figures/hello-world.tr.svg %}</div><figcaption>…</figcaption></figure>{% endraw %}
+```
+
+<figure class="diagram"><div class="scroll">{% include figures/hello-world.tr.svg %}</div><figcaption>Bir yazı nasıl sayfaya dönüşür: Jekyll, Markdown'u HTML'e çevirir.</figcaption></figure>
+
+## Yazı İçi Bağlantılar
+
+Bir bölüme bağlantı vermek için başlığının çapasını (*anchor*) kullan, örneğin [matematik bölümü](#matematik). kramdown çapayı başlıktan üretir, bu yüzden başlığı değiştirmek çapayı da değiştirir. Tek bir maddeye bağlantı vermek için maddenin başına `{:#isim}` yazarak ona kendi çapasını ver:
+
+- {:#ornek-madde} Bu maddenin çapası `ornek-madde`.
+- Bunun çapası yok.
+
+Ona giden bir bağlantı [böyle](#ornek-madde) görünür. Bu çapaları yalnızca ASCII harflerle yaz: kramdown, ş ya da ğ gibi harf içeren bir çapayı yok sayıyor, başlıklardan ürettiği çapalardan da bu harfleri atıyor.
+
+## Güncellemeler
+
+Bir yazı, okurun bilmesi gereken değişikliklerin bir listesini tutar. Her not, ön bilgideki `updates:` listesine, anlattığı değişiklikle aynı commit'te girer. Derleme de notu tarihlendirip o commit'e bağlar.[^readme] Bu yazının kendi listesi, sonda, nasıl göründüğünü gösteriyor. Başlığın altındaki güncelleme tarihi de listeyi açıyor. Metni not eklemeden değiştiren bir commit, listede "Küçük düzenlemeler" olarak görünür.
+
 ## Yeni Yazılar
 
 Yeni bir yazı yazmak için [README'deki "Writing posts" bölümüne](https://github.com/ozankabak/ozankabak.github.io/blob/master/README.md#writing-posts) bak.
+
+[^aside]: Bunun gibi. Her dipnot tanımından önce bir boş satır bırak: Maddeli bir dipnottan sonra kramdown, boş satır olmadan bir sonraki dipnotu okuyamaz.
+
+[^readme]: Bu sitenin deposundaki README. Yazıların nasıl yazılıp yayımlandığını anlatıyor.
+    - **Uzun Metinler:** "5. Long passages" bölümü, bir bloğu işaretlemenin iki yolunu gösteriyor.
+    - **Güncellemeler:** "Updates" bölümü, her notu kendi commit'ine bağlayan kuralları veriyor.
