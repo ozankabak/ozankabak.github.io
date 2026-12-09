@@ -1,7 +1,7 @@
 {% assign fmt = include.date_format | default: "%b %-d, %Y" %}
 <ul class="post-list">
   {% for post in include.posts %}
-  <li>
+  <li{% if post.lang and post.lang != site.lang %} lang="{{ post.lang }}"{% endif %}>
     <div class="post-row">
       <span class="post-head">
         <a class="post-title" href="{{ post.url | relative_url }}">{{ post.title }}</a>
