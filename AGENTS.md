@@ -35,6 +35,6 @@ The rules that matter most:
 - Keep each commit to one logical change.
 - Give each commit a clear, specific title and, when the change needs it, a body that explains what the commit changes and why.
 - No AI co-author or session trailers in commit messages.
-- When a commit changes what a published post or page says, such as a correction or an addition, it also appends a one-line note for readers, in its language, to its `updates:` list ([README](README.md#updates)). Typo fixes and rewording that keeps the meaning get no note.
+- When a commit changes what a published post or page says, such as a correction or an addition, it also appends a one-line note for readers, in its language, to its `updates:` list ([README](README.md#updates)). Typo fixes and rewording that keeps the meaning get no note; the list shows them as "Minor edits" on its own.
 - Once I push a note, it never changes. Before that, you can rewrite unpushed commits you made however you like, as long as the resulting chain of commits passes the build. Finish your rewrite before you run the build: until then, an edited note fails it.
 - If a pushed note is wrong, add a new note, in quotes, that starts with "Correction to an earlier note:" ("Önceki bir notun düzeltmesi:" in Turkish); only such a note may come in a commit that changes nothing else in the post.
