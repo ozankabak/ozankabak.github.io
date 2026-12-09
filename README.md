@@ -212,6 +212,7 @@ When a post has a translation:
 
 - Both versions get a small **EN | TR** switch above the title that jumps to the other one. Posts without a translation show no switch.
 - The home page and the blog list show the post once, in its original language, with a small button next to its title that goes straight to the translation.
+- The translation ends with a line saying it is a translation of the original, made by AI.
 - The Turkish page is marked `lang="tr"`, and its dates, "dk okuma" and "Daha eski / Daha yeni" links are in Turkish. These strings live in `_data/i18n.yml`.
 - Both pages list each other as `hreflang` alternates, so search engines show the right language.
 - Each language has its own feed: English posts in `/feed.xml`, Turkish ones in `/tr/feed.xml`. Older/Newer links stay within the post's language.
