@@ -16,14 +16,14 @@ Personal homepage and blog, built with [Jekyll](https://jekyllrb.com/) and publi
 | `_plugins/translations.rb` | Pairs each post and page with its translation for the EN/TR switch and hreflang links, marks which version of a post is the original, and builds each language's list of posts. |
 | `_layouts/`, `_includes/` | HTML templates. |
 | `_plugins/git_dates.rb` | Adds each page's creation and update dates from git history (see ["Creation and update dates"](#creation-and-update-dates)). |
-| `_plugins/post_updates.rb` | Dates each post's list of updates and links each entry to its commit; stops the build if the list's rules are broken (see ["Updates"](#updates)). |
+| `_plugins/post_updates.rb` | Dates each post's and page's list of updates and links each entry to its commit; stops the build if the list's rules are broken (see ["Updates"](#updates)). |
 | `script/check-updates`, `.githooks/pre-push` | Run the same check before every push (see ["Updates"](#updates)). |
 | `_private/` | A submodule with the files I keep private, such as unpublished posts and the resume's contact lines (see ["Private files"](#private-files)). |
 | `_plugins/private.rb` | Shows the private posts in a local preview, never on the live site. |
 | `resume/` | LaTeX source of the resume (`res.cls` style). The build turns it into the PDF (see ["Resume"](#resume)). |
 | `_plugins/resume.rb` | Compiles the resume to `assets/files/mehmet-ozan-kabak-resume.pdf` on every build. |
 | `assets/css/main.css` | All styling, including dark mode colours at the top. |
-| `assets/js/side-notes.js` | Shows a footnote, or a post's list of updates, as a side note when the reader hovers over or taps its marker. |
+| `assets/js/side-notes.js` | Shows a footnote, or a list of updates, as a side note when the reader hovers over or taps its marker. |
 | `assets/js/clamp.js` | Clamps long paragraphs or bullets to three lines with click to expand (see ["5. Long passages"](#5-long-passages)). |
 | `Gemfile` | Jekyll 4 and its plugins, used both locally and by the deploy workflow. |
 | `.github/workflows/pages.yml` | Builds the site and deploys it to GitHub Pages on every push to `master`. |
@@ -157,7 +157,7 @@ To preview a post before pushing, see ["Run locally"](#run-locally).
 Every page and post shows its dates, filled in automatically from git history:
 
 - **Creation date**: the date of the first commit to add the file. The build follows renames, so moving or renaming a file keeps its date.
-- **Update date**: on a page, the date of the last commit to change the file. On a post, the date of its newest entry in the list of updates (see ["Updates"](#updates)). A post with no entries shows no update date, since typo fixes and rewording don't count as updates.
+- **Update date**: the date of the newest entry in the page or post's list of updates (see ["Updates"](#updates)). A page or post with no entries shows no update date, since typo fixes and rewording don't count as updates.
 
 A file that isn't committed yet shows today's date. Posts show the dates under the title (and the creation date in post lists); other pages show them in a small line at the bottom.
 
@@ -174,7 +174,7 @@ All dates and times are in UTC (`timezone: UTC` in `_config.yml`). The build con
 
 ### Updates
 
-A post keeps a list of the changes a reader should know about: corrections, additions, changed conclusions. You write the notes in the front matter, oldest first, and add each one in the same commit as the change it describes:
+A post or page keeps a list of the changes a reader should know about: corrections, additions, changed conclusions. You write the notes in the front matter, oldest first, and add each one in the same commit as the change it describes:
 
 ```yaml
 updates:
@@ -182,13 +182,13 @@ updates:
   - Added a section on retries
 ```
 
-The build looks up the commit adding each note and shows the list in an "Updates" section at the end of the post, newest first: the commit's date, then the note, linked to that commit's diff of the post on GitHub. The update date under the title is the date of the newest entry. It links to the section, and hovering over (or tapping) it shows the list as a side note, the same way footnotes do. A note you haven't committed yet shows today's date and no link.
+The build looks up the commit adding each note and shows the list in an "Updates" section at the end of the text, newest first: the commit's date, then the note, linked to that commit's diff of the file on GitHub. The update date (under a post's title, at the bottom of a page) is the date of the newest entry. It links to the section, and hovering over (or tapping) it shows the list as a side note, the same way footnotes do. On a page, the section sits under the dates and stays hidden until the reader follows that link. A note you haven't committed yet shows today's date and no link.
 
 Three rules tie every entry to the right commit, and the build (`_plugins/post_updates.rb`) stops with an error naming the commit if one is broken:
 
 1. **New notes go at the end.**
 2. **No commit changes or removes a note that an earlier commit adds.** The build checks only the history as it stands, so before you push you can rewrite unpushed commits however you like, as long as the resulting chain of commits follows the rules. Finish the rewrite before you run the build: until then, an edited note fails it. Once you push, a wrong note stays, and a correction note (rule 3) fixes it.
-3. **A commit that adds a note also changes something else in the post**, so its link shows the change itself. The one exception is a note that corrects an earlier note. It starts with "Correction to an earlier note:" ("Önceki bir notun düzeltmesi:" in Turkish; both are `note_correction` in `_data/i18n.yml`) and may come in a commit that changes nothing else in the post. Because of its colon, YAML needs the note in quotes: `- "Correction to an earlier note: …"`.
+3. **A commit that adds a note also changes something else in the file**, so its link shows the change itself. The one exception is a note that corrects an earlier note. It starts with "Correction to an earlier note:" ("Önceki bir notun düzeltmesi:" in Turkish; both are `note_correction` in `_data/i18n.yml`) and may come in a commit that changes nothing else in the file. Because of its colon, YAML needs the note in quotes: `- "Correction to an earlier note: …"`.
 
 The same check runs before every push, because a broken rule that reaches GitHub can only be fixed by rewriting history. Turn the hook on once per clone:
 
@@ -198,7 +198,7 @@ git config core.hooksPath .githooks
 
 To run the check by hand: `bundle exec ruby script/check-updates`.
 
-The build follows the file through renames. Each language version keeps its own list, in its own language. Links need `repository:` in `_config.yml`.
+Pages show the list under their dates at the bottom, folded until the reader clicks the update date. The build follows the file through renames. Each language version keeps its own list, in its own language. Links need `repository:` in `_config.yml`.
 
 ### Renaming a post
 

@@ -1,14 +1,15 @@
 # frozen_string_literal: true
 
-# A post's list of updates: the changes a reader should know about.
+# The list of updates of a post or page: the changes a reader should know
+# about.
 #
-# The author writes the notes in the post's front matter, oldest first:
+# The author writes the notes in the front matter, oldest first:
 #
 #   updates:
 #     - Corrected the write-after-write example
 #     - Added a section on retries
 #
-# Git supplies the rest. Walking the post's history (following renames), the
+# Git supplies the rest. Walking the file's history (following renames), the
 # plugin finds the commit adding each note and replaces the list with
 # entries that have `date` (the commit's author date), `note`, `sha` and
 # `url` (the commit on GitHub, scrolled to this file's diff; needs
@@ -19,7 +20,7 @@
 #
 #   1. New notes go at the end.
 #   2. No commit changes or removes a note that an earlier commit adds.
-#   3. A commit that adds a note also changes something else in the post,
+#   3. A commit that adds a note also changes something else in the file,
 #      unless the note corrects an earlier note and says so: It starts with
 #      `note_correction` from _data/i18n.yml ("Correction to an earlier
 #      note:" in English).
@@ -36,11 +37,13 @@ require "time"
 module PostUpdates
   class Error < StandardError; end
 
-  # The history of the posts at one revision. Plain Ruby apart from Jekyll's
-  # YAML helpers, so script/check-updates can use it outside a build.
+  # The history of the posts and pages at one revision. Plain Ruby apart
+  # from Jekyll's YAML helpers, so script/check-updates can use it outside a
+  # build.
   class History
-    # `corrections` maps a language to its note_correction prefix; a post's
-    # language is the folder that holds its _posts/ (none: `default_lang`).
+    # `corrections` maps a language to its note_correction prefix; a file's
+    # language is its top folder when that is a language (tr/about.md,
+    # tr/_posts/...), else `default_lang`.
     def initialize(dir, rev: "HEAD", repository: nil, corrections: {}, default_lang: "en")
       @dir = dir
       @rev = rev
@@ -49,15 +52,21 @@ module PostUpdates
       @default_lang = default_lang
     end
 
-    # Post files at this revision.
-    def posts
+    # Posts and pages at this revision: posts in _posts/ and <lang>/_posts/,
+    # and Markdown or HTML files outside folders that start with "_" or ".".
+    # `skip` lists paths Jekyll leaves out (`exclude` in _config.yml).
+    def files(skip: [])
       git("ls-tree", "-r", "--name-only", @rev).lines.map(&:strip).select do |p|
-        p.match?(%r{\A(?:[^/]+/)?_posts/}) && p.end_with?(".md", ".markdown")
+        next false unless p.end_with?(".md", ".markdown", ".html")
+        next true if p.match?(%r{\A(?:[^/]+/)?_posts/})
+
+        p.split("/").none? { |part| part.start_with?("_", ".") } &&
+          skip.none? { |s| p == s || p.start_with?("#{s.chomp("/")}/") }
       end
     end
 
-    # The entries for one post, newest first. `working` is the list in the
-    # working copy, if there is one to check beyond the last commit.
+    # The entries for one post or page, newest first. `working` is the list
+    # in the working copy, if there is one to check beyond the last commit.
     # Raises PostUpdates::Error when a rule is broken.
     def entries(path, working: nil, now: Time.now)
       return [] if Array(working).empty? && !ever_had_updates?(path)
@@ -65,7 +74,7 @@ module PostUpdates
       working &&= plain(working, path, "The uncommitted version")
 
       seen = [] # the committed notes so far, oldest first
-      rest = nil # everything else in the post at the previous commit
+      rest = nil # everything else in the file at the previous commit
       out = []
 
       commits(path).each do |c|
@@ -73,8 +82,8 @@ module PostUpdates
         check(notes, seen, path, "Commit #{c[:sha][0, 7]}")
         added = notes.drop(seen.size)
         if added.any? && now_rest == rest && !added.all? { |note| correction?(note, path) }
-          raise Error, "#{path}: Commit #{c[:sha][0, 7]} adds a note to `updates` but changes nothing else in the post (rule 3). " \
-                       "Only a note that starts with \"#{correction_prefix(path)}\" may come in a commit that changes nothing else in the post."
+          raise Error, "#{path}: Commit #{c[:sha][0, 7]} adds a note to `updates` but changes nothing else in the file (rule 3). " \
+                       "Only a note that starts with \"#{correction_prefix(path)}\" may come in a commit that changes nothing else in the file."
         end
 
         url = "https://github.com/#{@repository}/commit/#{c[:sha]}#diff-#{Digest::SHA256.hexdigest(c[:path])}" if @repository
@@ -98,8 +107,12 @@ module PostUpdates
     end
 
     def correction_prefix(path)
-      lang = path[%r{\A([^/]+)/_posts/}, 1] || @default_lang
-      @corrections[lang]
+      @corrections[language(path)]
+    end
+
+    def language(path)
+      lang = path[%r{\A([^/]+)/}, 1]
+      @corrections.key?(lang) ? lang : @default_lang
     end
 
     # Rules 1 and 2: The earlier notes come first, unchanged.
@@ -123,13 +136,13 @@ module PostUpdates
       end
     end
 
-    # Removing the whole list breaks rule 2 too, so a post that ever had a
+    # Removing the whole list breaks rule 2 too, so a file that ever had a
     # list gets checked even when it has none now.
     def ever_had_updates?(path)
       !git("log", "--follow", "-G", "^updates:", "--format=%H", @rev, "--", path).strip.empty?
     end
 
-    # The post's notes, and everything else in it (front matter and text).
+    # The file's notes, and everything else in it (front matter and text).
     def split(content, path, who)
       match = content.match(Jekyll::Document::YAML_FRONT_MATTER_REGEXP)
       return [[], content] unless match
@@ -162,7 +175,7 @@ module PostUpdates
 
   class Generator < Jekyll::Generator
     safe true
-    priority :high # before git_dates.rb, which dates the post by its latest update
+    priority :high # before git_dates.rb, which dates each post and page by its latest update
 
     def generate(site)
       i18n = site.data["i18n"] || {}
@@ -174,6 +187,12 @@ module PostUpdates
 
         working = Array(doc.data["updates"])
         doc.data["updates"] = history.entries(doc.relative_path, working: working, now: site.time)
+      end
+      site.pages.each do |page|
+        next unless page.html? && File.file?(File.join(site.source, page.relative_path))
+
+        working = Array(page.data["updates"])
+        page.data["updates"] = history.entries(page.relative_path, working: working, now: site.time)
       end
     rescue Error => e
       raise Jekyll::Errors::FatalException, "Post updates: #{e.message} See \"Updates\" in the README."

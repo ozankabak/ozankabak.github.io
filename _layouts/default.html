@@ -8,10 +8,11 @@
     {% include header.html %}
     <main>
       {{ content }}
-      {% if page.created and page.collection != "posts" %}<p class="page-dates">{% include page-dates.html %}</p>{% endif %}
+      {% if page.created and page.collection != "posts" %}<p class="page-dates">{% include page-dates.html %}</p>{% include updates.html on_target=true %}{% endif %}
     </main>
     {% include footer.html %}
   </div>
   {% if page.collapse_sublists or content contains 'clamp' %}{% assign t = site.data.i18n[page.lang] | default: site.data.i18n.en %}<script src="{{ '/assets/js/clamp.js' | relative_url }}?v={{ site.time | date: '%s' }}"{% if page.collapse_sublists %} data-sublists="true"{% endif %} data-show-more="{{ t.show_more }}" data-show-less="{{ t.show_less }}" defer></script>{% endif %}
+  {% if page.updates.size > 0 or content contains 'class="footnote"' %}<script src="{{ '/assets/js/side-notes.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>{% endif %}
 </body>
 </html>

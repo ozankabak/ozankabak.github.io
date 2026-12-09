@@ -8,10 +8,12 @@
 //   one bullet per citing place) shows only its intro and the bullet for the
 //   marker the reader is on. The footnote_backlinks plugin puts each place's
 //   backlink inside its bullet, which is how the bullet is found.
-// - The "Updated" date under a post's title shows the post's list of
-//   updates, from the Updates section at the end of the post.
+// - The "Updated" date of a post or page (under a post's title, at the
+//   bottom of a page) shows its list of updates, from the Updates section
+//   at the end of its text.
 (function () {
-  var prose = document.querySelector(".prose");
+  // Pages without a .prose block (the home page, the blog list) use <main>.
+  var prose = document.querySelector(".prose") || document.querySelector("main");
   if (!prose) return;
 
   function target(marker) {
@@ -142,4 +144,22 @@
   });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") hide(); });
   window.addEventListener("resize", function () { if (current && !box.hidden) place(current); });
+
+  // On a page, the list of updates under the dates stays hidden until the
+  // reader clicks the update date, and a second click hides it again (see
+  // .post-updates.on-target in main.css). A link to #post-updates opens it.
+  var section = document.querySelector(".post-updates.on-target");
+  if (section) {
+    var openOnHash = function () { if (location.hash === "#post-updates") section.classList.add("open"); };
+    openOnHash();
+    window.addEventListener("hashchange", openOnHash);
+    document.querySelectorAll("a.updates-link").forEach(function (el) {
+      el.addEventListener("click", function (e) {
+        if (e.defaultPrevented) return; // a first tap that previews the list
+        e.preventDefault();
+        hide();
+        if (section.classList.toggle("open")) section.scrollIntoView({ block: "nearest" });
+      });
+    });
+  }
 })();
