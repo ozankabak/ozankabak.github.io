@@ -48,7 +48,7 @@ kramdown:
   input: GFM
   syntax_highlighter: rouge
 permalink: /blog/:year/:title/
-timezone: US/Pacific
+timezone: UTC # every date and time the site shows or writes is in UTC
 
 plugins:
   - jekyll-feed

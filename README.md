@@ -144,6 +144,8 @@ updated: 2026-12-01 14:30:00
 
 For a post, a `date:` in the front matter also counts as its creation date (the date in the filename doesn't). A date set by hand always wins over git history. The deploy workflow checks out the full history (`fetch-depth: 0`), so these dates are right on the live site too.
 
+All dates and times are in UTC (`timezone: UTC` in `_config.yml`). The build converts git's timestamps to UTC, and a date or time you write by hand means UTC too, unless it carries an offset such as `2026-12-01 14:30:00 +03:00`.
+
 ### Updates
 
 A post keeps a list of the changes a reader should know about: corrections, additions, changed conclusions. You write the notes in the front matter, oldest first, and add each one in the same commit as the change it describes:
