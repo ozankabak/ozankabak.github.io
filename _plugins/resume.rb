@@ -7,7 +7,7 @@
 # _config.yml overrides it.
 #
 # The build defines \PublicResume, which the .tex uses to leave out the
-# private contact lines (resume/contact.tex). Needs `pdflatex` on the PATH:
+# private contact lines (_private/resume/contact.tex). Needs `pdflatex` on the PATH:
 # The deploy workflow installs it; locally, MacTeX or BasicTeX provides it.
 # Without it, a local build falls back to any PDF already at `resume.url`,
 # and a CI build fails rather than publish a stale resume.

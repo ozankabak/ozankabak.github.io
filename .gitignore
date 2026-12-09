@@ -6,8 +6,7 @@ _site/
 vendor/
 Gemfile.lock
 .DS_Store
-# Resume: private contact lines, and anything compiled by hand in resume/
-resume/contact.tex
+# Resume: anything compiled by hand in resume/
 resume/*.pdf
 resume/*.aux
 resume/*.log
