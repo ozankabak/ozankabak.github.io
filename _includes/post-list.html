@@ -8,6 +8,7 @@
         {%- for tr in post.translations %}
         <a class="lang-pill" href="{{ tr.url | relative_url }}" hreflang="{{ tr.lang }}" lang="{{ tr.lang }}" title="{{ tr.title | escape }} ({{ site.data.i18n[tr.lang].name | default: tr.lang }})">{{ tr.lang | upcase }}</a>
         {%- endfor %}
+        {%- if post.private %}<span class="private-pill">{{ site.data.i18n[site.lang].private_label | default: "private" }}</span>{% endif %}
       </span>
       {% assign shown = post.created | default: post.date %}<time datetime="{{ shown | date_to_xmlschema }}">{{ shown | date: fmt }}</time>
     </div>

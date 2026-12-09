@@ -18,9 +18,10 @@
 # skips _private/ like every folder whose name starts with an underscore.
 #
 # In a local build that isn't a production build, this plugin adds the
-# private posts as hidden posts at their usual URLs, and makes the private
+# private posts to the site at their usual URLs, and makes the private
 # includes and static files available to them, so I can read them in the
-# preview. A production build, or an empty _private/, adds nothing.
+# preview. Lists show them like other posts, labeled "private"
+# (`page.private`). A production build, or an empty _private/, adds nothing.
 
 module PrivateFiles
   DIR = "_private"
@@ -47,7 +48,7 @@ module PrivateFiles
       # matter defaults, languages and URLs work as for a public post.
       doc.instance_variable_set(:@relative_path, rel)
       doc.read
-      doc.data["hidden"] = true
+      doc.data["private"] = true
       doc.data["created"] ||= doc.date
       site.posts.docs << doc
     end
