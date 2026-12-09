@@ -6,6 +6,8 @@ description: "A first post, and a working example of everything a post can use."
 tags: [meta, writing]
 hidden: true   # reference post for the author; not listed anywhere
 # image: /assets/images/posts/hello-world/cover.jpg   # optional social preview (.jpg/.png)
+updates:
+  - Added examples of footnotes, long passages, figures, links within the post and updates
 ---
 
 This is the first post on the new site. It doubles as a reference: copy this file, rename it, and replace the text.
@@ -45,6 +47,57 @@ $$
 
 where $$n$$ is the sample size. Every such formula gets a number automatically. To refer to one, give it a `\label{…}` and name it by a phrase as well as its number: The standard-error formula \eqref{eq:standard-error} says that quadrupling the samples halves the error.
 
+## Footnotes
+
+A footnote holds a comment that would interrupt the sentence.[^aside] Hovering over its number, or tapping it, shows the footnote next to the text: in the margin on a wide screen, under the number on a narrow one. The full text stays at the end of the post.
+
+When several places cite the same source, they share one footnote. It opens with a sentence about the source, then gives one bullet per citing place, in text order, each named after its place. Each bullet links back to its own place, and the side note shows the opening sentence and only the bullet for the number the reader is on. The README footnote below is one: two sections cite it.
+
+## Long passages
+
+A long paragraph, bullet or list can show only its first three lines, with the rest a click away. Mark a paragraph with `{:.clamp}` on the line right after it, with no blank line in between.[^readme] This paragraph has the mark, so on most screens it stops after three lines. Clicking it, or pressing Enter on its hidden "Show more" button, shows the rest, and another click folds it again. Text that fits in three lines stays as it is, so the mark does no harm on a short paragraph.
+{:.clamp}
+
+- {:.clamp} A single bullet takes the mark at its start, like this one. It folds the same way as the paragraph above: the first three lines stay visible, and a click shows the rest. Use it for a bullet with a long aside that most readers can skip, while the bullets around it stay short and fully visible.
+- A bullet without the mark stays as it is.
+
+A whole list takes the mark on the line right after it, and then each of its items folds on its own:
+
+- The first item of a marked list. On a narrow screen this text runs past three lines, so it stays folded until the reader clicks it. On a wide screen it may fit, and then it stays as it is.
+- The second item, folded separately from the first. Clicking one item never opens another, so a reader can open only the items they care about and leave the rest folded.
+{:.clamp}
+
+To fold every bullet under another bullet without marking each one, set `collapse_sublists: true` in the front matter, as the About page does.
+
+## Figures
+
+A figure is an inline SVG in `_includes/figures/`, drawn with the site's CSS variables so it follows light and dark mode. Its Turkish version, when its text needs one, sits next to it as `<name>.tr.svg`. Embed it like this:
+
+```liquid
+{% raw %}<figure class="diagram"><div class="scroll">{% include figures/hello-world.svg %}</div><figcaption>…</figcaption></figure>{% endraw %}
+```
+
+<figure class="diagram"><div class="scroll">{% include figures/hello-world.svg %}</div><figcaption>How a post becomes a page: Jekyll turns the Markdown into HTML.</figcaption></figure>
+
+## Links within the post
+
+To link to a section, use its heading's anchor, as in [the math section](#math). kramdown builds the anchor from the heading, so renaming the heading changes it. To link to a single bullet, give the bullet an anchor of its own with `{:#name}` at its start:
+
+- {:#example-bullet} This bullet has the anchor `example-bullet`.
+- This one has none.
+
+A link to it looks like [this](#example-bullet). Keep these anchors in plain ASCII: kramdown ignores an anchor with letters such as ş or ğ, and drops such letters from the anchors it builds out of headings.
+
+## Updates
+
+A post keeps a list of the changes a reader should know about. Each note goes into the `updates:` list in the front matter, in the same commit as the change it describes, and the build dates it and links it to that commit.[^readme] This post's own list, at the end, shows how it looks, and the update date under the title opens it. A commit that changes the text without a note shows up in the list as "Minor edits".
+
 ## What's next
 
 To write another post, see ["Writing posts" in the README](https://github.com/ozankabak/ozankabak.github.io/blob/master/README.md#writing-posts).
+
+[^aside]: Like this one. Leave a blank line before every footnote definition: after a footnote with bullets, kramdown can't read the next one without it.
+
+[^readme]: The README of this site's repository, which explains how to write and publish posts.
+    - **Long passages:** Its "5. Long passages" section shows both ways to mark a block.
+    - **Updates:** Its "Updates" section gives the rules that tie each note to its commit.

@@ -1,0 +1,19 @@
+<svg class="figure-svg" viewBox="0 0 560 110" role="img" aria-labelledby="hw-en-title hw-en-desc" xmlns="http://www.w3.org/2000/svg">
+  <title id="hw-en-title">How a post becomes a page</title>
+  <desc id="hw-en-desc">Three boxes in a row: Markdown leads to Jekyll, which leads to HTML.</desc>
+  <defs><marker id="hw-en-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--muted)"/></marker></defs>
+  <style>
+    .figure-svg { font-family: var(--font); }
+    .figure-svg text { fill: var(--text); font-size: 14px; font-weight: 500; text-anchor: middle; dominant-baseline: central; }
+    .hw-en-node { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+    .hw-en-edge { fill: none; stroke: var(--muted); stroke-width: 1.4; marker-end: url(#hw-en-arrow); }
+  </style>
+  <rect class="hw-en-node" x="20" y="27" width="140" height="56" rx="8"/>
+  <rect class="hw-en-node" x="210" y="27" width="140" height="56" rx="8"/>
+  <rect class="hw-en-node" x="400" y="27" width="140" height="56" rx="8"/>
+  <text x="90" y="55">Markdown</text>
+  <text x="280" y="55">Jekyll</text>
+  <text x="470" y="55">HTML</text>
+  <path class="hw-en-edge" d="M160,55 L206,55"/>
+  <path class="hw-en-edge" d="M350,55 L396,55"/>
+</svg>
