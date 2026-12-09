@@ -18,6 +18,7 @@ Personal homepage and blog, built with [Jekyll](https://jekyllrb.com/) and publi
 | `resume/` | LaTeX source of the resume (`res.cls` style). The build turns it into the PDF (see "Resume"). |
 | `_plugins/resume.rb` | Compiles the resume to `assets/files/mehmet-ozan-kabak-resume.pdf` on every build. |
 | `assets/css/main.css` | All styling, including dark mode colours at the top. |
+| `assets/js/side-notes.js` | Shows a footnote as a side note when the reader hovers over or taps its marker. |
 | `assets/js/collapse-sublists.js` | Clamps long sub-bullets to three lines with click to expand (pages with `collapse_sublists: true`). |
 | `Gemfile` | Jekyll 4 and its plugins, used both locally and by the deploy workflow. |
 | `.github/workflows/pages.yml` | Builds the site and deploys it to GitHub Pages on every push to `master`. |
