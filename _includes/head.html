@@ -26,7 +26,13 @@
 {%- endfor %}
 <link rel="alternate" hreflang="x-default" href="{{ page.versions.first.url | absolute_url }}">
 {%- endif %}
+{%- if page.lang != site.lang and page.title == nil %}
+{%- comment %} jekyll-seo-tag would add the English site description to the title. {% endcomment %}
+<title>{{ site.title }} | {{ site.data.i18n[page.lang].description }}</title>
+{% seo title=false %}
+{%- else %}
 {% seo %}
+{%- endif %}
 {%- if jekyll.environment == "production" %}
 {%- comment %} GoatCounter analytics (dashboard: https://ozankabak.goatcounter.com). Production builds only, so local previews aren't counted. {% endcomment %}
 <script data-goatcounter="https://ozankabak.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>

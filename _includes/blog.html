@@ -1,0 +1,15 @@
+{%- comment -%}
+  The blog list, in the page's language (blog/index.html, tr/blog/index.html).
+{%- endcomment -%}
+{%- assign t = site.data.i18n[page.lang] | default: site.data.i18n.en -%}
+{%- assign listed = site.lists[page.lang] | default: site.posts -%}
+<h1 class="page-title">{{ page.title }}</h1>
+{% include ai-note.html %}
+{% if listed.size == 0 %}<p class="muted">{{ t.no_posts }}</p>{% endif %}
+{% assign by_year = listed | group_by_exp: "post", "post.date | date: '%Y'" %}
+{% for year in by_year %}
+<section class="year">
+  <h2>{{ year.name }}</h2>
+  {% include post-list.html posts=year.items excerpts=true date_format=t.short_date_format %}
+</section>
+{% endfor %}

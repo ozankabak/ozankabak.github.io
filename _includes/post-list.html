@@ -1,16 +1,25 @@
-{% assign fmt = include.date_format | default: "%b %-d, %Y" %}
+{%- comment -%}
+  A list of posts, in the page's language. Next to a post's title, the
+  English list links to each translation, and other lists link to the
+  English version. A post shown in English on another language's list (an
+  English original with no version in that language) gets no link.
+  Usage: {% include post-list.html posts=... excerpts=true date_format="%b %-d" %}
+{%- endcomment -%}
+{%- assign list_lang = page.lang | default: site.lang -%}
+{%- assign t = site.data.i18n[list_lang] | default: site.data.i18n.en -%}
 <ul class="post-list">
   {% for post in include.posts %}
-  <li{% if post.lang and post.lang != site.lang %} lang="{{ post.lang }}"{% endif %}>
+  <li{% if post.lang and post.lang != list_lang %} lang="{{ post.lang }}"{% endif %}>
     <div class="post-row">
       <span class="post-head">
         <a class="post-title" href="{{ post.url | relative_url }}">{{ post.title }}</a>
-        {%- for tr in post.translations %}
+        {%- if list_lang == site.lang %}{% assign links = post.translations %}{% elsif post.lang == list_lang %}{% assign links = post.translations | where: "lang", site.lang %}{% else %}{% assign links = nil %}{% endif %}
+        {%- for tr in links %}
         <a class="lang-pill" href="{{ tr.url | relative_url }}" hreflang="{{ tr.lang }}" lang="{{ tr.lang }}" title="{{ tr.title | escape }} ({{ site.data.i18n[tr.lang].name | default: tr.lang }})">{{ tr.lang | upcase }}</a>
         {%- endfor %}
-        {%- if post.private %}<span class="private-pill">{{ site.data.i18n[site.lang].private_label | default: "private" }}</span>{% endif %}
+        {%- if post.private %}<span class="private-pill" lang="{{ list_lang }}">{{ t.private_label | default: "private" }}</span>{% endif %}
       </span>
-      {% assign shown = post.created | default: post.date %}<time datetime="{{ shown | date_to_xmlschema }}">{{ shown | date: fmt }}</time>
+      {% assign shown = post.created | default: post.date %}<time datetime="{{ shown | date_to_xmlschema }}">{% include date.html date=shown format=include.date_format %}</time>
     </div>
     {% if include.excerpts and post.description %}<p class="excerpt">{{ post.description }}</p>{% endif %}
   </li>

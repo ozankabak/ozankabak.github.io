@@ -1,1 +1,2 @@
-{% if site.author.ai_note %}<p class="ai-note">{{ site.author.ai_note | markdownify | remove: '<p>' | remove: '</p>' | strip }}</p>{% endif %}
+{%- assign t = site.data.i18n[page.lang] | default: site.data.i18n.en -%}
+{% if t.ai_note %}<p class="ai-note">{{ t.ai_note | markdownify | remove: '<p>' | remove: '</p>' | strip }}</p>{% endif %}

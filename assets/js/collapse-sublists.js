@@ -1,6 +1,7 @@
 // Clamps nested list items to three lines on pages that opt in with
 // `collapse_sublists: true` in their front matter. Clicking an item (or
-// pressing Enter/Space on its "Show more" button) expands or collapses it.
+// pressing Enter/Space on its "Show more" button, whose text comes from the
+// page's language) expands or collapses it.
 // The styles live here, so the feature never depends on a cached stylesheet.
 (function () {
   var root = document.querySelector(".prose[data-collapse-sublists]");
@@ -8,6 +9,8 @@
 
   var items = Array.prototype.slice.call(root.querySelectorAll("li > ul > li, li > ol > li"));
   if (!items.length) return;
+  var showMore = root.dataset.showMore || "Show more";
+  var showLess = root.dataset.showLess || "Show less";
 
   var style = document.createElement("style");
   style.textContent = [
@@ -30,7 +33,7 @@
     button.className = "clamp-toggle";
     button.hidden = true;
     button.setAttribute("aria-expanded", "false");
-    button.textContent = "Show more";
+    button.textContent = showMore;
     button.addEventListener("click", function (event) {
       event.stopPropagation();
       toggle(li);
@@ -51,7 +54,7 @@
     var expanded = li.classList.toggle("is-expanded");
     var button = li.querySelector(":scope > .clamp-toggle");
     button.setAttribute("aria-expanded", String(expanded));
-    button.textContent = expanded ? "Show less" : "Show more";
+    button.textContent = expanded ? showLess : showMore;
   }
 
   function measure() {

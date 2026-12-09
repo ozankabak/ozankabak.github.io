@@ -1,18 +1,21 @@
 {%- comment -%}
-  EN / TR switch on posts that have a translation. _plugins/translations.rb
-  fills page.versions (every language of this post, English first).
-  Renders nothing when the post has no translation.
+  The EN / TR switch in the header, on every page. Each other language links
+  to this page's version in it (page.versions, filled by
+  _plugins/translations.rb for posts and pages), or to its home page when
+  there is none.
+  Usage: {% include lang-switch.html lang=page_language %}
 {%- endcomment -%}
-{%- if page.versions.size > 1 -%}
-{%- assign t = site.data.i18n[page.lang] | default: site.data.i18n.en -%}
-<nav class="lang-switch" aria-label="{{ t.switch_label }}">
-  {%- for v in page.versions -%}
-  {%- assign name = site.data.i18n[v.lang].name | default: v.lang -%}
-  {%- if v.lang == page.lang %}
-  <span aria-current="page" lang="{{ v.lang }}" title="{{ name }}">{{ v.lang | upcase }}</span>
-  {%- else %}
-  <a href="{{ v.url | relative_url }}" hreflang="{{ v.lang }}" lang="{{ v.lang }}" title="{{ name }}">{{ v.lang | upcase }}</a>
+{%- assign t = site.data.i18n[include.lang] | default: site.data.i18n.en -%}
+{%- assign langs = site.translations | unshift: site.lang -%}
+<span class="lang-switch" role="group" aria-label="{{ t.language_label }}">
+  {%- for l in langs -%}
+  {%- assign name = site.data.i18n[l].name | default: l -%}
+  {%- if l == include.lang %}
+  <span aria-current="true" lang="{{ l }}" title="{{ name }}">{{ l | upcase }}</span>
+  {%- else -%}
+  {%- assign v = page.versions | where: "lang", l | first -%}
+  {%- assign href = v.url | default: site.data.i18n[l].home %}
+  <a href="{{ href | relative_url }}" hreflang="{{ l }}" lang="{{ l }}" title="{{ name }}">{{ l | upcase }}</a>
   {%- endif -%}
   {%- endfor %}
-</nav>
-{%- endif -%}
+</span>

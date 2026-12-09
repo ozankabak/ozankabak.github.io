@@ -4,5 +4,5 @@
   {% if site.social.x != "" and site.social.x %}<li><a href="https://x.com/{{ site.social.x }}" rel="me">X</a></li>{% endif %}
   {% if site.social.mastodon != "" and site.social.mastodon %}<li><a href="{{ site.social.mastodon }}" rel="me">Mastodon</a></li>{% endif %}
   {% if site.author.email != "" and site.author.email %}<li><a href="mailto:{{ site.author.email }}">Email</a></li>{% endif %}
-  <li><a href="{{ '/feed.xml' | relative_url }}">RSS</a></li>
+  <li><a href="{{ site.data.i18n[page.lang].feed | default: "/feed.xml" | relative_url }}">RSS</a></li>
 </ul>

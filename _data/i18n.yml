@@ -1,12 +1,35 @@
-# Interface text for each language the site is written in. Pages pick their
-# language from `lang` in front matter (posts in tr/_posts/ get `lang: tr`,
-# everything else uses `lang` from _config.yml).
+# Interface text for each language the site is written in, plus the text of
+# the home page intro. Pages pick their language from `lang`: everything in
+# tr/ gets `lang: tr` from `defaults` in _config.yml, everything else uses
+# `lang` from _config.yml.
 #
 # To support another language, copy the `tr:` block and translate it, then add
-# the language to `translations`, `defaults` and `feed` in _config.yml.
+# the language to `translations`, `defaults` and `feed` in _config.yml, and
+# give it a folder with its pages (see "Translations" in the README).
 
 en:
   name: English
+  home: /
+  feed: /feed.xml
+  nav:
+    - { title: Blog, url: /blog/ }
+    - { title: About, url: /about/ }
+  greeting: "Hi, I'm %NAME%."
+  bio: >-
+    I like thinking about algorithms, AI, math, physics and start-ups, among other things.
+    This is where I keep projects, notes, essays and the occasional deep dive.
+  ai_note: >-
+    A note on AI usage: The ideas and arguments here are mine, but AI does much of the drafting,
+    following a writing guide I wrote for it and for myself. I write each post in one language, and
+    AI translates it into the other under the same guide.
+  recent_writing: Recent writing
+  all_posts: All posts →
+  no_posts: No posts yet.
+  short_date_format: "%b %-d"  # dates in the blog list, under each year
+  theme_toggle: Toggle dark mode
+  language_label: Language
+  show_more: Show more
+  show_less: Show less
   lang_names: { en: English, tr: Turkish }
   date_format: "%b %-d, %Y"   # strftime; used when `months` is empty
   months: []
@@ -17,13 +40,35 @@ en:
   min_read: min read
   older: Older
   newer: Newer
-  switch_label: Read this post in
   private_label: private
   ai_footer: 'Written with AI, following my writing guide. Every claim and opinion is mine.'
   translated_from: 'This is a translation of the %LANG% original, made by AI following the same guide.'
 
 tr:
   name: Türkçe
+  home: /tr/
+  description: Algoritmalar, matematik, yapay zekâ ya da bu sıralar üzerine düşündüğüm, öğrendiğim başka ne varsa onlar hakkında yazılar.   # site.description in Turkish
+  feed: /tr/feed.xml
+  nav:
+    - { title: Blog, url: /tr/blog/ }
+  greeting: "Merhaba, ben %NAME%."
+  bio: >-
+    Algoritmalar, yapay zekâ, matematik, fizik, girişimcilik ve ilgimi çeken diğer konular
+    üzerine düşünmeyi seviyorum. Projelerimi, notlarımı, denemelerimi ve ara sıra
+    derinlemesine incelemelerimi burada topluyorum.
+  ai_note: >-
+    Yapay zekâ kullanımı üzerine bir not: Buradaki fikirler ve savlar benim. Ancak, taslakların
+    çoğunu yapay zekâ yazıyor. Yazarken de hem onun hem de kendim için hazırladığım bir yazım
+    kılavuzuna uyuyor. Her yazıyı tek bir dilde yazıyorum, yapay zekâ da aynı kılavuza göre diğer
+    dile çeviriyor. Türkçesi olmayan İngilizce yazılarım listelerde İngilizce olarak yer alıyor.
+  recent_writing: Son Yazılar
+  all_posts: Tüm yazılar →
+  no_posts: Henüz yazı yok.
+  short_date_format: "%-d %B"
+  theme_toggle: Koyu modu aç ya da kapat
+  language_label: Dil
+  show_more: Devamını göster
+  show_less: Daha az göster
   date_format: "%-d %B %Y"    # %B is replaced with the month names below
   months: [Ocak, Şubat, Mart, Nisan, Mayıs, Haziran, Temmuz, Ağustos, Eylül, Ekim, Kasım, Aralık]
   created: Yayın
@@ -33,7 +78,6 @@ tr:
   min_read: dk okuma
   older: Daha eski
   newer: Daha yeni
-  switch_label: Bu yazıyı şu dilde okuyun
   private_label: özel
   ai_footer: 'Yapay zekâyla, kendi yazım kılavuzuma göre yazıldı. Her iddia ve görüş bana ait.'
   translated_from: 'Bu yazı, %LANG% aslından yapay zekânın aynı kılavuza göre yaptığı bir çeviridir.'
