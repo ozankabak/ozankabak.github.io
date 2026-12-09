@@ -24,7 +24,7 @@ Personal homepage and blog, built with [Jekyll](https://jekyllrb.com/) and publi
 | `_plugins/resume.rb` | Compiles the resume to `assets/files/mehmet-ozan-kabak-resume.pdf` on every build. |
 | `assets/css/main.css` | All styling, including dark mode colours at the top. |
 | `assets/js/side-notes.js` | Shows a footnote, or a post's list of updates, as a side note when the reader hovers over or taps its marker. |
-| `assets/js/collapse-sublists.js` | Clamps long sub-bullets to three lines with click to expand (pages with `collapse_sublists: true`). |
+| `assets/js/clamp.js` | Clamps long paragraphs or bullets to three lines with click to expand (see ["5. Long passages"](#5-long-passages)). |
 | `Gemfile` | Jekyll 4 and its plugins, used both locally and by the deploy workflow. |
 | `.github/workflows/pages.yml` | Builds the site and deploys it to GitHub Pages on every push to `master`. |
 
@@ -112,6 +112,7 @@ image: /assets/images/posts/hello-world/cover.jpg
 | `updates`         | no       | Notes for readers on what changed since publishing (see ["Updates"](#updates)). |
 | `redirect_from`   | no       | Old URLs that should forward to this post (see ["Renaming a post"](#renaming-a-post)). |
 | `original`        | no       | Set to `true` on the version you wrote, when that isn't the English one (see ["Translations"](#translations)). |
+| `collapse_sublists` | no       | Set to `true` to clamp every bullet under another bullet (see ["5. Long passages"](#5-long-passages)). |
 | `translation_key` | no       | Pairs a post with its translation when their filenames differ (see ["Translations"](#translations)). |
 
 ### 3. Add images
@@ -133,6 +134,19 @@ Reference them from the site root:
 Fenced code blocks (```` ```python ````) get syntax highlighting.
 
 Write math in LaTeX between double dollar signs: `$$\sigma$$` inside a sentence, or on separate lines with a blank line before and after for a formula on a line of its own. MathJax renders it, and it loads only on posts that contain math. Every formula on a line of its own gets a number. Give it a `\label{eq:name}` and refer to it in the text with `\eqref{eq:name}`. The "Notation and code" rule of my writing guide says how to write formulas: Each one ends with the punctuation its sentence needs, and the text refers to it by a phrase as well as its number. The Math section of [`_posts/2026-11-30-hello-world.md`](_posts/2026-11-30-hello-world.md) shows a working example.
+
+### 5. Long passages
+
+A long paragraph or bullet can show only its first three lines, with the rest a click away. Mark it with a `clamp` class:
+
+```markdown
+A long paragraph that most readers can skim past.
+{:.clamp}
+
+- {:.clamp} A long bullet.
+```
+
+The `{:.clamp}` line goes right after its paragraph or list, with no blank line between. On a whole list, every item is clamped. To clamp every bullet under another bullet without marking each one, set `collapse_sublists: true` in the front matter, as the About page does. Blocks that fit in three lines stay as they are. This works on posts and pages alike.
 
 To preview a post before pushing, see ["Run locally"](#run-locally).
 
