@@ -12,5 +12,6 @@
     </main>
     {% include footer.html %}
   </div>
+  {% if page.collapse_sublists or content contains 'clamp' %}{% assign t = site.data.i18n[page.lang] | default: site.data.i18n.en %}<script src="{{ '/assets/js/clamp.js' | relative_url }}?v={{ site.time | date: '%s' }}"{% if page.collapse_sublists %} data-sublists="true"{% endif %} data-show-more="{{ t.show_more }}" data-show-less="{{ t.show_less }}" defer></script>{% endif %}
 </body>
 </html>
