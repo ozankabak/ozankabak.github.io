@@ -1,6 +1,6 @@
 # ozankabak.github.io
 
-Personal homepage and blog, built with [Jekyll](https://jekyllrb.com/) and published by GitHub Pages at <https://ozankabak.github.io>. No theme gem: push to `master` and a GitHub Actions workflow builds the site with Jekyll 4 and deploys it.
+Personal homepage and blog, built with [Jekyll](https://jekyllrb.com/) and published by GitHub Pages at <https://ozankabak.github.io>. It uses no theme gem. Every push to `master` runs a GitHub Actions workflow that builds the site with Jekyll 4 and deploys it.
 
 ## What's where
 
@@ -10,16 +10,16 @@ Personal homepage and blog, built with [Jekyll](https://jekyllrb.com/) and publi
 | `index.html` | Home page: introduction plus the most recent posts. |
 | `about.md` | About page, plain Markdown. |
 | `blog/index.html` | All posts, grouped by year. |
-| `_posts/` | Blog posts, one Markdown file each (see "Writing posts"). Turkish translations go in `_posts/tr/` (see "Translations"). |
+| `_posts/` | Blog posts, one Markdown file each (see ["Writing posts"](#writing-posts)). Turkish versions go in `_posts/tr/` (see ["Translations"](#translations)). |
 | `_data/i18n.yml` | Interface text (dates, "min read", …) for each language. |
 | `_plugins/translations.rb` | Pairs each post with its translation for the EN/TR switch and hreflang links, and marks which version is the original. |
 | `_layouts/`, `_includes/` | HTML templates. |
-| `_plugins/git_dates.rb` | Adds each page's creation and update dates from git history (see "Creation and update dates"). |
-| `_plugins/post_updates.rb` | Dates each post's list of updates and links each entry to its commit; stops the build if the list's rules are broken (see "Updates"). |
-| `script/check-updates`, `.githooks/pre-push` | Run the same check before every push (see "Updates"). |
+| `_plugins/git_dates.rb` | Adds each page's creation and update dates from git history (see ["Creation and update dates"](#creation-and-update-dates)). |
+| `_plugins/post_updates.rb` | Dates each post's list of updates and links each entry to its commit; stops the build if the list's rules are broken (see ["Updates"](#updates)). |
+| `script/check-updates`, `.githooks/pre-push` | Run the same check before every push (see ["Updates"](#updates)). |
 | `_private/` | A submodule with the files I keep private, such as unpublished posts and the resume's contact lines (see ["Private files"](#private-files)). |
 | `_plugins/private.rb` | Shows the private posts in a local preview, never on the live site. |
-| `resume/` | LaTeX source of the resume (`res.cls` style). The build turns it into the PDF (see "Resume"). |
+| `resume/` | LaTeX source of the resume (`res.cls` style). The build turns it into the PDF (see ["Resume"](#resume)). |
 | `_plugins/resume.rb` | Compiles the resume to `assets/files/mehmet-ozan-kabak-resume.pdf` on every build. |
 | `assets/css/main.css` | All styling, including dark mode colours at the top. |
 | `assets/js/side-notes.js` | Shows a footnote, or a post's list of updates, as a side note when the reader hovers over or taps its marker. |
@@ -27,7 +27,7 @@ Personal homepage and blog, built with [Jekyll](https://jekyllrb.com/) and publi
 | `Gemfile` | Jekyll 4 and its plugins, used both locally and by the deploy workflow. |
 | `.github/workflows/pages.yml` | Builds the site and deploys it to GitHub Pages on every push to `master`. |
 
-To add another page, drop a Markdown file in the root (e.g. `projects.md`) with `title` and `permalink` front matter, and add it to `nav` in `_config.yml`.
+To add another page, drop a Markdown file in the root (for example `projects.md`) with `title` and `permalink` front matter, and add it to `nav` in `_config.yml`.
 
 ## Run locally
 
@@ -38,15 +38,15 @@ bundle install
 bundle exec jekyll serve --livereload
 ```
 
-and open <http://localhost:4000>. The preview uses the same Gemfile as the live build, so what you see locally is what you will publish.
+and open <http://localhost:4000>. The preview uses the same Gemfile as the live build, so what you see locally is what you will publish. The preview doesn't reload `_config.yml` or `_plugins/`, so restart it after changing them.
 
 ## Resume
 
-The resume's source is `resume/Mehmet Ozan Kabak Resume.tex`. Every build (local and on GitHub) compiles it with `pdflatex` and publishes the PDF at `/assets/files/mehmet-ozan-kabak-resume.pdf`; the About page links to it and shows its last update time (the last commit that touches `resume/`, or `resume.updated` in `_config.yml` to set it manually). Settings are under `resume:` in `_config.yml`.
+The resume's source is `resume/Mehmet Ozan Kabak Resume.tex`. Every build (local and on GitHub) compiles it with `pdflatex` and publishes the PDF at `/assets/files/mehmet-ozan-kabak-resume.pdf`. The About page links to it and shows its update date: the date of the last commit to change `resume/`, or `resume.updated` in `_config.yml` to set it by hand. Settings are under `resume:` in `_config.yml`.
 
-Contact details (address, phone, email) live in `_private/resume/contact.tex`, in the [private submodule](#private-files), so they never reach this repository or the website. Compiling the `.tex` yourself (e.g. in TeXShop or with `pdflatex`) includes them; the website build leaves them out. PDFs and LaTeX by-products inside `resume/` are gitignored.
+Contact details (address, phone, email) live in `_private/resume/contact.tex`, in the [private submodule](#private-files), so they never reach this repository or the website. Compiling the `.tex` yourself (in TeXShop or with `pdflatex`) includes them; the website build leaves them out. PDFs and LaTeX by-products inside `resume/` are git-ignored.
 
-To build the resume in the local preview you need `pdflatex`: install [MacTeX](https://www.tug.org/mactex/) or the smaller BasicTeX (`brew install --cask basictex`). Without it the preview warns, and the resume link is broken in the preview only (the live site is built on GitHub, which has LaTeX). The preview doesn't watch `resume/`, so restart `jekyll serve` after editing the resume.
+To build the resume in the local preview you need `pdflatex`: Install [MacTeX](https://www.tug.org/mactex/) or the smaller BasicTeX (`brew install --cask basictex`). Without it, the preview warns, and the resume link is broken in the preview only; the live site is built on GitHub, which has LaTeX. The preview doesn't watch `resume/`, so restart `jekyll serve` after editing the resume.
 
 ## Private files
 
@@ -58,11 +58,11 @@ A change inside `_private/` is a commit in the private repository, followed by a
 
 ## Publishing
 
-In the repository's **Settings → Pages**, under "Build and deployment", set **Source** to "GitHub Actions". After that every push to `master` runs `.github/workflows/pages.yml`, which builds the site with the Gemfile's Jekyll 4 and deploys it. You can watch or re-run a deploy in the **Actions** tab, or start one by hand with "Run workflow".
+In the repository's **Settings → Pages**, under "Build and deployment", set **Source** to "GitHub Actions". After that, every push to `master` runs `.github/workflows/pages.yml`, which builds the site with the Gemfile's Jekyll 4 and deploys it. You can watch or re-run a deploy in the **Actions** tab, or start one by hand with "Run workflow".
 
 ## Writing posts
 
-Every post is one Markdown file. Add a file, commit, push, and the deploy workflow rebuilds the site in a minute or two.
+Every post is one Markdown file. Add a file, commit and push, and the deploy workflow rebuilds the site in a minute or two. My writing guide, `_private/_posts/2026-12-06-my-writing-style.md` in the [private submodule](#private-files), says how to write the text itself.
 
 ### 1. Create the file
 
@@ -72,8 +72,10 @@ Put it in `_posts/` and name it `YYYY-MM-DD-slug.md`:
 _posts/2026-11-30-hello-world.md
 ```
 
-- The date in the name is the publish date. A future date stays hidden until that day.
+- The date in the name is the publish date. A post with a future date stays hidden until that day.
 - The slug becomes the URL (`/blog/2026/hello-world/`), so use lowercase words joined by hyphens.
+
+Drafts can also live in `_drafts/` without a date in the name. They only show up when you run `bundle exec jekyll serve --drafts` locally.
 
 ### 2. Add front matter
 
@@ -90,27 +92,26 @@ image: /assets/images/posts/hello-world/cover.jpg
 ---
 ```
 
-| Field         | Required | Notes |
-|---------------|----------|-------|
-| `layout`      | no       | Defaults to `post` (set in `_config.yml`). |
-| `title`       | yes      | Quote it if it contains a colon. |
-| `date`        | no       | Overrides the date in the filename; add a time to order same-day posts. |
-| `description` | no       | Summary on the blog index and in search/social previews. |
-| `tags`        | no       | A list, e.g. `[jekyll, notes]`; shown on the post. |
-| `image`       | no       | Social preview image, e.g. `/assets/images/posts/<slug>/cover.jpg`. Use .jpg or .png; social sites ignore SVG. |
-| `banner`      | no       | Wide image shown above the post title, e.g. `/assets/images/posts/<slug>/band.png`. Leave the title out of it, since the page shows the title right below. |
-| `banner_dark` | no       | Dark-mode version of `banner`, swapped in by the theme toggle. Without it, `banner` is used in both themes. |
-| `banner_alt`  | no       | Alt text for the banner. Leave it out if the banner is decorative. |
-| `math`        | no       | Set to `true` to load MathJax on a post whose math the build doesn't detect (see "Code and math" below). |
-| `published`   | no       | Set to `false` to keep a draft out of the site. |
-| `original`    | no       | Set to `true` on the version you wrote, when that isn't the English one (see "Translations"). |
-| `hidden`      | no       | Set to `true` to build the post but leave it out of every list, feed and the sitemap, with no Older/Newer links and a `noindex` tag. Its URL still works, so you can keep it for yourself or share it privately. |
-| `created`     | no       | Sets the creation date by hand (see "Creation and update dates"). |
-| `updated`     | no       | Sets the update date by hand (see "Creation and update dates"). |
-| `updates`     | no       | Notes for readers on what changed since publishing (see "Updates"). |
-| `redirect_from` | no     | Old URLs that should forward to this post (see "Renaming a post"). |
-
-Drafts can also live in `_drafts/` without a date in the name; they are only shown when you run `bundle exec jekyll serve --drafts` locally.
+| Field             | Required | Notes |
+|-------------------|----------|-------|
+| `layout`          | no       | Defaults to `post` (set in `_config.yml`). |
+| `title`           | yes      | Quote it if it contains a colon. |
+| `date`            | no       | Overrides the date in the filename; add a time to order same-day posts. |
+| `description`     | no       | Summary on the blog index and in search and social previews. |
+| `tags`            | no       | A list, e.g. `[jekyll, notes]`; shown on the post. |
+| `image`           | no       | Social preview image, e.g. `/assets/images/posts/<slug>/cover.jpg`. Use .jpg or .png; social sites ignore SVG. |
+| `banner`          | no       | Wide image shown above the post title, e.g. `/assets/images/posts/<slug>/band.png`. Leave the title out of it, since the page shows the title right below. |
+| `banner_dark`     | no       | Dark-mode version of `banner`, swapped in by the theme toggle. Without it, `banner` is used in both themes. |
+| `banner_alt`      | no       | Alt text for the banner. Leave it out if the banner is decorative. |
+| `math`            | no       | Set to `true` to load MathJax on a post whose math the build doesn't detect (see ["4. Code and math"](#4-code-and-math)). |
+| `published`       | no       | Set to `false` to keep a draft out of the site. |
+| `hidden`          | no       | Set to `true` to build the post but leave it out of every list, feed and the sitemap, with no Older/Newer links and a `noindex` tag. Its URL still works, so you can keep it for yourself or share it privately. |
+| `created`         | no       | Sets the creation date by hand (see ["Creation and update dates"](#creation-and-update-dates)). |
+| `updated`         | no       | Sets the update date by hand (see ["Creation and update dates"](#creation-and-update-dates)). |
+| `updates`         | no       | Notes for readers on what changed since publishing (see ["Updates"](#updates)). |
+| `redirect_from`   | no       | Old URLs that should forward to this post (see ["Renaming a post"](#renaming-a-post)). |
+| `original`        | no       | Set to `true` on the version you wrote, when that isn't the English one (see ["Translations"](#translations)). |
+| `translation_key` | no       | Pairs a post with its translation when their filenames differ (see ["Translations"](#translations)). |
 
 ### 3. Add images
 
@@ -130,9 +131,9 @@ Reference them from the site root:
 
 Fenced code blocks (```` ```python ````) get syntax highlighting.
 
-Write math in LaTeX between double dollar signs: `$$\sigma$$` inside a sentence, or on separate lines with a blank line before and after for a formula on a line of its own. MathJax renders it, and it loads only on posts that contain math. Every formula on a line of its own gets a number. Give it a `\label{eq:name}` and refer to it in the text with `\eqref{eq:name}`. The Math section of [`_posts/2026-11-30-hello-world.md`](_posts/2026-11-30-hello-world.md) shows a working example.
+Write math in LaTeX between double dollar signs: `$$\sigma$$` inside a sentence, or on separate lines with a blank line before and after for a formula on a line of its own. MathJax renders it, and it loads only on posts that contain math. Every formula on a line of its own gets a number. Give it a `\label{eq:name}` and refer to it in the text with `\eqref{eq:name}`. The "Notation and code" rule of my writing guide says how to write formulas: Each one ends with the punctuation its sentence needs, and the text refers to it by a phrase as well as its number. The Math section of [`_posts/2026-11-30-hello-world.md`](_posts/2026-11-30-hello-world.md) shows a working example.
 
-To preview before pushing, see "Run locally" above.
+To preview a post before pushing, see ["Run locally"](#run-locally).
 
 ## Dates, updates and renames
 
@@ -197,16 +198,16 @@ After a later rename, add the newer old URL to the list and keep the earlier one
 
 ## Translations
 
-Any post can have a Turkish version with its own URL, which you can share with Turkish readers:
+Any post can have a Turkish version with its own URL. The English version lives in `_posts/`, the Turkish one in `_posts/tr/` **with the same filename**:
 
 ```
 _posts/2026-11-30-hello-world.md       ->  /blog/2026/hello-world/
 _posts/tr/2026-11-30-hello-world.md    ->  /tr/blog/2026/hello-world/
 ```
 
-To add one, copy the English file into `_posts/tr/` **with the same filename**, then translate the title, description, tags and text. Keep the `date:` line, so both versions show the same publish date. That's all: the build pairs the two files by name.
+The build pairs the two files by name. If the names ever need to differ, put the same `translation_key: some-key` in both files' front matter instead. Keep the `date:` line the same in both, so both versions show the same publish date.
 
-One version is the original, the one I wrote, and the other is its translation. The original is the English version unless the Turkish one has `original: true` in its front matter. A post that exists in only one language is its own original.
+One version is the original, the one I wrote, and the other is its translation. The original is the English version unless the Turkish one has `original: true` in its front matter. A post that exists in only one language is its own original. Translations follow step 9 of my writing guide.
 
 When a post has a translation:
 
@@ -216,8 +217,3 @@ When a post has a translation:
 - The Turkish page is marked `lang="tr"`, and its dates, "dk okuma" and "Daha eski / Daha yeni" links are in Turkish. These strings live in `_data/i18n.yml`.
 - Both pages list each other as `hreflang` alternates, so search engines show the right language.
 - Each language has its own feed: English posts in `/feed.xml`, Turkish ones in `/tr/feed.xml`. Older/Newer links stay within the post's language.
-
-If the two filenames ever need to differ, put the same `translation_key: some-key` in both files' front matter instead.
-
-You can write the Turkish yourself, or use AI to draft `_posts/tr/<same filename>.md` from the English post and then review it before publishing. A Turkish file with no English twin still publishes; it just has no switch.
-
