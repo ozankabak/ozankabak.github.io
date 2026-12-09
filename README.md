@@ -10,7 +10,7 @@ Personal homepage and blog, built with [Jekyll](https://jekyllrb.com/) and publi
 | `index.html` | Home page: introduction plus the most recent posts. |
 | `about.md` | About page, plain Markdown. |
 | `blog/index.html` | All posts, grouped by year. |
-| `_posts/` | Blog posts, one Markdown file each (see ["Writing posts"](#writing-posts)). Turkish versions go in `_posts/tr/` (see ["Translations"](#translations)). |
+| `_posts/` | Blog posts, one Markdown file each (see ["Writing posts"](#writing-posts)). Turkish versions go in `tr/_posts/` (see ["Translations"](#translations)). |
 | `_data/i18n.yml` | Interface text (dates, "min read", …) for each language. |
 | `_plugins/translations.rb` | Pairs each post with its translation for the EN/TR switch and hreflang links, and marks which version is the original. |
 | `_layouts/`, `_includes/` | HTML templates. |
@@ -50,7 +50,7 @@ To build the resume in the local preview you need `pdflatex`: Install [MacTeX](h
 
 ## Private files
 
-`_private/` is a git submodule that points to a private repository, `ozankabak.github.io-private`. It holds what I keep out of this repository: posts I haven't published, such as my writing guide, and the resume's contact lines. Its folders mirror this repository's (`_posts/`, `_includes/`, `assets/`, `resume/`), so publishing a file means moving it to the same path here.
+`_private/` is a git submodule that points to a private repository, `ozankabak.github.io-private`. It holds what I keep out of this repository: posts I haven't published, such as my writing guide, and the resume's contact lines. Its folders mirror this repository's (`_posts/`, `tr/_posts/`, `_includes/`, `assets/`, `resume/`), so publishing a file means moving it to the same path here.
 
 Without access to the private repository, `_private/` stays empty and everything else still works. The deploy workflow doesn't fetch it either, so nothing in it reaches the site. With access, `git submodule update --init` fills it. A local preview then shows the private posts like the others, at their usual URLs and in every list, with a "private" label (`_plugins/private.rb`). A production build leaves them out.
 
@@ -198,11 +198,11 @@ After a later rename, add the newer old URL to the list and keep the earlier one
 
 ## Translations
 
-Any post can have a Turkish version with its own URL. The English version lives in `_posts/`, the Turkish one in `_posts/tr/` **with the same filename**:
+Any post can have a Turkish version with its own URL. The English version lives in `_posts/`, the Turkish one in `tr/_posts/` **with the same filename**:
 
 ```
 _posts/2026-11-30-hello-world.md       ->  /blog/2026/hello-world/
-_posts/tr/2026-11-30-hello-world.md    ->  /tr/blog/2026/hello-world/
+tr/_posts/2026-11-30-hello-world.md    ->  /tr/blog/2026/hello-world/
 ```
 
 The build pairs the two files by name. If the names ever need to differ, put the same `translation_key: some-key` in both files' front matter instead. Keep the `date:` line the same in both, so both versions show the same publish date.

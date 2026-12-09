@@ -62,10 +62,10 @@ plugins:
 feed:
   path: feed.xml
   collections:
-    tr_posts:              # Turkish posts (_posts/tr/) get their own feed
+    tr_posts:              # Turkish posts (tr/_posts/) get their own feed
       path: /tr/feed.xml
 
-# Languages posts are translated into. A file in _posts/tr/ with the same name
+# Languages posts are translated into. A file in tr/_posts/ with the same name
 # as one in _posts/ is that post's Turkish version. They're kept out of the
 # English lists and feed (see "Translations" in the README and
 # _plugins/translations.rb). Each language also needs a `defaults` entry below.
@@ -74,7 +74,7 @@ translations: [tr]
 defaults:
   - scope: { path: "", type: posts }
     values: { layout: post }
-  - scope: { path: "_posts/tr", type: posts }
+  - scope: { path: "tr", type: posts }
     values: { lang: tr, locale: tr_TR, permalink: "/tr/blog/:year/:title/" }
   - scope: { path: "" }
     values: { layout: page }
