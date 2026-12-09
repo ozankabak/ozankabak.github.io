@@ -167,6 +167,14 @@ main > .page-dates { margin: 3.5rem 0 0; color: var(--muted); font-size: .8125re
 .side-note ul { margin: .25rem 0 0; padding-left: 1.1rem; }
 .side-note:not(.below) { padding-left: .75rem; border-left: 2px solid var(--accent); background: var(--bg); }
 .side-note.below { padding: .75rem 1rem; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 6px 24px rgba(0,0,0,.12); }
+.side-note ul.updates, .post-updates ul { list-style: none; padding-left: 0; }
+.side-note ul.updates li + li, .post-updates li + li { margin-top: .4rem; }
+ul.updates time { display: block; font-variant-numeric: tabular-nums; }
+.page-dates a.updates-link { color: inherit; text-decoration: underline dotted; text-underline-offset: 3px; }
+.page-dates a.updates-link:hover { color: var(--text); }
+.post-updates { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: .875rem; color: var(--muted); }
+.post-updates h2 { font-size: .875rem; margin: 0 0 .5rem; }
+.post-updates ul { margin: 0; }
 .prose figure img { margin-bottom: .5rem; }
 /* Inline SVG diagrams (_includes/figures/), coloured by the theme tokens above */
 .prose figure.diagram { margin: 2rem 0; }

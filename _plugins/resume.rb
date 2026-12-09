@@ -2,13 +2,13 @@
 
 # Builds the public resume PDF from LaTeX on every site build and publishes it
 # at `resume.url` (see _config.yml). Also sets `site.resume.updated` to the
-# last commit that touched the resume folder (or the build time if none), so
+# last commit to touch the resume folder (or the build time if none), so
 # pages can show when the resume last changed. `resume.updated` in
 # _config.yml overrides it.
 #
 # The build defines \PublicResume, which the .tex uses to leave out the
 # private contact lines (resume/contact.tex). Needs `pdflatex` on the PATH:
-# the deploy workflow installs it; locally, MacTeX or BasicTeX provides it.
+# The deploy workflow installs it; locally, MacTeX or BasicTeX provides it.
 # Without it, a local build falls back to any PDF already at `resume.url`,
 # and a CI build fails rather than publish a stale resume.
 

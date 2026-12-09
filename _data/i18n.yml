@@ -11,6 +11,8 @@ en:
   months: []
   created: Created
   updated: Updated
+  updates_label: Updates
+  note_correction: "Correction to an earlier note:"   # see "Updates" in the README
   min_read: min read
   older: Older
   newer: Newer
@@ -22,6 +24,8 @@ tr:
   months: [Ocak, Şubat, Mart, Nisan, Mayıs, Haziran, Temmuz, Ağustos, Eylül, Ekim, Kasım, Aralık]
   created: Yayın
   updated: Güncelleme
+  updates_label: Güncellemeler
+  note_correction: "Önceki bir notun düzeltmesi:"
   min_read: dk okuma
   older: Daha eski
   newer: Daha yeni

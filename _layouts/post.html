@@ -25,6 +25,15 @@ layout: default
   <div class="prose">
     {{ content }}
   </div>
+  {% if page.updates.size > 0 %}
+  <section class="post-updates" id="post-updates">
+    <h2>{{ t.updates_label }}</h2>
+    <ul class="updates">
+      {% for u in page.updates %}<li><time datetime="{{ u.date | date_to_xmlschema }}">{% include date.html date=u.date %}</time> {% if u.url %}<a href="{{ u.url }}">{{ u.note | escape }}</a>{% else %}{{ u.note | escape }}{% endif %}</li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
   {% if page.previous or page.next %}
   <nav class="post-nav">
     {% if page.previous %}<a class="prev" href="{{ page.previous.url | relative_url }}"><span>{{ t.older }}</span>{{ page.previous.title }}</a>{% else %}<span></span>{% endif %}
@@ -33,4 +42,4 @@ layout: default
   {% endif %}
 </article>
 {% if page.math or content contains '\[' or content contains '\(' %}{% include mathjax.html %}{% endif %}
-{% if content contains 'class="footnote"' %}<script src="{{ '/assets/js/side-notes.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>{% endif %}
+{% if page.updates.size > 0 or content contains 'class="footnote"' %}<script src="{{ '/assets/js/side-notes.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>{% endif %}
