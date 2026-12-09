@@ -37,6 +37,7 @@ en:
   updated: Updated
   updates_label: Updates
   note_correction: "Correction to an earlier note:"   # see "Updates" in the README
+  note_default: Minor edits   # a change with no note of its own (see "Updates" in the README)
   min_read: min read
   older: Older
   newer: Newer
@@ -76,6 +77,7 @@ tr:
   updated: Güncelleme
   updates_label: Güncellemeler
   note_correction: "Önceki bir notun düzeltmesi:"
+  note_default: Küçük düzenlemeler
   min_read: dk okuma
   older: Daha eski
   newer: Daha yeni

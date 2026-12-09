@@ -10,7 +10,7 @@
 <section class="post-updates{% if include.on_target %} on-target{% endif %}" id="post-updates">
   <h2>{{ t.updates_label }}</h2>
   <ul class="updates">
-    {% for u in page.updates %}<li><time datetime="{{ u.date | date_to_xmlschema }}">{% include date.html date=u.date %}</time> {% if u.url %}<a href="{{ u.url }}">{{ u.note | escape }}</a>{% else %}{{ u.note | escape }}{% endif %}</li>
+    {% for u in page.updates %}<li{% if u.default %} class="default"{% endif %}><time datetime="{{ u.date | date_to_xmlschema }}">{% include date.html date=u.date %}</time> {% if u.url %}<a href="{{ u.url }}">{{ u.note | escape }}</a>{% else %}{{ u.note | escape }}{% endif %}</li>
     {% endfor %}
   </ul>
 </section>

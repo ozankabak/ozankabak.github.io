@@ -176,6 +176,8 @@ main > .page-dates { margin: 3.5rem 0 0; color: var(--muted); font-size: .8125re
 .side-note ul.updates, .post-updates ul { list-style: none; padding-left: 0; }
 .side-note ul.updates li + li, .post-updates li + li { margin-top: .4rem; }
 ul.updates time { display: block; font-variant-numeric: tabular-nums; }
+/* An edit with no note of its own: the "Minor edits" entries */
+ul.updates li.default a { color: var(--muted); }
 .page-dates a.updates-link { color: inherit; text-decoration: underline dotted; text-underline-offset: 3px; }
 .page-dates a.updates-link:hover { color: var(--text); }
 .post-updates { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: .875rem; color: var(--muted); }
