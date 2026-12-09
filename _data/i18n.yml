@@ -18,6 +18,7 @@ en:
   older: Older
   newer: Newer
   switch_label: Read this post in
+  private_label: private
   ai_footer: 'Written with AI, following my writing guide. Every claim and opinion is mine.'
   translated_from: 'This is a translation of the %LANG% original, made by AI following the same guide.'
 
@@ -33,6 +34,7 @@ tr:
   older: Daha eski
   newer: Daha yeni
   switch_label: Bu yazıyı şu dilde okuyun
+  private_label: özel
   ai_footer: 'Yapay zekâyla, kendi yazım kılavuzuma göre yazıldı. Her iddia ve görüş bana ait.'
   translated_from: 'Bu yazı, %LANG% aslından yapay zekânın aynı kılavuza göre yaptığı bir çeviridir.'
   lang_names: { en: İngilizce, tr: Türkçe }

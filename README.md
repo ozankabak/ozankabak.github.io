@@ -52,7 +52,7 @@ To build the resume in the local preview you need `pdflatex`: Install [MacTeX](h
 
 `_private/` is a git submodule that points to a private repository, `ozankabak.github.io-private`. It holds what I keep out of this repository: posts I haven't published, such as my writing guide, and the resume's contact lines. Its folders mirror this repository's (`_posts/`, `_includes/`, `assets/`, `resume/`), so publishing a file means moving it to the same path here.
 
-Without access to the private repository, `_private/` stays empty and everything else still works. The deploy workflow doesn't fetch it either, so nothing in it reaches the site. With access, `git submodule update --init` fills it. A local preview then shows the private posts as hidden posts at their usual URLs, with their figures and images (`_plugins/private.rb`); a production build leaves them out.
+Without access to the private repository, `_private/` stays empty and everything else still works. The deploy workflow doesn't fetch it either, so nothing in it reaches the site. With access, `git submodule update --init` fills it. A local preview then shows the private posts like the others, at their usual URLs and in every list, with a "private" label (`_plugins/private.rb`). A production build leaves them out.
 
 A change inside `_private/` is a commit in the private repository, followed by a commit here that moves the submodule to it. Push the private repository first, so this one never points to a commit that GitHub doesn't have.
 
