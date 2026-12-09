@@ -90,6 +90,9 @@ main { flex: 1; padding: 3rem 0 4rem; }
 .intro h1 { font-size: clamp(2rem, 5vw, 2.6rem); line-height: 1.15; letter-spacing: -0.03em; margin: 0 0 1rem; font-weight: 700; }
 .lead { font-size: 1.15rem; color: var(--muted); margin: 0 0 1.25rem; max-width: 36rem; }
 .ai-note { font-size: .875rem; color: var(--muted); margin: -.5rem 0 1.25rem; max-width: 36rem; opacity: .85; }
+.ai-note a, .ai-footer a { color: inherit; text-decoration: underline; text-underline-offset: .15em; }
+.ai-footer { margin-top: 3rem; font-size: .8125rem; color: var(--muted); }
+.ai-footer p { margin: .25rem 0; }
 
 .section-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: .5rem; }
 .section-head h2, .year h2 {

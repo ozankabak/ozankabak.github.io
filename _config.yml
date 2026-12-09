@@ -13,7 +13,10 @@ author:
     I like thinking about algorithms, AI, math, physics and start-ups, among other things.
     This is where I keep projects, notes, essays and the occasional deep dive.
   ai_note: >-
-    A note on AI usage: the ideas and arguments here are mine, but AI does much of the drafting.
+    A note on AI usage: The ideas and arguments here are mine, but AI does much of the drafting,
+    following a writing guide I wrote for it and for myself. I write each post in one language, and
+    AI translates it into the other under the same guide. Lists show each post in the
+    language I wrote it in, with a link to its translation.
   email: ""
   location: ""
 
