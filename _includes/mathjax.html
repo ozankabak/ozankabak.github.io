@@ -1,0 +1,12 @@
+{%- comment %}
+  Math rendering, loaded only on pages with math (see _layouts/post.html).
+  kramdown turns $$...$$ into \(...\) inline and \[...\] on a line of its own.
+  Every displayed equation gets a number (tags: "all"); \label{...} names it,
+  and \eqref{...} in the text refers to it.
+{% endcomment -%}
+<script>
+  window.MathJax = {
+    tex: { tags: "all", processRefs: true }
+  };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>

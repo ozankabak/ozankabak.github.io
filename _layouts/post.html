@@ -32,4 +32,5 @@ layout: default
   </nav>
   {% endif %}
 </article>
+{% if page.math or content contains '\[' or content contains '\(' %}{% include mathjax.html %}{% endif %}
 {% if content contains 'class="footnote"' %}<script src="{{ '/assets/js/side-notes.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>{% endif %}

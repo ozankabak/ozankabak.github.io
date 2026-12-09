@@ -35,6 +35,16 @@ def greet(name):
     return f"Hello, {name}!"
 ```
 
+## Math
+
+Put inline math between double dollar signs, such as $$\sigma$$ for the standard deviation. A formula on a line of its own goes between double dollar signs on separate lines, with a blank line before and after, and ends with the punctuation its sentence needs:
+
+$$
+\operatorname{SE}(\bar{x}) = \frac{\sigma}{\sqrt{n}}, \label{eq:standard-error}
+$$
+
+where $$n$$ is the sample size. Every such formula gets a number automatically. To refer to one, give it a `\label{…}` and name it by a phrase as well as its number: The standard-error formula \eqref{eq:standard-error} says that quadrupling the samples halves the error.
+
 ## What's next
 
-To write another post, see "Writing posts" in the README.
+To write another post, see ["Writing posts" in the README](https://github.com/ozankabak/ozankabak.github.io/blob/master/README.md#writing-posts).

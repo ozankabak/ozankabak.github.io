@@ -89,6 +89,7 @@ image: /assets/images/posts/hello-world/cover.jpg
 | `banner`      | no       | Wide image shown above the post title, e.g. `/assets/images/posts/<slug>/band.png`. Leave the title out of it, since the page shows the title right below. |
 | `banner_dark` | no       | Dark-mode version of `banner`, swapped in by the theme toggle. Without it, `banner` is used in both themes. |
 | `banner_alt`  | no       | Alt text for the banner. Leave it out if the banner is decorative. |
+| `math`        | no       | Set to `true` to load MathJax on a post whose math the build doesn't detect (see "Code and math" below). |
 | `published`   | no       | Set to `false` to keep a draft out of the site. |
 | `hidden`      | no       | Set to `true` to build the post but leave it out of every list, feed and the sitemap, with no Older/Newer links and a `noindex` tag. Its URL still works, so you can keep it for yourself or share it privately. |
 | `created`     | no       | Overrides the "Created" date (see below). |
@@ -128,7 +129,13 @@ Reference them from the site root:
 ![Describe the image](/assets/images/posts/hello-world/cover.svg)
 ```
 
-Fenced code blocks (```` ```python ````) get syntax highlighting. To preview before pushing, see "Run locally" above.
+### 4. Code and math
+
+Fenced code blocks (```` ```python ````) get syntax highlighting.
+
+Write math in LaTeX between double dollar signs: `$$\sigma$$` inside a sentence, or on separate lines with a blank line before and after for a formula on a line of its own. MathJax renders it, and it loads only on posts that contain math. Every formula on a line of its own gets a number. Give it a `\label{eq:name}` and refer to it in the text with `\eqref{eq:name}`. The Math section of [`_posts/2026-11-30-hello-world.md`](_posts/2026-11-30-hello-world.md) shows a working example.
+
+To preview before pushing, see "Run locally" above.
 
 ## Translations
 
