@@ -220,6 +220,7 @@ div.highlighter-rouge pre { margin: 0; }
   main { padding-top: 2.25rem; }
   .site-nav { gap: .9rem; }
   .post-row { flex-direction: column; gap: .1rem; }
+  .file-note { white-space: normal; } /* a long note would overflow the screen */
 }
 
 /* Math (MathJax): wide displayed equations scroll instead of overflowing the page. */

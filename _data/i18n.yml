@@ -51,6 +51,7 @@ tr:
   feed: /tr/feed.xml
   nav:
     - { title: Blog, url: /tr/blog/ }
+    - { title: Hakkımda, url: /tr/about/ }
   greeting: "Merhaba, ben %NAME%."
   bio: >-
     Algoritmalar, yapay zekâ, matematik, fizik, girişimcilik ve ilgimi çeken diğer konular
