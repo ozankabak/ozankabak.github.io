@@ -3,20 +3,23 @@
 
 # Checks the rules of every post's and page's `updates:` list in the
 # history of one commit (default: HEAD). .githooks/pre-push runs it on each
-# commit you push; the build runs the same check. See "Updates" in the
-# README.
+# commit you push; the build runs the same check. With --private, it checks
+# a commit of the private repository in _private/ instead, whose own
+# .githooks/pre-push runs it the same way. See "Updates" in the README.
 #
-#   bundle exec ruby script/check-updates [commit]
+#   bundle exec ruby script/check-updates [--private] [commit]
 
 require "jekyll"
 require_relative "../_plugins/post_updates"
 
+private_repo = !ARGV.delete("--private").nil?
 rev = ARGV.fetch(0, "HEAD")
 root = File.expand_path("..", __dir__)
 i18n = SafeYAML.load_file(File.join(root, "_data/i18n.yml"))
 config = SafeYAML.load_file(File.join(root, "_config.yml"))
 lang = config["lang"] || "en"
-history = PostUpdates::History.new(root, rev: rev, default_lang: lang,
+dir = private_repo ? File.join(root, "_private") : root
+history = PostUpdates::History.new(dir, rev: rev, default_lang: lang,
                                          corrections: i18n.transform_values { |t| t["note_correction"] })
 errors = history.files(skip: Array(config["exclude"])).filter_map do |path|
   history.entries(path)

@@ -53,7 +53,7 @@ To build the resume in the local preview you need `pdflatex`: Install [MacTeX](h
 
 `_private/` is a git submodule that points to a private repository, `ozankabak.github.io-private`. It holds what I keep out of this repository: posts I haven't published, such as my writing guide, and the resume's contact lines. Its folders mirror this repository's (`_posts/`, `tr/_posts/`, `_includes/`, `assets/`, `resume/`), so publishing a file means moving it to the same path here.
 
-Without access to the private repository, `_private/` stays empty and everything else still works. The deploy workflow doesn't fetch it either, so nothing in it reaches the site. With access, `git submodule update --init` fills it. A local preview then shows the private posts like the others, at their usual URLs and in every list, with a "private" label (`_plugins/private.rb`). A production build leaves them out.
+Without access to the private repository, `_private/` stays empty and everything else still works. The deploy workflow doesn't fetch it either, so nothing in it reaches the site. With access, `git submodule update --init` fills it. A local preview then shows the private posts like the others, at their usual URLs and in every list, with a "private" label (`_plugins/private.rb`). Their dates and lists of updates work as for public posts, under the same rules, but come from the private repository's history; links in the list open its commits (`private_repository` in `_config.yml`). A production build leaves them out.
 
 A change inside `_private/` is a commit in the private repository, followed by a commit here that moves the submodule to it. Push the private repository first, so this one never points to a commit that GitHub doesn't have.
 
@@ -196,7 +196,10 @@ The same check runs before every push, because a broken rule that reaches GitHub
 
 ```sh
 git config core.hooksPath .githooks
+git -C _private config core.hooksPath .githooks
 ```
+
+The second line turns on the same check for the private repository, whose hook runs `script/check-updates --private`.
 
 To run the check by hand: `bundle exec ruby script/check-updates`.
 
