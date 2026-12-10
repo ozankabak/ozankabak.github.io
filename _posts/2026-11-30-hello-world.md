@@ -3,14 +3,16 @@ layout: post
 title: "Hello, world"
 date: 2026-11-30 09:00:00
 description: "A first post, and a working example of everything a post can use."
+audience: "me"
 tags: [meta, writing]
 hidden: true   # reference post for the author; not listed anywhere
 # image: /assets/images/posts/hello-world/cover.jpg   # optional social preview (.jpg/.png)
 updates:
   - Added examples of footnotes, long passages, figures, links within the post and updates
+  - Added an example of the audience line
 ---
 
-This is the first post on the new site. It doubles as a reference: copy this file, rename it, and replace the text.
+This is the first post on the new site. It doubles as a reference: copy this file, rename it, and replace the text. The "Audience" line under the dates comes from `audience:` in the front matter. A technical article uses it to say who it is for.
 
 ## Text
 

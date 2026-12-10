@@ -17,6 +17,7 @@ layout: default
       {% include page-dates.html %}
       <span>{{ minutes }} {{ t.min_read }}</span>
     </p>
+    {% if page.audience %}<p class="meta post-audience">{{ t.audience }}: {{ page.audience }}</p>{% endif %}
     {% if page.tags.size > 0 %}
     <ul class="tags">{% for tag in page.tags %}<li>{{ tag }}</li>{% endfor %}</ul>
     {% endif %}

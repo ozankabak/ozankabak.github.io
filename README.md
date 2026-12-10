@@ -99,6 +99,7 @@ image: /assets/images/posts/hello-world/cover.jpg
 | `title`           | yes      | Quote it if it contains a colon. |
 | `date`            | no       | Overrides the date in the filename; add a time to order same-day posts. |
 | `description`     | no       | Summary on the blog index and in search and social previews. |
+| `audience`        | no       | Who the post is for, shown under the dates after an "Audience:" label (`audience` in `_data/i18n.yml`), e.g. `engineers who design agent harnesses`. Useful for technical articles. |
 | `tags`            | no       | A list, e.g. `[jekyll, notes]`; shown on the post. |
 | `image`           | no       | Social preview image, e.g. `/assets/images/posts/<slug>/cover.jpg`. Use .jpg or .png; social sites ignore SVG. |
 | `banner`          | no       | Wide image shown above the post title, e.g. `/assets/images/posts/<slug>/band.png`. Leave the title out of it, since the page shows the title right below. |

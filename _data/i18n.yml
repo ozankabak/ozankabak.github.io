@@ -39,6 +39,7 @@ en:
   note_correction: "Correction to an earlier note:"   # see "Updates" in the README
   note_default: Minor edits   # a change with no note of its own (see "Updates" in the README)
   min_read: min read
+  audience: Audience   # label of a post's `audience:` line
   older: Older
   newer: Newer
   private_label: private
@@ -79,6 +80,7 @@ tr:
   note_correction: "Önceki bir notun düzeltmesi:"
   note_default: Küçük düzenlemeler
   min_read: dk okuma
+  audience: Hedef kitle
   older: Daha eski
   newer: Daha yeni
   private_label: özel

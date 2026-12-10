@@ -2,14 +2,16 @@
 title: "Merhaba Dünya"
 date: 2026-11-30 09:00:00
 description: "İlk yazı. Aynı zamanda bir yazıda kullanılabilecek her şeyin çalışan bir örneği."
+audience: "kendim"
 tags: [meta, yazı]
 hidden: true   # yazar için örnek yazı, hiçbir listede görünmez
 # image: /assets/images/posts/hello-world/cover.jpg   # isteğe bağlı sosyal medya önizlemesi (.jpg/.png)
 updates:
   - Dipnot, uzun metin, şekil, yazı içi bağlantı ve güncelleme örnekleri ekledim
+  - Hedef kitle satırının bir örneğini ekledim
 ---
 
-Bu, yeni sitedeki ilk yazı. Aynı zamanda bir şablon: Yeni bir yazı için bu dosyayı kopyalayıp adını değiştir, metnin yerine de kendi metnini yaz.
+Bu, yeni sitedeki ilk yazı. Aynı zamanda bir şablon: Yeni bir yazı için bu dosyayı kopyalayıp adını değiştir, metnin yerine de kendi metnini yaz. Tarihlerin altındaki "Hedef kitle" satırı, ön bilgideki (*front matter*) `audience:` alanından geliyor. Teknik bir yazının kimin için olduğunu orada söyle.
 
 ## Metin
 
