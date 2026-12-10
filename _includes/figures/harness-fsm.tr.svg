@@ -1,6 +1,6 @@
 <svg class="figure-svg" viewBox="0 0 720 400" role="img" aria-labelledby="fsmtr-title fsmtr-desc" xmlns="http://www.w3.org/2000/svg">
   <title id="fsmtr-title">Sonlu durum makinesi olarak ajan harness'ı</title>
-  <desc id="fsmtr-desc">Dört durum: THINKING, TOOL_EXECUTION, ERROR_RECOVERY ve SUSPENDED. Ajanın durumu (notlar, çıktılar, sohbet kaydı, depolama) her adımda THINKING'in bağlamına yazılır. THINKING araç çağrılarını TOOL_EXECUTION'a gönderir, o da sonuçları geri döndürür. LLM hataları, geçersiz depolama anahtarları ve araç hataları ERROR_RECOVERY'ye gider; bu durum ya hatayı THINKING'e geri besler ya da SUSPENDED'a geçip vazgeçer. THINKING işi bitince, vazgeçince ya da kullanıcıya soru sorunca SUSPENDED'a geçer.</desc>
+  <desc id="fsmtr-desc">Dört durum: THINKING, TOOL_EXECUTION, ERROR_RECOVERY ve SUSPENDED. Ajanın durumu (notlar, çıktılar, sohbet kaydı, saklama) her adımda THINKING'in bağlamında metin olarak gösterilir. THINKING araç çağrılarını TOOL_EXECUTION'a gönderir, o da sonuçları geri döndürür. LLM hataları, geçersiz saklama anahtarları ve araç hataları ERROR_RECOVERY'ye gider. Bu durum ya hatayı THINKING'e geri besler ya da SUSPENDED'a geçip vazgeçer. THINKING işi bitince, vazgeçince ya da kullanıcıya soru sorunca SUSPENDED'a geçer.</desc>
   <defs>
     <marker id="fsmtr-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" style="fill: var(--muted)"/>
@@ -30,10 +30,10 @@
   <text class="fsm-item" x="36" y="78">Notlar</text>
   <text class="fsm-item" x="36" y="100">Çıktılar</text>
   <text class="fsm-item" x="36" y="122">Sohbet kaydı</text>
-  <text class="fsm-item" x="36" y="144">Depolama (anahtarlar)</text>
+  <text class="fsm-item" x="36" y="144">Saklama (anahtarlar)</text>
   <path class="fsm-render" d="M180,92 L246,92"/>
   <text class="fsm-label" x="186" y="82">her adımda</text>
-  <text class="fsm-label" x="186" y="112">eklenir</text>
+  <text class="fsm-label" x="186" y="112">gösterilir</text>
 
   <!-- States -->
   <rect class="fsm-state fsm-main" x="250" y="66" width="150" height="52" rx="10"/>
