@@ -7,7 +7,8 @@
 #                 (no entries: no update date)
 #
 # A file with no history yet (e.g. not committed) gets the build time as
-# its creation date.
+# its creation date. A private post (see private.rb) takes its dates from
+# the private repository's history.
 # Front matter wins over git:
 #
 #   created: 2019-05-04     # also: an explicit `date:` in a post's front matter
@@ -35,7 +36,10 @@ module GitDates
     private
 
     def stamp(item, relative_path)
-      return unless File.file?(File.join(@site.source, relative_path))
+      # A private post's path is relative to the private repository (see
+      # private.rb), and so is its history.
+      @dir = item.data["private"] ? File.join(@site.source, PrivateFiles::DIR) : @site.source
+      return unless File.file?(File.join(@dir, relative_path))
 
       data = item.data
 
@@ -55,7 +59,7 @@ module GitDates
     # Newest first: one author date per commit touching the file.
     def git_history(relative_path)
       out, status = Open3.capture2(
-        "git", "-C", @site.source, "log", "--follow", "--format=%aI", "--", relative_path,
+        "git", "-C", @dir, "log", "--follow", "--format=%aI", "--", relative_path,
         err: File::NULL
       )
       return [] unless status.success?

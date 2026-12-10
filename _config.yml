@@ -5,6 +5,8 @@ url: https://ozankabak.github.io
 baseurl: ""
 # GitHub repository; links in a post's list of updates point to its commits.
 repository: ozankabak/ozankabak.github.io
+# The same for private posts (see "Private files" in the README).
+private_repository: ozankabak/ozankabak.github.io-private
 lang: en
 
 author:

@@ -21,7 +21,10 @@
 # private posts to the site at their usual URLs, and makes the private
 # includes and static files available to them, so I can read them in the
 # preview. Lists show them like other posts, labeled "private"
-# (`page.private`). A production build, or an empty _private/, adds nothing.
+# (`page.private`). Their dates and lists of updates come from the private
+# repository's history, under the same rules as public posts (see
+# git_dates.rb and post_updates.rb). A production build, or an empty
+# _private/, adds nothing.
 
 module PrivateFiles
   DIR = "_private"

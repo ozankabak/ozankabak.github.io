@@ -250,15 +250,20 @@ module PostUpdates
 
     def generate(site)
       i18n = site.data["i18n"] || {}
-      history = History.new(site.source, repository: site.config["repository"],
-                                         corrections: i18n.transform_values { |t| t["note_correction"] },
-                                         default_notes: i18n.transform_values { |t| t["note_default"] },
-                                         default_lang: site.config["lang"] || "en")
+      options = { corrections: i18n.transform_values { |t| t["note_correction"] },
+                  default_notes: i18n.transform_values { |t| t["note_default"] },
+                  default_lang: site.config["lang"] || "en" }
+      history = History.new(site.source, repository: site.config["repository"], **options)
+      # A private post (see private.rb) takes its list from the private
+      # repository's history, the same way.
+      private_history = History.new(File.join(site.source, PrivateFiles::DIR),
+                                    repository: site.config["private_repository"], **options)
       site.documents.each do |doc|
         next unless doc.write? && doc.collection.label.end_with?("posts")
 
         working = Array(doc.data["updates"])
-        doc.data["updates"] = history.entries(doc.relative_path, working: working, now: site.time)
+        own = doc.data["private"] ? private_history : history
+        doc.data["updates"] = own.entries(doc.relative_path, working: working, now: site.time)
       end
       site.pages.each do |page|
         next unless page.html? && File.file?(File.join(site.source, page.relative_path))
