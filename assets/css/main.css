@@ -130,6 +130,7 @@ a.post-title:hover { color: var(--accent); }
 [data-theme="dark"] .post-banner .banner-light { display: none; }
 [data-theme="dark"] .post-banner .banner-dark { display: block; }
 .post-header .page-title { margin-bottom: .5rem; }
+.post-audience { margin-top: .5rem; }
 .meta { color: var(--muted); font-size: .9rem; margin: 0; }
 .page-dates { display: flex; flex-wrap: wrap; column-gap: .5em; font-variant-numeric: tabular-nums; }
 .page-dates > span:not(:last-child)::after { content: "·"; margin-left: .5em; }
