@@ -132,12 +132,9 @@ a.post-title:hover { color: var(--accent); }
 /* ---------- Pages & posts ---------- */
 .page-title { font-size: clamp(1.8rem, 4.5vw, 2.3rem); line-height: 1.2; letter-spacing: -0.025em; margin: 0 0 1.5rem; font-weight: 700; }
 .post-header { margin-bottom: 2.5rem; }
-/* Banner image above a post's title (front matter `banner`, optional `banner_dark`) */
+/* Banner above a post's title: an inline figure (front matter `banner`) */
 .post-banner { margin: 0 0 2rem; }
-.post-banner img { display: block; width: 100%; height: auto; }
-.post-banner .banner-dark { display: none; }
-[data-theme="dark"] .post-banner .banner-light { display: none; }
-[data-theme="dark"] .post-banner .banner-dark { display: block; }
+.post-banner svg { display: block; width: 100%; height: auto; }
 .post-header .page-title { margin-bottom: .5rem; }
 .post-audience { margin-top: .5rem; }
 .meta { color: var(--muted); font-size: .9rem; margin: 0; }

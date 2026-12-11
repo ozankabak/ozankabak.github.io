@@ -22,6 +22,8 @@ Personal homepage and blog, built with [Jekyll](https://jekyllrb.com/) and publi
 | `script/check-updates`, `.githooks/pre-push` | Run the same check before every push (see ["Updates"](#updates)). |
 | `_private/` | A submodule with the files I keep private, such as unpublished posts and the resume's contact lines (see ["Private files"](#private-files)). |
 | `_plugins/private.rb` | Shows the private posts in a local preview, never on the live site. |
+| `_includes/figures/`, `assets/figures/` | Figures, banners and covers as SVG, and their PNG copies (see ["Figures"](#figures)). |
+| `_plugins/figures.rb`, `script/render-figures` | Stop the build when a figure's PNGs are missing or out of date, and redraw them; swap figures for their PNGs in the feeds. |
 | `resume/` | LaTeX source of the resume (`res.cls` style). The build turns it into the PDF (see ["Resume"](#resume)). |
 | `_plugins/resume.rb` | Compiles the resume to `assets/files/mehmet-ozan-kabak-resume.pdf` on every build. |
 | `assets/css/main.css` | All styling, including dark mode colours at the top. |
@@ -103,10 +105,8 @@ image: /assets/images/posts/hello-world/cover.jpg
 | `description`     | no       | Summary on the blog index and in search and social previews. |
 | `audience`        | no       | Who the post is for, shown under the dates after an "Audience:" label (`audience` in `_data/i18n.yml`), e.g. `engineers who design agent harnesses`. Useful for technical articles. |
 | `tags`            | no       | A list, e.g. `[jekyll, notes]`; shown on the post. |
-| `image`           | no       | Social preview image, e.g. `/assets/images/posts/<slug>/cover.jpg`. Use .jpg or .png; social sites ignore SVG. |
-| `banner`          | no       | Wide image shown above the post title, e.g. `/assets/images/posts/<slug>/band.png`. Leave the title out of it, since the page shows the title right below. |
-| `banner_dark`     | no       | Dark-mode version of `banner`, swapped in by the theme toggle. Without it, `banner` is used in both themes. |
-| `banner_alt`      | no       | Alt text for the banner. Leave it out if the banner is decorative. |
+| `image`           | no       | Social preview image, e.g. `/assets/figures/<slug>/cover.png`, the PNG of a cover drawn as a figure (see ["Figures"](#figures)). Social sites ignore SVG. |
+| `banner`          | no       | Wide figure shown above the post title, as a path in `_includes/figures/`, e.g. `<slug>/banner.svg` (see ["Figures"](#figures)). Leave the title out of it, since the page shows the title right below. |
 | `math`            | no       | Set to `true` to load MathJax on a post whose math the build doesn't detect (see ["4. Code and math"](#4-code-and-math)). |
 | `published`       | no       | Set to `false` to keep a draft out of the site. |
 | `hidden`          | no       | Set to `true` to build the post but leave it out of every list, feed and the sitemap, with no Older/Newer links and a `noindex` tag. Its URL still works, so you can keep it for yourself or share it privately. |
@@ -131,6 +131,18 @@ Reference them from the site root:
 ```markdown
 ![Describe the image](/assets/images/posts/hello-world/cover.svg)
 ```
+
+#### Figures
+
+Figures, banners and covers are SVG files in `_includes/figures/`, a post's own in a folder named after its slug, and a Turkish version, when its text needs one, next to it as `<name>.tr.svg`. Draw them with the site's colors, `var(--text)`, `var(--accent)` and the other tokens at the top of `assets/css/main.css`, inside `style` (attributes such as `fill` can't hold `var()`). Then they follow light and dark mode, and use the site's fonts, because the page includes them inline:
+
+```html
+<figure class="diagram"><div class="scroll">{% include figures/<name>.svg %}</div><figcaption>…</figcaption></figure>
+```
+
+Give each figure a `<title>`; it becomes the alt text of its PNGs. IDs inside an SVG share the page with every other figure, so prefix them with the figure's name.
+
+Every SVG also needs two PNG copies, one per theme, at the same path under `assets/figures/` (`<name>.png` and `<name>.dark.png`). `script/render-figures` draws the ones that are missing or out of date with Chrome, at twice the size; run it after changing a figure or the color tokens, and commit the PNGs with the figure. They stand in where inline SVG can't go: the feeds, which get the PNGs instead of the figure (many feed readers drop SVG, or the styles inside it), and `image:`, since social sites take only raster images. The build fails if any PNG is missing or was drawn from an older version of its SVG or of the colors.
 
 ### 4. Code and math
 

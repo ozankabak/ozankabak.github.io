@@ -22,8 +22,9 @@ The rules that matter most:
 - Posts: `_posts/YYYY-MM-DD-slug.md`. The [README](README.md#writing-posts) describes the front matter.
 - Turkish versions: the same path under `tr/` (`tr/about.md`, `tr/_posts/<same filename>`). A Turkish original sets `original: true`; translations follow step 9 of the guide. Interface text and the home page intro are in `_data/i18n.yml`, one block per language.
 - When you change a page or post that has a translation, make the same change in the other version, translating it by meaning, and tell me anything you couldn't carry over.
-- Post images: `assets/images/posts/<slug>/`. `cover.png` (1200x630, `cover-tr.png` for Turkish) is the `image:`; `band.png` and `band-dark.png` (1200x300) are the `banner:` and `banner_dark:`.
-- Figures: inline SVG in `_includes/figures/<name>.svg` (and `<name>.tr.svg`), colored with the site's CSS variables so they follow light and dark mode. Embed with `<figure class="diagram"><div class="scroll">{% include figures/<name>.svg %}</div><figcaption>…</figcaption></figure>`.
+- Figures, banners and covers: SVG in `_includes/figures/` (a post's own under `<slug>/`, Turkish as `<name>.tr.svg`), colored with the site's CSS variables so they follow light and dark mode; see ["Figures"](README.md#figures). A cover is `<slug>/cover.svg` (1200x630) and its PNG is the `image:`; a banner is `<slug>/banner.svg` (1200x300), the `banner:`. Embed a figure with `<figure class="diagram"><div class="scroll">{% include figures/<name>.svg %}</div><figcaption>…</figcaption></figure>`.
+- Whenever you add or change a figure, run `script/render-figures` and commit its PNGs with it; the build fails otherwise.
+- Other post images: `assets/images/posts/<slug>/`.
 - Files I don't want public yet: the same path inside `_private/`. Commit there first, then commit the submodule change here.
 - `hidden: true` in front matter keeps a post at its URL but out of lists and feeds.
 - Preview: `bundle exec jekyll serve --livereload`; restart it after changing `_config.yml` or `_plugins/`.

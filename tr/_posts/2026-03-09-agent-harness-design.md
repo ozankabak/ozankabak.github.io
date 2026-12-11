@@ -2,9 +2,8 @@
 title: "Ajan Harness Tasarımı: İki Uçtan Sıkıştırmak"
 date: 2026-03-09
 description: "Daha iyi modeller makul eylemleri daha yüksek olasılıkla üretir, daha iyi harness'lar ise düzeltici eylemleri daha etkili tetikler. Bu yazıda işin harness tarafını anlatıyorum."
-image: /assets/images/posts/agent-harness-design/cover-tr.png
-banner: /assets/images/posts/agent-harness-design/band.png
-banner_dark: /assets/images/posts/agent-harness-design/band-dark.png
+image: /assets/figures/agent-harness-design/cover.tr.png
+banner: agent-harness-design/banner.svg
 audience: "ajan harness'ları tasarlayan mühendisler"
 tags: [harness, ajanlar, yapay zekâ, llm]
 updates:
