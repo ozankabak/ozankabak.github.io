@@ -73,6 +73,7 @@ defaults:
 
 exclude:
   - README.md
+  - LICENSE
   - AGENTS.md
   - CLAUDE.md
   - Gemfile

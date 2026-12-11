@@ -1,0 +1,31 @@
+Copyright (c) 2026 Mehmet Ozan Kabak. All rights reserved.
+
+This repository holds my personal website and blog. I keep the copyright in
+everything in it: the posts and their translations, pages, figures, images,
+resume and code.
+
+Please share and link to my posts anywhere, and discuss them as you like.
+You're also welcome to quote from them. When you do:
+
+1. Quote word for word and mark it as a quotation, showing any cuts as
+   "[...]".
+2. Credit me next to the quotation, in this form, with a link to the page:
+
+   Mehmet Ozan Kabak, "<title>", <date published>, <URL>
+
+   For example:
+
+   Mehmet Ozan Kabak, "Agent harness design: squeezing from two ends",
+   March 9, 2026, https://ozankabak.github.io/blog/2026/agent-harness-design/
+
+Every post ends with its credit line, ready to copy.
+
+If you'd like to do more, such as republish or translate a whole post, or
+reuse my code, write to me.
+
+Some files here aren't mine:
+
+- resume/res.cls is Michael DeCorte's resume class, under the notice at the
+  top of the file.
+- Fonts and scripts the site loads from other servers, such as Google Fonts
+  and MathJax, come under their own licenses.
