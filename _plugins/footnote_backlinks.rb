@@ -10,12 +10,18 @@ module FootnoteBacklinks
   FOOTNOTE = %r{(<li id="fn:[^"]+">\s*<p>.*?</p>\s*<ul>)(.*?)(</ul>\s*)<p>((?:<a href="#fnref:[^"]+" class="reversefootnote"[^>]*>.*?</a>\s*)+)</p>}m.freeze
   BACKLINK = %r{<a href="#fnref:[^"]+" class="reversefootnote"[^>]*>.*?</a>}m.freeze
 
+  # Yields the footnote's name, bullet count and backlink count for each
+  # footnote it leaves alone because the counts differ.
   def self.process(html)
     html.gsub(FOOTNOTE) do
+      whole = Regexp.last_match(0)
       head, items, tail, links = Regexp.last_match.captures
       backlinks = links.scan(BACKLINK)
       parts = items.split("</li>", -1)
-      next Regexp.last_match(0) unless parts.length - 1 == backlinks.length
+      unless parts.length - 1 == backlinks.length
+        yield head[/id="fn:([^"]+)"/, 1], parts.length - 1, backlinks.length if block_given?
+        next whole
+      end
 
       merged = parts[0...-1].each_with_index.map { |item, i| "#{item} #{backlinks[i].sub(%r{<sup>\d+</sup>}, '')}</li>" }.join
       "#{head}#{merged}#{parts.last}#{tail}"
@@ -34,5 +40,8 @@ Jekyll::Hooks.register [:documents, :pages], :post_render do |doc|
 
   next unless doc.output.include?('class="reversefootnote"')
 
-  doc.output = FootnoteBacklinks.process(doc.output)
+  doc.output = FootnoteBacklinks.process(doc.output) do |name, bullets, backlinks|
+    Jekyll.logger.warn "Footnotes:", "#{doc.relative_path}: footnote [^#{name}] has #{bullets} bullets " \
+                                     "but is cited from #{backlinks} places; give it one bullet per citing place"
+  end
 end
