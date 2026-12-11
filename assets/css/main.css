@@ -164,6 +164,7 @@ main > .page-dates { margin: 3.5rem 0 0; color: var(--muted); font-size: .8125re
 /* Footnotes (kramdown) */
 .prose sup[id^="fnref"] { line-height: 0; }
 .prose a.footnote { text-decoration: none; font-size: .75em; padding: 0 .1em; }
+.prose sup[id^="fnref"] + sup[id^="fnref"]::before { content: ","; font-size: .75em; color: var(--muted); }
 .prose .footnotes { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: .875rem; color: var(--muted); }
 .prose .footnotes ol { padding-left: 1.9rem; margin: 0; }
 .prose .footnotes p { margin: 0; }
