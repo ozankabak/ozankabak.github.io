@@ -45,6 +45,12 @@ en:
   private_label: private
   ai_footer: 'Written with AI, following my writing guide. Every claim and opinion is mine.'
   translated_from: 'This is a translation of the %LANG% original, made by AI following the same guide.'
+  # The quoting rule at the end of every post (_includes/cite.html, LICENSE)
+  cite_rule: 'Share and link to this post freely. If you quote it, use the exact words and credit it like this:'
+  cite_other: 'For anything more, such as republishing or translating the whole post, write to me.'
+  cite_copy: Copy
+  cite_copied: Copied
+  cite_date_format: "%B %-d, %Y"
 
 tr:
   name: Türkçe
@@ -86,4 +92,9 @@ tr:
   private_label: özel
   ai_footer: 'Yapay zekâyla, kendi yazım kılavuzuma göre yazıldı. Her iddia ve görüş bana ait.'
   translated_from: 'Bu yazı, %LANG% aslından yapay zekânın aynı kılavuza göre yaptığı bir çeviridir.'
+  cite_rule: 'Bu yazıyı paylaşmak ve bağlantı vermek serbest. Alıntı yaparken metni olduğu gibi aktarıp şöyle kaynak göstermek yeterli:'
+  cite_other: 'Yazının tamamını yeniden yayımlamak ya da çevirmek gibi daha fazlası için lütfen bana yazın.'
+  cite_copy: Kopyala
+  cite_copied: Kopyalandı
+  cite_date_format: "%-d %B %Y"
   lang_names: { en: İngilizce, tr: Türkçe }

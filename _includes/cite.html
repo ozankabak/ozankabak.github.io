@@ -1,0 +1,30 @@
+{%- comment -%}
+  The quoting rule at the end of every post, with a credit line built from
+  the post's title, publish date and URL (see LICENSE). The button copies the
+  credit line; without JavaScript or a clipboard it stays hidden.
+{%- endcomment -%}
+{%- assign t = site.data.i18n[page.lang] | default: site.data.i18n.en -%}
+{%- capture published -%}{% include date.html date=page.date format=t.cite_date_format %}{%- endcapture -%}
+{%- capture credit -%}{{ site.author.name }}, "{{ page.title }}", {{ published }}, {{ page.url | absolute_url }}{%- endcapture -%}
+<section class="cite">
+  <p>© {{ page.date | date: "%Y" }} {{ site.author.name }}. {{ t.cite_rule }}</p>
+  <div class="cite-box">
+    <code class="cite-credit">{{ credit | escape }}</code>
+    <button type="button" class="cite-copy" hidden data-copied="{{ t.cite_copied }}">{{ t.cite_copy }}</button>
+  </div>
+  <p>{{ t.cite_other }}</p>
+</section>
+<script>
+  document.querySelectorAll(".cite-copy").forEach(function (b) {
+    if (!navigator.clipboard) return;
+    b.hidden = false;
+    var label = b.textContent;
+    b.addEventListener("click", function () {
+      var text = b.parentNode.querySelector(".cite-credit").textContent;
+      navigator.clipboard.writeText(text).then(function () {
+        b.textContent = b.dataset.copied;
+        setTimeout(function () { b.textContent = label; }, 1500);
+      });
+    });
+  });
+</script>
