@@ -2,9 +2,8 @@
 title: "Agent harness design: squeezing from two ends"
 date: 2026-03-09
 description: "Better models generate sensible actions with higher probability; better harnesses induce corrective actions more effectively. This post is about the harness side."
-image: /assets/images/posts/agent-harness-design/cover.png
-banner: /assets/images/posts/agent-harness-design/band.png
-banner_dark: /assets/images/posts/agent-harness-design/band-dark.png
+image: /assets/figures/agent-harness-design/cover.png
+banner: agent-harness-design/banner.svg
 audience: "practicing engineers who design agent harnesses"
 tags: [harness, agents, ai, llm]
 updates:

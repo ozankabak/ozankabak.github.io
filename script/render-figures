@@ -1,0 +1,85 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Draws the PNG copies of every figure whose PNGs are missing or out of
+# date (see _plugins/figures.rb). With --all, redraws every figure.
+#
+# Needs Google Chrome or Chromium; set CHROME to its path if it isn't found.
+# Each SVG is drawn at twice its size on the page, once with the light
+# colors and once with the dark ones, on the theme's background, with the
+# site's fonts.
+#
+#   script/render-figures          # only what changed
+#   script/render-figures --all    # everything
+
+require "fileutils"
+require "tmpdir"
+require_relative "../_plugins/figures"
+
+ROOT = File.expand_path("..", __dir__)
+SCALE = 2
+
+def chrome
+  candidates = [ENV["CHROME"],
+                "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+                "/Applications/Chromium.app/Contents/MacOS/Chromium",
+                "google-chrome", "google-chrome-stable", "chromium", "chromium-browser"].compact
+  candidates.find { |c| c.include?("/") ? File.executable?(c) : system("command -v #{c} > /dev/null 2>&1") } or
+    abort "render-figures: Chrome not found; set CHROME to its path."
+end
+
+def fonts_link
+  head = File.read(File.join(ROOT, "_includes/head.html"), encoding: "UTF-8")
+  head[%r{<link rel="stylesheet" href="https://fonts\.googleapis\.com[^>]*>}].to_s
+end
+
+def page(svg, theme, css)
+  w, h = Figures.size(svg)
+  <<~HTML
+    <!doctype html>
+    <html data-theme="#{theme}"><head><meta charset="utf-8">#{fonts_link}
+    <style>
+    #{css}
+    html, body { margin: 0; background: var(--bg); }
+    body > svg { display: block; width: #{w}px; height: #{h}px; }
+    </style></head><body>#{svg}</body></html>
+  HTML
+end
+
+def render(svg_path, theme, png, css, exe)
+  svg = File.read(svg_path, encoding: "UTF-8")
+  w, h = Figures.size(svg)
+  Dir.mktmpdir do |dir|
+    html = File.join(dir, "figure.html")
+    out = File.join(dir, "figure.png")
+    File.write(html, page(svg, theme, css), encoding: "UTF-8")
+    ok = system(exe, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run",
+                "--force-device-scale-factor=#{SCALE}", "--window-size=#{w},#{h}",
+                "--virtual-time-budget=5000", "--screenshot=#{out}", "file://#{html}",
+                out: File::NULL, err: File::NULL)
+    abort "render-figures: Chrome failed on #{svg_path}" unless ok && File.file?(out)
+
+    Figures.write_png_text(out, Figures::KEY, Figures.digest(svg_path, css))
+    FileUtils.mkdir_p(File.dirname(png))
+    FileUtils.cp(out, png)
+  end
+end
+
+css = Figures.theme_css(ROOT)
+todo = if ARGV.include?("--all")
+         Figures.sources(ROOT).flat_map do |svg, dir, name|
+           Figures::THEMES.keys.map { |t| [svg, t, Figures.png_path(dir, name, t)] }
+         end
+       else
+         Figures.stale(ROOT)
+       end
+if todo.empty?
+  puts "render-figures: every figure is up to date."
+  exit
+end
+
+exe = chrome
+todo.each do |svg, theme, png|
+  render(svg, theme, png, css, exe)
+  puts "#{png.delete_prefix(ROOT + "/")}"
+end
