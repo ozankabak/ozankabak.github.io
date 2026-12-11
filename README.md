@@ -15,6 +15,7 @@ Personal homepage and blog, built with [Jekyll](https://jekyllrb.com/) and publi
 | `_data/i18n.yml` | Text for each language: navigation, the home page intro, the AI note, dates, "min read" and so on. |
 | `_plugins/translations.rb` | Pairs each post and page with its translation for the EN/TR switch and hreflang links, marks which version of a post is the original, and builds each language's list of posts. |
 | `_layouts/`, `_includes/` | HTML templates. |
+| `_includes/cite.html` | The note at the end of every post on sharing and quoting it, with a credit line built from its title, date and URL (see `LICENSE`). |
 | `LICENSE` | My copyright, and how others may share and quote my posts. |
 | `_plugins/git_dates.rb` | Adds each page's creation and update dates from git history (see ["Creation and update dates"](#creation-and-update-dates)). |
 | `_plugins/post_updates.rb` | Dates each post's and page's list of updates and links each entry to its commit; stops the build if the list's rules are broken (see ["Updates"](#updates)). |

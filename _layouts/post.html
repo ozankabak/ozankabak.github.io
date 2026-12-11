@@ -30,6 +30,7 @@ layout: default
     <p>{{ t.ai_footer }}</p>
     {% if page.original == false %}{% assign src = t.lang_names[page.original_lang] | default: page.original_lang %}<p>{{ t.translated_from | replace: "%LANG%", src }}</p>{% endif %}
   </footer>
+  {% include cite.html %}
   {% if page.previous or page.next %}
   <nav class="post-nav">
     {% if page.previous %}<a class="prev" href="{{ page.previous.url | relative_url }}"><span>{{ t.older }}</span>{{ page.previous.title }}</a>{% else %}<span></span>{% endif %}
