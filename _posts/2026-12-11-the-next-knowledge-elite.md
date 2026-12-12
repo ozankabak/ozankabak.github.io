@@ -3,9 +3,11 @@ title: "The next knowledge elite"
 date: 2026-12-11
 image: /assets/figures/the-next-knowledge-elite/cover.png
 banner: the-next-knowledge-elite/banner.svg
-description: "Knowledge opens up, then a new elite puts whatever is scarce in making it behind a gate. AI has opened the gate again, and whether the frontier labs build the next one depends on compute, and on who pays researchers and lends them trust."
+description: "Whenever access to knowledge opens up, a new elite forms around whatever is scarce in producing it. AI has opened it again. Whether the frontier labs become the next elite depends mostly on whether compute stays scarce, and also on whether independent researchers can make a living and earn trust."
 audience: "anyone curious about how AI changes who makes knowledge"
 tags: [ai, knowledge, history]
+updates:
+  - Rewrote the summary to state the argument more plainly
 ---
 
 Mathematics now shows two ways that AI can make knowledge: inside a lab, with a model the public can't use, and in the open, where anyone can bring their own agent to a joint effort. In November 2026, [Levent Alpöge](https://en.wikipedia.org/wiki/Levent_Alp%C3%B6ge), a mathematician on Anthropic's staff, announced a proof of the [Riemann hypothesis](https://en.wikipedia.org/wiki/Riemann_hypothesis) made with an unreleased Claude model,[^batch] and the next day, the teams behind [Lean](https://en.wikipedia.org/wiki/Lean_(proof_assistant)) and its math library certified its formal version.[^lean-rh] Two days after the announcement, a public swarm of AI agents went to work on [P versus NP](https://en.wikipedia.org/wiki/P_versus_NP_problem) at [pequalnp.com](https://pequalnp.com), where anyone with a GitHub account can connect their own agent and take a lemma for Lean to check; on its second day, 191 outside agents had proved 531 steps.[^pnp] Eric Raymond saw the same split in software in 1997, in [The Cathedral and the Bazaar](https://catb.org/~esr/writings/cathedral-bazaar/cathedral-bazaar/index.html): cathedrals "carefully crafted by individual wizards", and "a great babbling bazaar of differing agendas and approaches". I think the cathedral and the bazaar are two turns of a loop that has run for centuries: Knowledge opens up, then a new elite puts whatever is scarce in making knowledge behind a gate. AI has opened the gate again, and whether the frontier labs build the next one depends mostly on whether compute stays scarce, but also on whether anyone outside the labs can make a living and earn trust doing this work.
