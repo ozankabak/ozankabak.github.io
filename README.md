@@ -31,7 +31,7 @@ Personal homepage and blog, built with [Jekyll](https://jekyllrb.com/) and publi
 | `code/<post>/` | Code behind a post, one folder per post, such as the model of a live document. |
 | `_plugins/live_doc.rb`, `assets/js/live-*.js` | Live documents: posts whose numbers, tables and figures come from a model the reader can change (see ["7. Live documents"](#7-live-documents)). |
 | `assets/js/tabs.js` | Shows neighboring blocks marked with `data-tab` as tabs (see ["6. Tabs"](#6-tabs)). |
-| `assets/js/clamp.js` | Clamps long paragraphs or bullets to three lines with click to expand (see ["5. Long passages"](#5-long-passages)). |
+| `assets/js/clamp.js` | Clamps long paragraphs or bullets to three lines with click to expand, and folds marked sections from their headings (see ["5. Long passages"](#5-long-passages)). |
 | `Gemfile` | Jekyll 4 and its plugins, used both locally and by the deploy workflow. |
 | `.github/workflows/pages.yml` | Builds the site and deploys it to GitHub Pages on every push to `master`. |
 
@@ -164,7 +164,7 @@ A long paragraph that most readers can skim past.
 - {:.clamp} A long bullet.
 ```
 
-The `{:.clamp}` line goes right after its paragraph or list, with no blank line between. On a whole list, every item is clamped. To clamp every bullet under another bullet without marking each one, set `collapse_sublists: true` in the front matter, as the About page does. Blocks that fit in three lines stay as they are. This works on posts and pages alike.
+The `{:.clamp}` line goes right after its paragraph or list, with no blank line between. On a whole list, every item is clamped. To clamp every bullet under another bullet without marking each one, set `collapse_sublists: true` in the front matter, as the About page does. Blocks that fit in three lines stay as they are. On a heading, `{:.clamp}` on the line after it folds the whole section, up to the next heading of the same or a higher level, behind the heading; a click on the heading, a link into the section or the browser's find in page opens it. Everything marked starts short; with `{:.clamp .open}`, a section, paragraph, bullet or list starts open instead, as if the reader had clicked it. This works on posts and pages alike.
 
 ### 6. Tabs
 
