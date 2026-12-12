@@ -119,6 +119,7 @@ image: /assets/images/posts/hello-world/cover.jpg
 | `redirect_from`   | no       | Old URLs that should forward to this post (see ["Renaming a post"](#renaming-a-post)). |
 | `original`        | no       | Set to `true` on the version you wrote, when that isn't the English one (see ["Translations"](#translations)). |
 | `collapse_sublists` | no       | Set to `true` to clamp every bullet under another bullet (see ["5. Long passages"](#5-long-passages)). |
+| `toc`             | no       | Set to `true` to show a table of contents (see ["8. Table of contents"](#8-table-of-contents)). |
 | `translation_key` | no       | Pairs a post with its translation when their filenames differ (see ["Translations"](#translations)). |
 
 ### 3. Add images
@@ -203,6 +204,10 @@ A value's format follows its path: a kind and, for some kinds, a number of decim
 A value that is a pair `[low, high]` reads as a range with its unit written once, such as $0.95–7.84, or as "about $0.95" when both ends show the same.
 
 The build runs the model in Node with the default inputs and writes the results into the page, so it reads the same without JavaScript; an unknown value, block or condition stops the build. Feeds show each live figure as a line pointing to the post. In the browser, `assets/js/live-doc.js` enables the panel and reruns the model in a Web Worker when an input changes. A slider shades an input's plausible range (`range`) and marks its default; a changed input is highlighted and gets a ↺ button that resets it alone; a button under the panel resets them all. Values that differ from the defaults go in the address bar, so a link keeps them. Every script and import of a live document carries the build's version, so after an update a browser never mixes old and new files. The Live numbers section of [`_posts/2026-11-30-hello-world.md`](_posts/2026-11-30-hello-world.md), with its model in [`code/hello-world/`](code/hello-world/), is a small working example.
+
+### 8. Table of contents
+
+A long post can list its sections for the reader. Set `toc: true` in the front matter, and `assets/js/toc.js` lists the post's second-level headings, after an "Introduction" entry that leads back to the top. Where the screen leaves room beside the text, the list sits in the left margin and marks the section being read. On a narrower screen, a thin bar appears at the top once the reader passes the first heading; it names the section being read, shows how far down the page they are, and opens the list when tapped. Without JavaScript, and in feeds, nothing changes. A link in the list to a folded section opens it.
 
 To preview a post before pushing, see ["Run locally"](#run-locally).
 
