@@ -1,0 +1,373 @@
+// What the live post needs from this folder (see assets/js/live-core.js): inputs, data, the
+// model, words, tables, figures and conditions for the text.
+
+import { INPUTS, FIXED, defaults } from "./inputs.js";
+import * as model from "./model.js";
+import { decode } from "./solar.js";
+import * as charts from "./charts.js";
+
+export { INPUTS, defaults };
+
+// Tiny Corp's pre-order page: 256 MI300X, 500 kW all in, $5M. AMD's Kimi K3 recipe on the MI300X:
+// about 18 output tokens/s per GPU; my estimate for the same request shape is about 43.
+const EXABOX = { price: 5e6, allowance: 1e6, kw: 500, kimiMeasured: 18 };
+
+// A purpose-built room per kW of IT load (the text's [^room]), and Temelli's land without
+// buildings: 38 ha less under 3 ha built (Aselsan's 2024 annual report).
+const ROOM_PER_KW = [10000, 16000];
+const TEMELLI_UNBUILT_HA = 35;
+
+const DATA = new URL("./data/pvgis-ankara-2014-2023.u16", import.meta.url);
+
+export async function load() {
+  let bytes;
+  if (DATA.protocol === "file:") {
+    const fs = await import("node:fs");
+    bytes = fs.readFileSync(DATA);
+  } else {
+    const res = await fetch(DATA);
+    if (!res.ok) throw new Error(`live: ${DATA.pathname}: HTTP ${res.status}`);
+    bytes = new Uint8Array(await res.arrayBuffer());
+  }
+  return decode(bytes);
+}
+
+export function compute(x, pv) {
+  const r = model.compute(x, pv);
+  for (const k of ["aselsan", "group"]) {
+    const d = r[k];
+    d.annualDiff = d.own.annualTotal - d.grid.annualTotal;       // > 0: own plant costs more
+    d.annualDiffShare = d.annualDiff / d.grid.annualTotal;
+    d.powerShare = d.grid.annual.power / d.grid.annualTotal;
+    d.staffShare = d.grid.annual.staff / d.grid.annualTotal;
+    d.hardwareShare = d.grid.annual.hardware / d.grid.annualTotal;
+    d.limit = Math.min(1, r.a / (1 - x.shift));
+  }
+  r.workShare = x.work_hours / FIXED.week_hours;
+  r.idleNoShift = 1 - r.a;
+  r.dieselKwh = x.diesel * FIXED.gen_l_per_kwh + FIXED.gen_var_om;
+  r.dieselRatio = r.dieselKwh / x.tariff;          // diesel against grid power
+  r.selfRatio = x.tariff / x.sell;                 // self-consumed solar against exported
+  r.roomRatio = ROOM_PER_KW.map((v) => v / x.container_per_kw); // a purpose-built room against the container
+  r.chatShare = r.aselsan.demand.chat / r.aselsan.demand.peak;
+  r.temelliShare = r.aselsan.plant.ha[1] / TEMELLI_UNBUILT_HA;
+  r.sens = Object.fromEntries(r.sensitivity.map((row) => [row.id, row]));
+  // The row the text compares with the current share of moved work: half when more moves now,
+  // none when a quarter to half moves, half again when less moves.
+  r.sens.cmp = r.sens[x.shift > 0.5 || x.shift < 0.25 ? "shift_half" : "shift_none"];
+  r.pooled = model.pooled(x);                   // the group with Kimi served across pooled servers
+  r.fullShift = 1 - r.a;                         // the share of work to move for full utilization
+  // Could one Exabox (256 MI300X) carry the group? Its capacity at the blend with my throughput
+  // estimate, and with Kimi at the rate AMD measured on the MI300X (EXABOX.kimiMeasured output
+  // tokens/s per GPU at about 9 tokens/s per user), as a ratio to my estimate at 30. The model
+  // counts input and output tokens; AMD's figure is output only, 1 in 9 at 8,000 in, 1,000 out.
+  const perEngPeak = r.group.demand.peak / r.group.engineers;
+  const share = Math.max(1 - x.shift, r.a);
+  const exCap = (kimiScale) => 1 / (x.blend / (r.tp.Kimi_MI300X * kimiScale * 256) + ((1 - x.blend) * x.mid_multiplier) / (r.tp.Qwen4_MI300X * 256));
+  const kimiMine30 = model.throughput(30).Kimi_MI300X / 9; // output tokens/s per GPU
+  const amd = EXABOX.kimiMeasured / kimiMine30;
+  r.exabox = {
+    gpus: 256, price: EXABOX.price, kw: EXABOX.kw,
+    cap: exCap(1), kimiMine30,
+    engineers: exCap(1) / (share * perEngPeak), engineersAmd: exCap(amd) / (share * perEngPeak),
+    perMillion: exCap(1) / ((EXABOX.price + EXABOX.allowance) / 1e6), perMillionAmd: exCap(amd) / ((EXABOX.price + EXABOX.allowance) / 1e6),
+    serversSame: exCap(1) / r.cap,
+  };
+  r.exabox.fitsGroup = r.exabox.engineers >= r.group.engineers;
+  // Kimi throughput per MI300X at which one Exabox matches B300 servers' tokens per dollar
+  // (null if Qwen4's share alone already costs more than that).
+  const target = r.tokensPerMillion * (EXABOX.price + EXABOX.allowance) / 1e6;
+  const rest = 256 / target - ((1 - x.blend) * x.mid_multiplier) / r.tp.Qwen4_MI300X;
+  r.exabox.kimiBreakEven = x.blend === 0 ? 0 : rest > 0 ? x.blend / rest : null;
+  r.exabox.kimiMine = r.tp.Kimi_MI300X;
+  r.exabox.kimiAmd = r.tp.Kimi_MI300X * amd;
+  r.exabox.breakEvenVsAmd = r.exabox.kimiBreakEven / r.exabox.kimiAmd;
+  // Share of one Exabox that Aselsan alone would use, on my estimate.
+  r.exabox.aselsanShare = x.aselsan_engineers / r.exabox.engineers;
+  r.exabox.aselsanGpus = r.exabox.aselsanShare * 256;
+  r.exabox.groupBoxes = r.group.engineers / r.exabox.engineers;
+  // Full power per token/s of capacity, with cooling: the Exabox's 500 kW "all in" against B300
+  // servers in a container. A plant of its own scales with it.
+  r.exabox.wPerTok = (EXABOX.kw * 1000) / exCap(1);
+  r.exabox.wPerTokAmd = (EXABOX.kw * 1000) / exCap(amd);
+  r.b300WPerTok = (x.server_kw * x.cooling * 1000) / r.cap;
+  r.exabox.powerRatio = r.exabox.wPerTok / r.b300WPerTok;
+  r.exabox.powerRatioAmd = r.exabox.wPerTokAmd / r.b300WPerTok;
+  r.exabox.fitsGroupAmd = r.exabox.engineersAmd >= r.group.engineers;
+  r.b300Ratio = { kimi: r.tp.Kimi_B300 * x.kimi_factor / r.tp.Kimi_MI300X, qwen: r.tp.Qwen4_B300 / r.tp.Qwen4_MI300X };
+  return r;
+}
+
+const close = (d) => Math.abs(d.annualDiffShare) < 0.03;
+// A server is a small step when each scale's peak takes at least this many servers' worth.
+const small = (r) => r.aselsan.load >= 4 && r.group.load >= 4;
+const atMin = (d, r) => d.need < r.x.min_servers;
+// Months from April through August.
+const surplus = (d) => d.plant.monthly.slice(3, 8).every((m) => m.pv > m.use);
+// Whether the compared share of moved work changes the number of servers at either scale.
+const shiftSetsSize = (r) => ["aselsan", "group"].some((k) => r.sens.cmp[k].n !== r.sens.reference[k].n);
+// The Exabox's fit: Aselsan alone uses at least a tenth of it and at most all of it.
+const exaboxShare = (r) => r.exabox.aselsanShare;
+export const conds = {
+  aselsan_plant_close: (r) => close(r.aselsan),
+  aselsan_plant_cheaper: (r) => !close(r.aselsan) && r.aselsan.annualDiff < 0,
+  aselsan_plant_dearer: (r) => !close(r.aselsan) && r.aselsan.annualDiff > 0,
+  group_plant_close: (r) => close(r.group),
+  plant_close_both: (r) => close(r.aselsan) && close(r.group),
+  plant_dearer_both: (r) => !(close(r.aselsan) && close(r.group)) && r.aselsan.annualDiff > 0 && r.group.annualDiff > 0,
+  plant_mixed: (r) => !(close(r.aselsan) && close(r.group)) && !(r.aselsan.annualDiff > 0 && r.group.annualDiff > 0),
+  group_plant_cheaper: (r) => !close(r.group) && r.group.annualDiff < 0,
+  group_plant_dearer: (r) => !close(r.group) && r.group.annualDiff > 0,
+  aselsan_at_min: (r) => r.aselsan.need < r.x.min_servers,
+  group_at_min: (r) => r.group.need < r.x.min_servers,
+  aselsan_cash_saving: (r) => r.aselsan.cashSaving > 0,
+  // The group runs enough servers to pool them as measured, and pooling saves at least one.
+  pooled_group: (r) => r.sens.reference.group.n >= model.POOLED.servers && r.pooled.n < r.sens.reference.group.n,
+  exabox_fits: (r) => r.exabox.fitsGroup,
+  exabox_fits_amd: (r) => r.exabox.fitsGroupAmd,
+  exabox_break_even: (r) => r.exabox.kimiBreakEven != null,
+  usage_heavy: (r) => r.x.usage === 1,
+  usage_typical: (r) => r.x.usage === 0,
+  usage_between: (r) => r.x.usage > 0 && r.x.usage < 1,
+  power_small: (r) => r.aselsan.powerShare < 0.15 && r.group.powerShare < 0.15,
+  powerdown: (r) => r.x.powerdown,
+  blend_all: (r) => r.x.blend === 1,
+  shift_sets_size: shiftSetsSize,
+  api_range: (r) => Math.round(r.api[0] * 100) !== Math.round(r.api[1] * 100),
+  api_dearer: (r) => r.apiRatio[0] >= 1,
+  api_cheaper: (r) => r.apiRatio[1] < 1,
+  api_mixed: (r) => r.apiRatio[0] < 1 && r.apiRatio[1] >= 1,
+  cmp_half_only: (r) => r.x.shift > 0.5,
+  cmp_none: (r) => r.x.shift >= 0.25 && r.x.shift <= 0.5,
+  cmp_half: (r) => r.x.shift < 0.25,
+  chat_small: (r) => r.chatShare < 0.1,
+  servers_small: small,
+  coarse_min_both: (r) => !small(r) && atMin(r.aselsan, r) && atMin(r.group, r),
+  coarse_min_aselsan: (r) => !small(r) && atMin(r.aselsan, r) && !atMin(r.group, r),
+  coarse_min_group: (r) => !small(r) && !atMin(r.aselsan, r) && atMin(r.group, r),
+  coarse_no_min: (r) => !small(r) && !atMin(r.aselsan, r) && !atMin(r.group, r),
+  diesel_dearer: (r) => r.dieselRatio >= 1.1,
+  generator_rare: (r) => r.aselsan.plant.cover >= 0.7 && r.group.plant.cover >= 0.7,
+  surplus_both: (r) => surplus(r.aselsan) && surplus(r.group),
+  self_dearer: (r) => r.selfRatio >= 1,
+  // Plants of 900 kW or more must accept remote curtailment; panels in kWp stand in for kW.
+  curtail_none: (r) => r.aselsan.plant.kwp < 900 && r.group.plant.kwp < 900,
+  curtail_group: (r) => r.aselsan.plant.kwp < 900 && r.group.plant.kwp >= 900,
+  curtail_aselsan: (r) => r.aselsan.plant.kwp >= 900 && r.group.plant.kwp < 900,
+  curtail_both: (r) => r.aselsan.plant.kwp >= 900 && r.group.plant.kwp >= 900,
+  temelli_corner: (r) => r.temelliShare <= 0.1,
+  temelli_part: (r) => r.temelliShare > 0.1 && r.temelliShare <= 1,
+  temelli_over: (r) => r.temelliShare > 1,
+  exabox_aselsan_fits: (r) => exaboxShare(r) >= 0.1 && exaboxShare(r) <= 1,
+  exabox_aselsan_over: (r) => exaboxShare(r) > 1,
+  exabox_oversized: (r) => exaboxShare(r) < 0.1,
+  exabox_group_fits: (r) => exaboxShare(r) >= 0.1 && r.exabox.fitsGroup,
+  exabox_group_over_only: (r) => exaboxShare(r) <= 1 && !r.exabox.fitsGroup,
+  exabox_group_over_both: (r) => exaboxShare(r) > 1 && !r.exabox.fitsGroup,
+};
+
+// ---------------------------------------------------------------------------------------------
+// Words
+// ---------------------------------------------------------------------------------------------
+const L = {
+  en: {
+    cls: {
+      1: { name: "Choices", desc: "No source can set these; the institution decides them." },
+      2: { name: "Estimates", desc: "No good measurement exists, so each value is my judgment, with a plausible range." },
+      3: { name: "Well-known values", desc: "Measured or published values. You can change them, but they are solid." },
+    },
+    aselsan: "Aselsan", group: "Group", both: "Both scales",
+    gridOnly: "Grid only", ownPlant: "Own plant",
+    // tables
+    engineers: "Engineers", others: "Other staff (chat only)", peak: "Busiest-hour demand, tokens/s",
+    servers: "B300 servers", util: "Utilization over the week", kwFull: "Full draw with cooling, kW",
+    kwAvg: "Average draw, kW", mwh: "Yearly use, MWh",
+    kwp: "Solar panels, kWp", kwh: "Batteries, kWh", genKw: "Generator, kW", cover: "Share of the year's use from the own plant",
+    soldMwh: "Surplus sold to the grid, MWh/year", ha: "Land for the panels, hectares",
+    capex: "Up-front cost (thousand $)", capCompute: "Servers", capIntegration: "Racks, network, integration",
+    capContainer: "Container with cooling and power", capPv: "Solar panels", capBat: "Batteries", capGen: "Generator",
+    capTotal: "Total up front", upFrontM: "Up front (million $)", cashM: "Cash cost per year (million $)",
+    opex: "Yearly cash cost (thousand $)", opStaff: "Operations staff", opPower: "Power (bills, or upkeep and bought power less sales)",
+    opTotal: "Total per year",
+    annual: "Yearly cost over the whole life (thousand $)", anHardware: "Servers, racks and container, paid off with interest", anPlant: "The plant, paid off with interest",
+    anPower: "Power, averaged over the plant's life",
+    anTotal: "Total per year", perEng: "Per engineer per month ($)",
+    model: "Model", gpu: "GPU", perGpu: "tokens/s per GPU", perServer: "Server at the blend, tokens/s",
+    kimi: "Kimi K3.1 Pro", qwen: "Qwen4-35B-A3B",
+    change: "Change from your values", sensN: "Servers", sensUtil: "Used", sensPer: "$/eng./mo",
+    sens: {
+      reference: "Your values", shift_half: "Move 50% of the work", shift_none: "Move none of the work",
+      blend_0: "Everything on Qwen4", blend_half: "Half the work on Kimi", blend_all: "Everything on Kimi",
+      speed_50: "50 tokens/s per user", kimi_half: "Kimi at half my throughput estimate",
+      peak_3: "Busiest hour 3× the average", typical: "Typical users instead of heavy",
+      no_powerdown: "No switching off, idle at 40%", writeoff_4: "Write off in 4 years", writeoff_6: "Write off in 6 years", no_residual: "Servers worth nothing at the end", no_interest: "No interest", ops_2: "Two operations engineers",
+      prices_low: "Servers, racks and container at low prices", prices_high: "Servers, racks and container at high prices",
+    },
+    // figures
+    xShift: "Work moved out of busy hours", yUtil: "Utilization", limit: "upper limit",
+    utilTitle: "Utilization against the share of work moved out of busy hours",
+    utilDesc: (r) => `Utilization rises with the share of work moved, up to the limit of the week's average over its busiest hour. With your values, Aselsan reaches ${pc(r.aselsan.util)} and the group ${pc(r.group.util)}.`,
+    xCover: "Share of the year's use from the own plant", yPlantCost: "Plant cost per MWh used",
+    frontTitle: "Cheapest panels and batteries for each share of the load they carry",
+    frontDesc: (r) => `The yearly cost of panels and batteries per MWh used rises steeply above about 90% coverage. The chosen plants carry ${pc(r.aselsan.plant.cover)} (Aselsan) and ${pc(r.group.plant.cover)} (group).`,
+    yKwhDay: "kWh per day", used: "Solar used", sold: "Solar sold", use: "Use",
+    monthTitle: (r, k) => `Solar output and use by month, ${k === "aselsan" ? "Aselsan" : "group"}`,
+    monthDesc: (r, k) => `Average daily solar output, split into the part the servers use and the part sold, against the servers' use, for each month of 2014–2023.`,
+    xEngineers: "Engineers served (log scale)", yPerEng: "$ per engineer per month",
+    scaleTitle: "Cost per engineer against the number of engineers, on grid power",
+    scaleDesc: (r) => `The cost per engineer falls as the deployment grows, steeply up to a few thousand engineers and slowly after. Aselsan: ${r.aselsan.grid.perEngMonth.toFixed(2)} dollars; group: ${r.group.grid.perEngMonth.toFixed(2)} dollars.`,
+  },
+  tr: {
+    cls: {
+      1: { name: "Seçimler", desc: "Bunları hiçbir kaynak belirleyemez, kararı kurum verir." },
+      2: { name: "Tahminler", desc: "İyi bir ölçüm yok, bu yüzden her değer benim yargım ve yanında makul bir aralık var." },
+      3: { name: "Bilinen değerler", desc: "Ölçülmüş ya da yayımlanmış değerler. Değiştirebilirsiniz ama sağlamlar." },
+    },
+    units: { years: "yıl", "tok/s": "token/sn", "prompts/day": "istem/gün", "hours/week": "saat/hafta" },
+    aselsan: "Aselsan", group: "Grup", both: "İki ölçek",
+    gridOnly: "Yalnızca şebeke", ownPlant: "Kendi santrali",
+    // tables
+    engineers: "Mühendisler", others: "Diğer çalışanlar (yalnızca sohbet)", peak: "En yoğun saatteki talep, token/sn",
+    servers: "B300 sunucular", util: "Kapasite kullanım oranı", kwFull: "Soğutmayla tam çekiş, kW",
+    kwAvg: "Ortalama çekiş, kW", mwh: "Yıllık tüketim, MWh",
+    kwp: "Güneş panelleri, kWp", kwh: "Bataryalar, kWh", genKw: "Jeneratör, kW", cover: "Yıllık tüketimde kendi santralinin payı",
+    soldMwh: "Şebekeye satılan fazla, MWh/yıl", ha: "Paneller için arazi, hektar",
+    capex: "İlk yatırım (bin dolar)", capCompute: "Sunucular", capIntegration: "Kabinler, ağ, entegrasyon",
+    capContainer: "Soğutma ve güç donanımlı konteyner", capPv: "Güneş panelleri", capBat: "Bataryalar", capGen: "Jeneratör",
+    capTotal: "Toplam ilk yatırım", upFrontM: "İlk yatırım (milyon dolar)", cashM: "Yıllık nakit maliyet (milyon dolar)",
+    opex: "Yıllık nakit maliyet (bin dolar)", opStaff: "Operasyon personeli", opPower: "Enerji (faturalar ya da bakım ve satın alınan elektrik, satışlar düşülerek)",
+    opTotal: "Yıllık toplam",
+    annual: "Bütün ömür boyunca yıllık maliyet (bin dolar)", anHardware: "Faiziyle ödenen sunucular, kabinler ve konteyner", anPlant: "Faiziyle ödenen santral",
+    anPower: "Enerji, santralin ömrü boyunca ortalama",
+    anTotal: "Yıllık toplam", perEng: "Mühendis başına aylık (dolar)",
+    model: "Model", gpu: "GPU", perGpu: "GPU başına token/sn", perServer: "Karışımla bir sunucu, token/sn",
+    kimi: "Kimi K3.1 Pro", qwen: "Qwen4-35B-A3B",
+    change: "Değerlerinize göre değişiklik", sensN: "Sunucu", sensUtil: "Kullanım oranı", sensPer: "Dolar/müh./ay",
+    sens: {
+      reference: "Değerleriniz", shift_half: "İşin %50'si kaydırılıyor", shift_none: "Hiç iş kaydırılmıyor",
+      blend_0: "Bütün iş Qwen4'te", blend_half: "İşin yarısı Kimi'de", blend_all: "Bütün iş Kimi'de",
+      speed_50: "Kullanıcı başına saniyede 50 token", kimi_half: "Kimi'nin işlem hacmi tahminimin yarısında",
+      peak_3: "En yoğun saat ortalamanın 3 katı", typical: "Yoğun yerine tipik kullanıcılar",
+      no_powerdown: "Kapatma yok, boşta %40", writeoff_4: "4 yılda amortisman", writeoff_6: "6 yılda amortisman", no_residual: "Sunucular sonunda değersiz", no_interest: "Faiz yok", ops_2: "İki operasyon mühendisi",
+      prices_low: "Sunucular, kabinler ve konteyner düşük fiyatlarla", prices_high: "Sunucular, kabinler ve konteyner yüksek fiyatlarla",
+    },
+    // figures
+    xShift: "Yoğun saatlerin dışına kaydırılan iş", yUtil: "Kullanım oranı", limit: "üst sınır",
+    utilTitle: "Kaydırılan iş payına göre kapasite kullanım oranı",
+    utilDesc: (r) => `Kullanım oranı, kaydırılan işin payıyla birlikte, haftanın ortalamasının en yoğun saate oranı olan sınıra kadar artar. Değerlerinizle Aselsan ${pcTr(r.aselsan.util)}, grup ${pcTr(r.group.util)} kullanım oranına ulaşıyor.`,
+    xCover: "Yıllık tüketimde kendi santralinin payı", yPlantCost: "Kullanılan MWh başına santral maliyeti",
+    frontTitle: "Karşıladıkları yük payına göre en ucuz panel ve batarya bileşimi",
+    frontDesc: (r) => `Kullanılan MWh başına panel ve batarya maliyeti, yaklaşık %90'lık karşılama oranının üzerinde hızla artar. Seçilen santraller tüketimin ${pcTr(r.aselsan.plant.cover)} (Aselsan) ve ${pcTr(r.group.plant.cover)} (grup) kadarını karşılıyor.`,
+    yKwhDay: "Günlük kWh", used: "Kullanılan güneş", sold: "Satılan güneş", use: "Tüketim",
+    monthTitle: (r, k) => `Aylara göre güneş üretimi ve tüketim, ${k === "aselsan" ? "Aselsan" : "grup"}`,
+    monthDesc: (r, k) => `2014–2023'ün her ayı için günlük ortalama güneş üretimi, sunucuların kullandığı ve satılan kısım olarak ikiye ayrılmış hâlde, sunucuların tüketimiyle birlikte.`,
+    xEngineers: "Hizmet verilen mühendis (logaritmik ölçek)", yPerEng: "Mühendis başına aylık dolar",
+    scaleTitle: "Şebeke elektriğiyle mühendis başına maliyet, mühendis sayısına göre",
+    scaleDesc: (r) => `Kurulum büyüdükçe mühendis başına maliyet, birkaç bin mühendise kadar hızla, sonra yavaşça düşer. Aselsan: ${r.aselsan.grid.perEngMonth.toFixed(2).replace(".", ",")} dolar, grup: ${r.group.grid.perEngMonth.toFixed(2).replace(".", ",")} dolar.`,
+  },
+};
+const pc = (v) => `${Math.round(v * 100)}%`;
+const pcTr = (v) => `%${Math.round(v * 100)}`;
+
+export function labels(lang) {
+  return L[lang] || L.en;
+}
+
+export const blocks = {
+  summary(r, t) {
+    const l = t.l, A = r.aselsan, G = r.group;
+    const four = (f) => [f(A, A.grid, false), f(A, A.own, true), f(G, G.grid, false), f(G, G.own, true)];
+    const m = (v) => t.num(v / 1e6, 2);
+    return t.table(["", l.gridOnly, l.ownPlant, l.gridOnly, l.ownPlant], [
+      { cells: [l.engineers, ...four((d) => t.num(d.engineers))] },
+      { cells: [l.servers, ...four((d) => t.num(d.n))] },
+      { cells: [l.util, ...four((d) => t.pct(d.util))] },
+      { cells: [l.kwp, ...four((d, o, own) => (own ? t.num(d.plant.kwp) : "–"))] },
+      { cells: [l.kwh, ...four((d, o, own) => (own ? t.num(d.plant.kwh) : "–"))] },
+      { cells: [l.upFrontM, ...four((d, o) => m(o.capexTotal))] },
+      { cells: [l.cashM, ...four((d, o) => m(o.opexTotal))] },
+      { cells: [l.perEng, ...four((d, o) => t.num(o.perEngMonth, 2))], total: true },
+    ], { groups: [[l.aselsan, 2], [l.group, 2]], width: "30rem" });
+  },
+
+  sizing(r, t) {
+    const l = t.l, A = r.aselsan, G = r.group;
+    const row = (name, f, fmt = "num") => ({ cells: [name, t.fmt(fmt)(f(A)), t.fmt(fmt)(f(G))] });
+    return t.table(["", l.aselsan, l.group], [
+      row(l.engineers, (d) => d.engineers),
+      row(l.others, (d) => d.others),
+      row(l.peak, (d) => d.demand.peak, "round 2"),
+      row(l.servers, (d) => d.n),
+      row(l.util, (d) => d.util, "pct"),
+      row(l.kwFull, (d) => d.kw),
+      row(l.kwAvg, (d) => d.avgKw),
+      row(l.mwh, (d) => d.mwhYear),
+    ]);
+  },
+
+  plant(r, t) {
+    const l = t.l, A = r.aselsan.plant, G = r.group.plant;
+    const row = (name, f, fmt = "num") => ({ cells: [name, t.fmt(fmt)(f(A)), t.fmt(fmt)(f(G))] });
+    return t.table(["", l.aselsan, l.group], [
+      row(l.kwp, (p) => p.kwp),
+      row(l.kwh, (p) => p.kwh),
+      row(l.genKw, (p) => p.genKw),
+      row(l.cover, (p) => p.cover, "pct"),
+      row(l.soldMwh, (p) => p.soldMwh),
+      { cells: [l.ha, `${t.num(A.ha[0], 1)}–${t.num(A.ha[1], 1)}`, `${t.num(G.ha[0], 1)}–${t.num(G.ha[1], 1)}`] },
+    ]);
+  },
+
+  costs(r, t) {
+    const l = t.l, cols = [r.aselsan.grid, r.aselsan.own, r.group.grid, r.group.own];
+    const row = (name, f, opts = {}) => ({ cells: [name, ...cols.map((o) => { const v = f(o); return v == null ? "–" : t.fmt(opts.fmt || "kusd")(v); })], total: opts.total });
+    return t.table(["", l.gridOnly, l.ownPlant, l.gridOnly, l.ownPlant], [
+      { section: l.capex },
+      row(l.capCompute, (o) => o.capex.compute),
+      row(l.capIntegration, (o) => o.capex.integration),
+      row(l.capContainer, (o) => o.capex.container),
+      row(l.capPv, (o) => o.capex.pv ?? null),
+      row(l.capBat, (o) => o.capex.battery ?? null),
+      row(l.capGen, (o) => o.capex.generator ?? null),
+      row(l.capTotal, (o) => o.capexTotal, { total: true }),
+      { section: l.opex },
+      row(l.opStaff, (o) => o.opex.staff),
+      row(l.opPower, (o) => o.opex.power),
+      row(l.opTotal, (o) => o.opexTotal, { total: true }),
+      { section: l.annual },
+      row(l.anHardware, (o) => o.annual.hardware),
+      row(l.anPlant, (o) => (o.plantWriteoff ?? null)),
+      row(l.anPower, (o) => o.annual.power - (o.plantWriteoff ?? 0)),
+      row(l.opStaff, (o) => o.annual.staff),
+      row(l.anTotal, (o) => o.annualTotal, { total: true }),
+      row(l.perEng, (o) => o.perEngMonth, { fmt: "num 2", total: true }),
+    ], { groups: [[l.aselsan, 2], [l.group, 2]], width: "30rem" });
+  },
+
+  throughput(r, t) {
+    const l = t.l;
+    return t.table([l.model, `B300, ${l.perGpu}`, `MI300X, ${l.perGpu}`], [
+      { cells: [l.kimi, t.round(r.tp.Kimi_B300 * r.x.kimi_factor, 2), t.round(r.tp.Kimi_MI300X, 2)] },
+      { cells: [l.qwen, t.round(r.tp.Qwen4_B300, 2), t.round(r.tp.Qwen4_MI300X, 2)] },
+      { cells: [l.perServer, t.round(r.cap, 2), "–"], total: true },
+    ]);
+  },
+
+  sensitivity(r, t) {
+    const l = t.l;
+    return t.table([l.change, l.sensN, l.sensUtil, l.sensPer, l.sensN, l.sensUtil, l.sensPer],
+      r.sensitivity.map((s) => ({
+        cells: [l.sens[s.id], t.num(s.aselsan.n), t.pct(s.aselsan.util), t.num(s.aselsan.perEngMonth, 2),
+          t.num(s.group.n), t.pct(s.group.util), t.num(s.group.perEngMonth, 2)],
+        total: !s.changes,
+      })), { groups: [[l.aselsan, 3], [l.group, 3]], width: "36rem" });
+  },
+
+  fig_util: (r, t) => charts.utilization(r, t),
+  fig_frontier: (r, t) => charts.frontier(r, t),
+  fig_monthly_aselsan: (r, t) => charts.monthly(r, t, "aselsan"),
+  fig_monthly_group: (r, t) => charts.monthly(r, t, "group"),
+  fig_scale: (r, t) => charts.scale(r, t),
+};
+
+export { FIXED };
