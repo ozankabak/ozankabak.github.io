@@ -40,7 +40,10 @@ module Resume
 
       source = site.in_source_dir(cfg["source"])
       url = cfg["url"] || "/assets/files/resume.pdf"
-      cfg["updated"] = updated(site, cfg)
+      # The line after overwrites `updated`, so keep the value from _config.yml for the next
+      # build of the same site (jekyll serve).
+      @given = cfg["updated"] unless defined?(@given)
+      cfg["updated"] = updated(site, cfg["source"], @given)
 
       unless File.file?(source)
         Jekyll.logger.warn "Resume:", "#{cfg["source"]} not found; skipping."
@@ -91,13 +94,12 @@ module Resume
       nil
     end
 
-    def updated(site, cfg)
-      given = cfg["updated"]
+    def updated(site, source, given)
       return given if given.is_a?(Time)
       return given.to_time if given.is_a?(Date)
       return Jekyll::Utils.parse_date(given.to_s, "Invalid resume.updated in _config.yml.") if given
 
-      folder = File.dirname(cfg["source"])
+      folder = File.dirname(source)
       out, status = Open3.capture2("git", "-C", site.source, "log", "-1", "--format=%aI", "--", folder, err: File::NULL)
       status.success? && !out.strip.empty? ? Time.iso8601(out.strip).localtime : site.time
     rescue Errno::ENOENT, ArgumentError

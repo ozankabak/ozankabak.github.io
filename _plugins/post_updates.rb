@@ -131,10 +131,8 @@ module PostUpdates
     # with whitespace collapsed so rewrapping a line doesn't count, plus the
     # figures the text includes from _includes/figures/.
     def reader_text(content, figures)
-      match = content.match(Jekyll::Document::YAML_FRONT_MATTER_REGEXP)
-      front = match ? SafeYAML.load(match[1]) : {}
-      front = {} unless front.is_a?(Hash)
-      body = match ? match.post_match : content
+      front, body = front_matter(content)
+      front ||= {}
       [front["title"], front["description"], body, figures].map { |part| part.to_s.gsub(/\s+/, " ").strip }
     end
 
@@ -215,13 +213,20 @@ module PostUpdates
 
     # The file's notes, and everything else in it (front matter and text).
     def split(content, path, who)
+      front, body = front_matter(content)
+      return [[], content] unless front
+
+      notes = plain(front.delete("updates"), path, who)
+      [notes, [front, body]]
+    end
+
+    # The front matter as a Hash (nil if the file has none) and the text after it.
+    def front_matter(content)
       match = content.match(Jekyll::Document::YAML_FRONT_MATTER_REGEXP)
-      return [[], content] unless match
+      return [nil, content] unless match
 
       front = SafeYAML.load(match[1])
-      front = {} unless front.is_a?(Hash)
-      notes = plain(front.delete("updates"), path, who)
-      [notes, [front, match.post_match]]
+      [front.is_a?(Hash) ? front : {}, match.post_match]
     end
 
     # Every note must be plain text. YAML reads an unquoted note that
@@ -258,18 +263,11 @@ module PostUpdates
       # repository's history, the same way.
       private_history = History.new(File.join(site.source, PrivateFiles::DIR),
                                     repository: site.config["private_repository"], **options)
-      site.documents.each do |doc|
-        next unless doc.write? && doc.collection.label.end_with?("posts")
-
-        working = Array(doc.data["updates"])
-        own = doc.data["private"] ? private_history : history
-        doc.data["updates"] = own.entries(doc.relative_path, working: working, now: site.time)
-      end
-      site.pages.each do |page|
-        next unless page.html? && File.file?(File.join(site.source, page.relative_path))
-
-        working = Array(page.data["updates"])
-        page.data["updates"] = history.entries(page.relative_path, working: working, now: site.time)
+      posts = site.documents.select { |doc| doc.write? && doc.collection.label.end_with?("posts") }
+      pages = site.pages.select { |page| page.html? && File.file?(File.join(site.source, page.relative_path)) }
+      (posts + pages).each do |item|
+        own = item.data["private"] ? private_history : history
+        item.data["updates"] = own.entries(item.relative_path, working: Array(item.data["updates"]), now: site.time)
       end
     rescue Error => e
       raise Jekyll::Errors::FatalException, "Post updates: #{e.message} See \"Updates\" in the README."

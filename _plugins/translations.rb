@@ -62,7 +62,7 @@ module Translations
         all_by_lang[lang] << doc
       end
 
-      hidden, = posts.partition { |doc| hidden?(doc) }
+      hidden = posts.select { |doc| hidden?(doc) }
       hidden.each { |doc| doc.data["sitemap"] = false }
       listed = all_by_lang.transform_values { |docs| docs - hidden }
 
@@ -85,8 +85,28 @@ module Translations
 
     private
 
+    def truthy?(value)
+      [true, "true", "yes"].include?(value)
+    end
+
     def hidden?(doc)
-      [true, "true", "yes"].include?(doc.data["hidden"])
+      truthy?(doc.data["hidden"])
+    end
+
+    # Gives each item of every group { lang => post or page } with more than one version
+    # page.versions and page.translations; the block gives an item's title.
+    def link_versions(groups, order)
+      groups.each_value do |items|
+        next if items.size < 2
+
+        versions = items.sort_by { |lang, _| order.index(lang) }.map do |lang, item|
+          { "lang" => lang, "url" => item.url, "title" => yield(item) }
+        end
+        items.each do |lang, item|
+          item.data["versions"] = versions
+          item.data["translations"] = versions.reject { |v| v["lang"] == lang }
+        end
+      end
     end
 
     # Document#previous_doc/next_doc look in site.posts, which no longer holds
@@ -129,17 +149,7 @@ module Translations
         key = lang ? page.url.delete_prefix("/#{lang}") : page.url
         groups[key][lang || order.first] = page
       end
-      groups.each_value do |pages|
-        next if pages.size < 2
-
-        versions = pages.sort_by { |lang, _| order.index(lang) }.map do |lang, page|
-          { "lang" => lang, "url" => page.url, "title" => page.data["title"] || site.config["title"] }
-        end
-        pages.each do |lang, page|
-          page.data["versions"] = versions
-          page.data["translations"] = versions.reject { |v| v["lang"] == lang }
-        end
-      end
+      link_versions(groups, order) { |page| page.data["title"] || site.config["title"] }
     end
 
     # Pairs the versions of each post, and returns them as
@@ -160,7 +170,7 @@ module Translations
       end
 
       groups.each_value do |docs|
-        original_lang = docs.find { |_, doc| [true, "true", "yes"].include?(doc.data["original"]) }&.first
+        original_lang = docs.find { |_, doc| truthy?(doc.data["original"]) }&.first
         original_lang ||= docs.key?(default_lang) ? default_lang : docs.keys.first
         docs.each do |lang, doc|
           doc.data["original"] = lang == original_lang
@@ -168,18 +178,7 @@ module Translations
         end
       end
 
-      groups.each_value do |docs|
-        next if docs.size < 2
-
-        versions = docs.sort_by { |lang, _| order.index(lang) }.map do |lang, doc|
-          { "lang" => lang, "url" => doc.url, "title" => doc.data["title"] }
-        end
-        docs.each do |lang, doc|
-          doc.data["versions"] = versions
-          doc.data["translations"] = versions.reject { |v| v["lang"] == lang }
-        end
-      end
-
+      link_versions(groups, order) { |doc| doc.data["title"] }
       groups
     end
   end
