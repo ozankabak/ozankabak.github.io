@@ -54,7 +54,7 @@ module Translations
       all_by_lang = { default_lang => [] }
       langs.each { |lang| all_by_lang[lang] = [] }
       posts.each do |doc|
-        lang = langs.find { |l| doc.relative_path.start_with?("#{l}/_posts/") } || default_lang
+        lang = langs.find { |l| doc.relative_path.match?(%r{\A#{l}/_(posts|drafts)/}) } || default_lang
         doc.data["lang"] = lang
         # Jekyll turns the folders above _posts/ into categories; a language
         # folder isn't one.
