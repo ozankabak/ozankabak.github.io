@@ -175,7 +175,7 @@ main > .page-dates { margin: 3.5rem 0 0; color: var(--muted); font-size: .8125re
 .prose .footnotes ol { padding-left: 1.9rem; margin: 0; }
 .prose .footnotes p { margin: 0; }
 .prose a.reversefootnote { text-decoration: none; margin-left: .25em; }
-.side-note { position: absolute; z-index: 20; box-sizing: border-box; max-height: 60vh; overflow: auto; font-size: .8125rem; line-height: 1.5; color: var(--muted); }
+.side-note { position: absolute; inset: auto; margin: 0; border: 0; padding: 0; box-sizing: border-box; max-height: 60vh; overflow: auto; font-size: .8125rem; line-height: 1.5; color: var(--muted); background: var(--bg); }
 .side-note p { margin: 0 0 .5rem; }
 .side-note p:last-child { margin-bottom: 0; }
 .side-note ul { margin: .25rem 0 0; padding-left: 1.1rem; }
