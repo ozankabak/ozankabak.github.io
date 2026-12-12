@@ -38,14 +38,14 @@ module GitDates
     def stamp(item, relative_path)
       # A private post's path is relative to the private repository (see
       # private.rb), and so is its history.
-      @dir = item.data["private"] ? File.join(@site.source, PrivateFiles::DIR) : @site.source
-      return unless File.file?(File.join(@dir, relative_path))
+      dir = item.data["private"] ? File.join(@site.source, PrivateFiles::DIR) : @site.source
+      return unless File.file?(File.join(dir, relative_path))
 
       data = item.data
 
       created = parse(data["created"], relative_path, "created")
       created ||= parse(explicit_post_date(item), relative_path, "date") if item.respond_to?(:collection) && item.collection&.label == "posts"
-      created ||= git_history(relative_path).last || @site.time
+      created ||= git_history(dir, relative_path).last || @site.time
 
       updated = parse(data["updated"], relative_path, "updated")
       updated ||= parse(data["last_modified_at"], relative_path, "last_modified_at")
@@ -57,9 +57,9 @@ module GitDates
     end
 
     # Newest first: one author date per commit touching the file.
-    def git_history(relative_path)
+    def git_history(dir, relative_path)
       out, status = Open3.capture2(
-        "git", "-C", @dir, "log", "--follow", "--format=%aI", "--", relative_path,
+        "git", "-C", dir, "log", "--follow", "--format=%aI", "--", relative_path,
         err: File::NULL
       )
       return [] unless status.success?
