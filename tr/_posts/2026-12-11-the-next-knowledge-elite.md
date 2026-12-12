@@ -5,7 +5,7 @@ image: /assets/figures/the-next-knowledge-elite/cover.tr.png
 banner: the-next-knowledge-elite/banner.tr.svg
 description: "Bilgiye erişim her açıldığında, bilgi üretiminde kıt olanın çevresinde yeni bir seçkin kesim oluşur. Yapay zekâ erişimi yeniden açtı. Öncü laboratuvarların yeni seçkinler olup olmayacağı en çok hesaplama gücünün kıt kalıp kalmayacağına bağlı. Bağımsız araştırmacıların bu işten geçinebilmesi ve itibar kazanabilmesi de belirleyici."
 audience: "yapay zekânın bilgiyi kimin ürettiğini nasıl değiştirdiğini merak eden herkes"
-tags: [yapay zekâ, bilgi, tarih]
+tags: [yapay zekâ, bilim, tarih]
 updates:
   - Özeti, savı daha sade anlatacak biçimde yeniden yazdım
 ---
