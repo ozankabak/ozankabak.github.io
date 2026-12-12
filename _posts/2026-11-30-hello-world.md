@@ -12,6 +12,7 @@ updates:
   - Added an example of the audience line
   - Added an example of tabs
   - Added an example of live numbers
+  - Added an example of a section that folds
 live: hello-world
 ---
 
@@ -59,6 +60,7 @@ A footnote holds a comment that would interrupt the sentence.[^aside] Hovering o
 When several places cite the same source, they share one footnote. It opens with a sentence about the source, then gives one bullet per citing place, in text order, each named after its place. Each bullet links back to its own place, and the side note shows the opening sentence and only the bullet for the number the reader is on. The README footnote below is one: two sections cite it.
 
 ## Long passages
+{:.clamp .open}
 
 A long paragraph, bullet or list can show only its first three lines, with the rest a click away. Mark a paragraph with `{:.clamp}` on the line right after it, with no blank line in between.[^readme] This paragraph has the mark, so on most screens it stops after three lines. Clicking it, or pressing Enter on its hidden "Show more" button, shows the rest, and another click folds it again. Text that fits in three lines stays as it is, so the mark does no harm on a short paragraph.
 {:.clamp}
@@ -73,6 +75,8 @@ A whole list takes the mark on the line right after it, and then each of its ite
 {:.clamp}
 
 To fold every bullet under another bullet without marking each one, set `collapse_sublists: true` in the front matter, as the About page does.
+
+A heading takes the mark on the line right after it, and then its whole section starts folded, as a paragraph does: the reader sees the heading with "…", and clicking it opens the section. Use it in a long post for a part most readers can skip, such as an appendix. With `{:.clamp .open}`, a section, paragraph, bullet or list starts open instead, as if the reader had already clicked it, and a click folds it. This section's heading has that mark, so it starts open; click the heading to fold it.
 
 ## Figures
 

@@ -11,6 +11,7 @@ updates:
   - Hedef kitle satırının bir örneğini ekledim
   - Sekmelerin bir örneğini ekledim
   - Canlı sayıların bir örneğini ekledim
+  - Katlanan bir bölüm örneği ekledim
 live: hello-world
 ---
 
@@ -58,6 +59,7 @@ Dipnot, cümleyi bölecek bir yorumu taşır.[^aside] Numarasının üzerine gel
 Aynı kaynağa birden fazla yerden atıf yapılıyorsa hepsi tek bir dipnotu paylaşır. Dipnot, kaynağı tanıtan bir cümleyle açılır. Ardından metindeki sırayla, atıf yapan her yer için o yerin adını taşıyan bir madde gelir. Her madde kendi yerine geri bağlanır. Yandaki not da açılış cümlesini ve yalnızca okurun üzerinde durduğu numaranın maddesini gösterir. Aşağıdaki README dipnotu böyle bir dipnot: Ona iki bölüm atıf yapıyor.
 
 ## Uzun Metinler
+{:.clamp .open}
 
 Uzun bir paragraf, madde ya da liste yalnızca ilk üç satırını gösterebilir. Gerisi bir tık uzakta kalır. Bir paragrafı işaretlemek için hemen altındaki satıra, araya boş satır koymadan `{:.clamp}` yaz.[^readme] Bu paragrafta bu işaret var, bu yüzden çoğu ekranda üç satırdan sonra kesiliyor. Üzerine tıklayınca ya da gizli "Devamını göster" düğmesinde Enter'a basınca devamı açılıyor. Bir tık daha onu yeniden kapatıyor. Üç satıra sığan metin olduğu gibi kalır, yani işaret kısa bir paragrafa zarar vermez.
 {:.clamp}
@@ -72,6 +74,8 @@ Bütün bir liste işareti hemen altındaki satırda alır. O zaman her maddesi 
 {:.clamp}
 
 Başka bir maddenin altındaki bütün maddeleri tek tek işaretlemeden kapatmak için ön bilgiye (*front matter*) `collapse_sublists: true` ekle. Hakkımda sayfası da böyle yapıyor.
+
+Bir başlık işareti hemen altındaki satırda alır. O zaman bütün bölümü, bir paragraf gibi, katlı başlar: Okur başlığı ve yanındaki "…" işaretini görür, başlığa tıklayınca bölüm açılır. Bunu uzun bir yazıda okurların çoğunun atlayabileceği kısımlar için kullan, örneğin bir ek için. `{:.clamp .open}` yazınca bölüm, paragraf, madde ya da liste açık başlar. Okur sanki zaten tıklamış gibi olur, bir tık da onu katlar. Bu bölümün başlığında bu işaret var, bu yüzden bölüm açık başlıyor. Katlamak için başlığa tıkla.
 
 ## Şekiller
 
