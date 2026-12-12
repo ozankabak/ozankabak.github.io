@@ -298,3 +298,34 @@ div.highlighter-rouge pre { margin: 0; }
 
 /* Tabs (assets/js/tabs.js): without JavaScript, each alternative shows under its label. */
 .prose [data-tab]:not(.tab-panel)::before { content: attr(data-tab); display: block; margin: 1.25rem 0 .4rem; font-size: .8rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+
+/* Table of contents (assets/js/toc.js, `toc: true`): a list in the left margin
+   where there is room beside the text, a bar at the top otherwise. */
+.has-toc .prose h2 { scroll-margin-top: 3.5rem; }
+.toc-side a, .toc-sheet a { color: var(--muted); }
+.toc-side a:hover, .toc-sheet a:hover { color: var(--text); text-decoration: none; }
+.toc-side a.is-current, .toc-sheet a.is-current { color: var(--accent); font-weight: 600; }
+.toc-side { display: none; }
+.toc-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 40; background: var(--bg); border-bottom: 1px solid var(--border); font-size: .85rem; transform: translateY(-110%); transition: transform .2s ease; }
+.toc-bar.is-shown { transform: none; }
+.toc-bar button { all: unset; box-sizing: border-box; display: flex; gap: .5rem; align-items: center; width: 100%; max-width: var(--measure); margin: 0 auto; padding: .55rem 1.25rem; cursor: pointer; color: var(--text); }
+.toc-bar button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.toc-label { color: var(--muted); }
+.toc-current { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.toc-chevron::after { content: "▾"; color: var(--muted); }
+.toc-bar.is-open .toc-chevron::after { content: "▴"; }
+.toc-sheet { display: none; max-width: var(--measure); margin: 0 auto; padding: .1rem 1.25rem .9rem; max-height: calc(100vh - 4rem); overflow: auto; }
+.toc-bar.is-open .toc-sheet { display: block; }
+.toc-sheet ol { margin: 0; padding-left: 1.6rem; line-height: 1.75; }
+.toc-progress { position: absolute; left: 0; bottom: -1px; height: 2px; width: 0; background: var(--accent); }
+@media (min-width: 76rem) {
+  .toc-bar { display: none; }
+  .toc-side { display: block; position: fixed; top: 6rem; left: max(1.5rem, calc(50% - 38rem)); width: 14rem; max-height: calc(100vh - 8rem); overflow: auto; font-size: .82rem; line-height: 1.45; }
+  .toc-title { margin-bottom: .6rem; font-size: .72rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .toc-side ol { list-style: none; margin: 0; padding: 0 0 0 .75rem; border-left: 1px solid var(--border); }
+  .toc-side li { margin: .35rem 0; }
+  .toc-side a.is-current { position: relative; }
+  .toc-side a.is-current::before { content: ""; position: absolute; left: -.8rem; top: .1rem; bottom: .1rem; width: 2px; background: var(--accent); }
+  .has-toc .prose h2 { scroll-margin-top: 1rem; }
+}
+@media print { .toc-side, .toc-bar { display: none; } }

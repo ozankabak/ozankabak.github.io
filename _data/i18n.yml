@@ -38,6 +38,8 @@ en:
   updates_label: Updates
   updates_back: Back to the update date   # the ↩ after the heading of a post's list of updates
   notes_label: Notes
+  toc_label: Contents
+  toc_intro: Introduction
   note_correction: "Correction to an earlier note:"   # see "Updates" in the README
   note_default: Minor edits   # a change with no note of its own (see "Updates" in the README)
   live_figure: "This figure is interactive: open the post to see it."   # in feeds (live_doc.rb)
@@ -88,6 +90,8 @@ tr:
   updates_label: Güncellemeler
   updates_back: Güncelleme tarihine dön
   notes_label: Dipnotlar
+  toc_label: İçindekiler
+  toc_intro: Giriş
   note_correction: "Önceki bir notun düzeltmesi:"
   note_default: Küçük düzenlemeler
   live_figure: Bu şekil etkileşimli. Görmek için yazıyı açın.
