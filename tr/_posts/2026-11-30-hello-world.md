@@ -54,7 +54,7 @@ Burada $$n$$ örnek sayısı. Ayrı satırdaki her formül otomatik olarak bir n
 
 ## Dipnotlar
 
-Dipnot, cümleyi bölecek bir yorumu taşır.[^aside] Numarasının üzerine gelince ya da numaraya dokununca dipnot metnin yanında görünür: Geniş ekranda kenar boşluğunda, dar ekranda numaranın altında. Dipnotun tamamı yazının sonunda durmaya devam eder.
+Dipnot, cümleyi bölecek bir yorumu taşır.[^aside] Numarasının üzerine gelince ya da numaraya tıklayınca dipnot metnin yanında görünür: Geniş ekranda kenar boşluğunda, dar ekranda numaranın altında. Dipnotun tamamı yazının sonunda durmaya devam eder, yan notun son satırındaki bağlantı da oraya götürür.
 
 Aynı kaynağa birden fazla yerden atıf yapılıyorsa hepsi tek bir dipnotu paylaşır. Dipnot, kaynağı tanıtan bir cümleyle açılır. Ardından metindeki sırayla, atıf yapan her yer için o yerin adını taşıyan bir madde gelir. Her madde kendi yerine geri bağlanır. Yandaki not da açılış cümlesini ve yalnızca okurun üzerinde durduğu numaranın maddesini gösterir. Aşağıdaki README dipnotu böyle bir dipnot: Ona iki bölüm atıf yapıyor.
 

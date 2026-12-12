@@ -55,7 +55,7 @@ where $$n$$ is the sample size. Every such formula gets a number automatically. 
 
 ## Footnotes
 
-A footnote holds a comment that would interrupt the sentence.[^aside] Hovering over its number, or tapping it, shows the footnote next to the text: in the margin on a wide screen, under the number on a narrow one. The full text stays at the end of the post.
+A footnote holds a comment that would interrupt the sentence.[^aside] Hovering over its number, or clicking it, shows the footnote next to the text: in the margin on a wide screen, under the number on a narrow one. The full text stays at the end of the post, and the side note's last line links to it.
 
 When several places cite the same source, they share one footnote. It opens with a sentence about the source, then gives one bullet per citing place, in text order, each named after its place. Each bullet links back to its own place, and the side note shows the opening sentence and only the bullet for the number the reader is on. The README footnote below is one: two sections cite it.
 
