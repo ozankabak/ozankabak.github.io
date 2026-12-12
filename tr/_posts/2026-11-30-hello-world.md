@@ -10,6 +10,8 @@ updates:
   - Dipnot, uzun metin, şekil, yazı içi bağlantı ve güncelleme örnekleri ekledim
   - Hedef kitle satırının bir örneğini ekledim
   - Sekmelerin bir örneğini ekledim
+  - Canlı sayıların bir örneğini ekledim
+live: hello-world
 ---
 
 Bu, yeni sitedeki ilk yazı. Aynı zamanda bir şablon: Yeni bir yazı için bu dosyayı kopyalayıp adını değiştir, metnin yerine de kendi metnini yaz. Tarihlerin altındaki "Hedef kitle" satırı, ön bilgideki (*front matter*) `audience:` alanından geliyor. Teknik bir yazının kimin için olduğunu orada söyle.
@@ -107,6 +109,16 @@ Bir görünümde bir etiketi seçmek, sayfada o etiketi taşıyan bütün görü
 
 JavaScript olmadan her blok kendi etiketinin altında görünür.
 
+## Canlı Sayılar
+
+Bir yazı, sayılarını okurun değiştirebildiği bir modelden hesaplayabilir. Bu yazıda küçük bir tane var: Ayda {% live x.deposit usd auto %} biriktirirsen, yıllık {% live x.rate pct 1 %} getiriyle {% live x.years %} yılda yatırdığın {% live paid usd auto %}, {% live balance usd auto %} olur. Bu da bugünün parasıyla {% live real usd auto %} eder{% liveif beats_inflation %}, yani birikim enflasyonu yener{% endliveif %}{% liveif !beats_inflation %}, yani enflasyon getiriyi yer{% endliveif %}. Aşağıdaki panelde bir değeri değiştirince metin ve tablo da değişir.[^readme]
+
+{% liveblock table %}
+
+{% liveblock panel %}
+
+Model `code/hello-world/page.js` dosyasında. Ön bilgideki `live: hello-world` onu gösteriyor. Derleme varsayılan değerleri sayfaya yazdığı için JavaScript olmadan da sayfa aynı okunur, yalnızca panel kapalı kalır.
+
 ## Yazı İçi Bağlantılar
 
 Bir bölüme bağlantı vermek için başlığının çapasını (*anchor*) kullan, örneğin [matematik bölümü](#matematik). kramdown çapayı başlıktan üretir, bu yüzden başlığı değiştirmek çapayı da değiştirir. Tek bir maddeye bağlantı vermek için maddenin başına `{:#isim}` yazarak ona kendi çapasını ver:
@@ -129,4 +141,5 @@ Yeni bir yazı yazmak için [README'deki "Writing posts" bölümüne](https://gi
 [^readme]: Bu sitenin deposundaki README. Yazıların nasıl yazılıp yayımlandığını anlatıyor.
     - **Uzun Metinler:** "5. Long passages" bölümü, bir bloğu işaretlemenin iki yolunu gösteriyor.
     - **Sekmeler:** "6. Tabs" bölümü, blokların nasıl tek bir sekmeli görünüm olduğunu anlatıyor.
+    - **Canlı Sayılar:** "7. Live documents" bölümü, etiketleri ve modelin modülünün neleri dışa verdiğini listeliyor.
     - **Güncellemeler:** "Updates" bölümü, her notu kendi commit'ine bağlayan kuralları veriyor.

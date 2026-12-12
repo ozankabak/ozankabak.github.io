@@ -11,6 +11,8 @@ updates:
   - Added examples of footnotes, long passages, figures, links within the post and updates
   - Added an example of the audience line
   - Added an example of tabs
+  - Added an example of live numbers
+live: hello-world
 ---
 
 This is the first post on the new site. It doubles as a reference: copy this file, rename it, and replace the text. The "Audience" line under the dates comes from `audience:` in the front matter. A technical article uses it to say who it is for.
@@ -108,6 +110,16 @@ Choosing a label in one view chooses it in every view on the page that has it, s
 
 Without JavaScript, every block shows under its label.
 
+## Live numbers
+
+A post can compute its numbers from a model that the reader can change. This post has a small one: Saving {% live x.deposit usd auto %} a month for {% live x.years %} years, at a yearly return of {% live x.rate pct 1 %}, grows to {% live balance usd auto %} from {% live paid usd auto %} paid in, or {% live real usd auto %} in today's money{% liveif beats_inflation %}, so the savings beat inflation{% endliveif %}{% liveif !beats_inflation %}, so inflation eats the return{% endliveif %}. Change a value in the panel below, and the text and the table follow.[^readme]
+
+{% liveblock table %}
+
+{% liveblock panel %}
+
+The model is in `code/hello-world/page.js`, and `live: hello-world` in the front matter points to it. The build fills in the defaults, so without JavaScript the page reads the same, with the panel turned off.
+
 ## Links within the post
 
 To link to a section, use its heading's anchor, as in [the math section](#math). kramdown builds the anchor from the heading, so renaming the heading changes it. To link to a single bullet, give the bullet an anchor of its own with `{:#name}` at its start:
@@ -130,4 +142,5 @@ To write another post, see ["Writing posts" in the README](https://github.com/oz
 [^readme]: The README of this site's repository, which explains how to write and publish posts.
     - **Long passages:** Its "5. Long passages" section shows both ways to mark a block.
     - **Tabs:** Its "6. Tabs" section says how blocks become one tabbed view.
+    - **Live numbers:** Its "7. Live documents" section lists the tags and what the model's module exports.
     - **Updates:** Its "Updates" section gives the rules that tie each note to its commit.
