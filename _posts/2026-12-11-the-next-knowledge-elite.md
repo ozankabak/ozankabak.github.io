@@ -5,7 +5,7 @@ image: /assets/figures/the-next-knowledge-elite/cover.png
 banner: the-next-knowledge-elite/banner.svg
 description: "Whenever access to knowledge opens up, a new elite forms around whatever is scarce in producing it. AI has opened it again. Whether the frontier labs become the next elite depends mostly on whether compute stays scarce, and also on whether independent researchers can make a living and earn trust."
 audience: "anyone curious about how AI changes who makes knowledge"
-tags: [ai, knowledge, history]
+tags: [ai, science, history]
 updates:
   - Rewrote the summary to state the argument more plainly
 ---
