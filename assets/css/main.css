@@ -243,3 +243,6 @@ div.highlighter-rouge pre { margin: 0; }
 /* \eqref links look like the other links in the text, not in the browser's default link blue that MathJax uses. */
 .prose mjx-container a[data-mjx-href] { color: var(--accent); text-decoration: underline; text-decoration-color: var(--accent-soft); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .prose mjx-container a[data-mjx-href]:hover { text-decoration-color: var(--accent); }
+
+/* Tabs (assets/js/tabs.js): without JavaScript, each alternative shows under its label. */
+.prose [data-tab]:not(.tab-panel)::before { content: attr(data-tab); display: block; margin: 1.25rem 0 .4rem; font-size: .8rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }

@@ -10,6 +10,7 @@ hidden: true   # reference post for the author; not listed anywhere
 updates:
   - Added examples of footnotes, long passages, figures, links within the post and updates
   - Added an example of the audience line
+  - Added an example of tabs
 ---
 
 This is the first post on the new site. It doubles as a reference: copy this file, rename it, and replace the text. The "Audience" line under the dates comes from `audience:` in the front matter. A technical article uses it to say who it is for.
@@ -81,6 +82,32 @@ A figure is an inline SVG in `_includes/figures/`, drawn with the site's CSS var
 
 <figure class="diagram"><div class="scroll">{% include figures/hello-world.svg %}</div><figcaption>How a post becomes a page: Jekyll turns the Markdown into HTML.</figcaption></figure>
 
+## Tabs
+
+Alternatives that a reader picks between, such as the same table for two cases, can share one place as tabs. Mark each block with its label, `{: data-tab="Label"}` on the line right after it, and neighboring marked blocks become one tabbed view.[^readme] A figure or other HTML block takes the attribute on its tag, and `<div data-tab="Label" markdown="1">` makes several blocks one tab.
+
+Light mode shows dark text on a pale background.
+{: data-tab="Light"}
+
+Dark mode shows pale text on a dark background.
+{: data-tab="Dark"}
+
+Choosing a label in one view chooses it in every view on the page that has it, so this table follows the paragraphs above:
+
+| Color | Value |
+|---|---|
+| Background | `#fcfcfb` |
+| Text | `#1c1c1e` |
+{: data-tab="Light"}
+
+| Color | Value |
+|---|---|
+| Background | `#111113` |
+| Text | `#ececee` |
+{: data-tab="Dark"}
+
+Without JavaScript, every block shows under its label.
+
 ## Links within the post
 
 To link to a section, use its heading's anchor, as in [the math section](#math). kramdown builds the anchor from the heading, so renaming the heading changes it. To link to a single bullet, give the bullet an anchor of its own with `{:#name}` at its start:
@@ -102,4 +129,5 @@ To write another post, see ["Writing posts" in the README](https://github.com/oz
 
 [^readme]: The README of this site's repository, which explains how to write and publish posts.
     - **Long passages:** Its "5. Long passages" section shows both ways to mark a block.
+    - **Tabs:** Its "6. Tabs" section says how blocks become one tabbed view.
     - **Updates:** Its "Updates" section gives the rules that tie each note to its commit.
