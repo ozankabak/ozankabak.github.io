@@ -38,6 +38,7 @@ en:
   updates_label: Updates
   note_correction: "Correction to an earlier note:"   # see "Updates" in the README
   note_default: Minor edits   # a change with no note of its own (see "Updates" in the README)
+  live_figure: "This figure is interactive: open the post to see it."   # in feeds (live_doc.rb)
   min_read: min read
   audience: Audience   # label of a post's `audience:` line
   older: Older
@@ -85,6 +86,7 @@ tr:
   updates_label: Güncellemeler
   note_correction: "Önceki bir notun düzeltmesi:"
   note_default: Küçük düzenlemeler
+  live_figure: Bu şekil etkileşimli. Görmek için yazıyı açın.
   min_read: dk okuma
   audience: Hedef kitle
   older: Daha eski
