@@ -179,6 +179,9 @@ main > .page-dates { margin: 3.5rem 0 0; color: var(--muted); font-size: .8125re
 .side-note p { margin: 0 0 .5rem; }
 .side-note p:last-child { margin-bottom: 0; }
 .side-note ul { margin: .25rem 0 0; padding-left: 1.1rem; }
+.side-note .side-note-more { margin: .5rem 0 0; font-size: .75rem; }
+.side-note .side-note-more a { color: var(--muted); text-decoration: none; }
+.side-note .side-note-more a:hover { color: var(--accent); }
 .side-note:not(.below) { padding-left: .75rem; border-left: 2px solid var(--accent); background: var(--bg); }
 .side-note.below { padding: .75rem 1rem; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 6px 24px rgba(0,0,0,.12); }
 .side-note ul.updates, .post-updates ul { list-style: none; padding-left: 0; }
@@ -196,6 +199,7 @@ html:not(.js) .post-updates.on-target:not(:target), html.js .post-updates.on-tar
 .post-updates li { display: grid; grid-template-columns: 7.5rem 1fr; column-gap: 1rem; }
 .post-updates h2 { font-size: .875rem; margin: 0 0 .5rem; }
 .post-updates ul { margin: 0; }
+.post-updates .updates-back { margin-left: .35em; font-weight: 400; text-decoration: none; }
 .prose figure img { margin-bottom: .5rem; }
 /* Inline SVG diagrams (_includes/figures/), coloured by the theme tokens above */
 .prose figure.diagram { margin: 2rem 0; }

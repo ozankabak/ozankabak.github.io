@@ -27,7 +27,7 @@ Personal homepage and blog, built with [Jekyll](https://jekyllrb.com/) and publi
 | `resume/` | LaTeX source of the resume (`res.cls` style). The build turns it into the PDF (see ["Resume"](#resume)). |
 | `_plugins/resume.rb` | Compiles the resume to `assets/files/mehmet-ozan-kabak-resume.pdf` on every build. |
 | `assets/css/main.css` | All styling, including dark mode colours at the top. |
-| `assets/js/side-notes.js` | Shows a footnote, or a list of updates, as a side note when the reader hovers over or taps its marker. |
+| `assets/js/side-notes.js` | Shows a footnote, or a list of updates, as a side note when the reader hovers over or clicks its marker; the note's last line links to the full text. |
 | `code/<post>/` | Code behind a post, one folder per post, such as the model of a live document. |
 | `_plugins/live_doc.rb`, `assets/js/live-*.js` | Live documents: posts whose numbers, tables and figures come from a model the reader can change (see ["7. Live documents"](#7-live-documents)). |
 | `assets/js/tabs.js` | Shows neighboring blocks marked with `data-tab` as tabs (see ["6. Tabs"](#6-tabs)). |
@@ -238,7 +238,7 @@ updates:
   - Added a section on retries
 ```
 
-The build looks up the commit adding each note and shows the list in an "Updates" section at the end of the text, newest first: the commit's date, then the note, linked to that commit's diff of the file on GitHub. The update date (under a post's title, at the bottom of a page) is the date of the newest entry. It links to the section, and hovering over (or tapping) it shows the list as a side note, the same way footnotes do. On a page, the section sits under the dates and stays hidden until the reader follows that link. A note you haven't committed yet shows today's date and no link.
+The build looks up the commit adding each note and shows the list in an "Updates" section at the end of the text, newest first: the commit's date, then the note, linked to that commit's diff of the file on GitHub. The update date (under a post's title, at the bottom of a page) is the date of the newest entry. It links to the section, and hovering over or clicking it shows the list as a side note, the same way footnotes do. On a post, the section's heading ends with ↩, a link back to the date, as a footnote does. On a page, the section sits under the dates and stays hidden until the reader follows that link. A note you haven't committed yet shows today's date and no link.
 
 A commit that changes what readers see without adding a note still shows up: the list gets a "Minor edits" entry ("Küçük düzenlemeler" in Turkish; `note_default` in `_data/i18n.yml`) for it, in lighter grey, linked to its diff. What readers see is the title, the description, the text with whitespace ignored (so rewrapping a line doesn't count) and the figures the text includes from `_includes/figures/`. Tags, images, `redirect_from` and renames don't count, and neither do HTML pages such as the home page. Uncommitted changes get no such entry, so the preview doesn't fill up while you edit. These entries come from the history, so they never change once pushed. Changing what counts, in `PostUpdates::History#reader_text`, changes them on old commits too. Squash small local commits before pushing, or each becomes its own entry.
 
