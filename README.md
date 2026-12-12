@@ -28,6 +28,7 @@ Personal homepage and blog, built with [Jekyll](https://jekyllrb.com/) and publi
 | `_plugins/resume.rb` | Compiles the resume to `assets/files/mehmet-ozan-kabak-resume.pdf` on every build. |
 | `assets/css/main.css` | All styling, including dark mode colours at the top. |
 | `assets/js/side-notes.js` | Shows a footnote, or a list of updates, as a side note when the reader hovers over or taps its marker. |
+| `assets/js/tabs.js` | Shows neighboring blocks marked with `data-tab` as tabs (see ["6. Tabs"](#6-tabs)). |
 | `assets/js/clamp.js` | Clamps long paragraphs or bullets to three lines with click to expand (see ["5. Long passages"](#5-long-passages)). |
 | `Gemfile` | Jekyll 4 and its plugins, used both locally and by the deploy workflow. |
 | `.github/workflows/pages.yml` | Builds the site and deploys it to GitHub Pages on every push to `master`. |
@@ -162,6 +163,24 @@ A long paragraph that most readers can skim past.
 ```
 
 The `{:.clamp}` line goes right after its paragraph or list, with no blank line between. On a whole list, every item is clamped. To clamp every bullet under another bullet without marking each one, set `collapse_sublists: true` in the front matter, as the About page does. Blocks that fit in three lines stay as they are. This works on posts and pages alike.
+
+### 6. Tabs
+
+Alternatives a reader picks between, such as the same table or figure for two cases, can share one place as tabs. Mark each block with its label on the line right after it, and neighboring marked blocks become one tabbed view:
+
+```markdown
+| Case | Cost |
+|---|---|
+| … | … |
+{: data-tab="Aselsan"}
+
+| Case | Cost |
+|---|---|
+| … | … |
+{: data-tab="Group"}
+```
+
+A figure or other HTML block takes `data-tab="…"` on its tag, and `<div data-tab="…" markdown="1">…</div>` makes several blocks one tab. Choosing a label shows it in every tabbed view on the page that has it. Without JavaScript, every block shows under its label. `assets/js/tabs.js` does the work, and the default layout loads it only on pages that use tabs. The Tabs section of [`_posts/2026-11-30-hello-world.md`](_posts/2026-11-30-hello-world.md) shows a working example.
 
 To preview a post before pushing, see ["Run locally"](#run-locally).
 

@@ -9,6 +9,7 @@ hidden: true   # yazar için örnek yazı, hiçbir listede görünmez
 updates:
   - Dipnot, uzun metin, şekil, yazı içi bağlantı ve güncelleme örnekleri ekledim
   - Hedef kitle satırının bir örneğini ekledim
+  - Sekmelerin bir örneğini ekledim
 ---
 
 Bu, yeni sitedeki ilk yazı. Aynı zamanda bir şablon: Yeni bir yazı için bu dosyayı kopyalayıp adını değiştir, metnin yerine de kendi metnini yaz. Tarihlerin altındaki "Hedef kitle" satırı, ön bilgideki (*front matter*) `audience:` alanından geliyor. Teknik bir yazının kimin için olduğunu orada söyle.
@@ -80,6 +81,32 @@ Başka bir maddenin altındaki bütün maddeleri tek tek işaretlemeden kapatmak
 
 <figure class="diagram"><div class="scroll">{% include figures/hello-world.tr.svg %}</div><figcaption>Bir yazı nasıl sayfaya dönüşür: Jekyll, Markdown'u HTML'e çevirir.</figcaption></figure>
 
+## Sekmeler
+
+Okurun aralarından seçtiği alternatifler, örneğin iki durum için aynı tablo, sekme olarak tek bir yeri paylaşabilir. Her bloğu etiketiyle işaretle: hemen altındaki satıra `{: data-tab="Etiket"}` yaz. Yan yana duran işaretli bloklar tek bir sekmeli görünüm olur.[^readme] Şekil gibi bir HTML bloğu bu özelliği kendi etiketinde alır. Birden çok bloğu tek sekmede toplamak için `<div data-tab="Etiket" markdown="1">` kullan.
+
+Açık mod, açık bir zemin üzerinde koyu metin gösterir.
+{: data-tab="Açık"}
+
+Koyu mod, koyu bir zemin üzerinde açık metin gösterir.
+{: data-tab="Koyu"}
+
+Bir görünümde bir etiketi seçmek, sayfada o etiketi taşıyan bütün görünümlerde onu seçer. Bu yüzden bu tablo yukarıdaki paragrafları izliyor:
+
+| Renk | Değer |
+|---|---|
+| Zemin | `#fcfcfb` |
+| Metin | `#1c1c1e` |
+{: data-tab="Açık"}
+
+| Renk | Değer |
+|---|---|
+| Zemin | `#111113` |
+| Metin | `#ececee` |
+{: data-tab="Koyu"}
+
+JavaScript olmadan her blok kendi etiketinin altında görünür.
+
 ## Yazı İçi Bağlantılar
 
 Bir bölüme bağlantı vermek için başlığının çapasını (*anchor*) kullan, örneğin [matematik bölümü](#matematik). kramdown çapayı başlıktan üretir, bu yüzden başlığı değiştirmek çapayı da değiştirir. Tek bir maddeye bağlantı vermek için maddenin başına `{:#isim}` yazarak ona kendi çapasını ver:
@@ -101,4 +128,5 @@ Yeni bir yazı yazmak için [README'deki "Writing posts" bölümüne](https://gi
 
 [^readme]: Bu sitenin deposundaki README. Yazıların nasıl yazılıp yayımlandığını anlatıyor.
     - **Uzun Metinler:** "5. Long passages" bölümü, bir bloğu işaretlemenin iki yolunu gösteriyor.
+    - **Sekmeler:** "6. Tabs" bölümü, blokların nasıl tek bir sekmeli görünüm olduğunu anlatıyor.
     - **Güncellemeler:** "Updates" bölümü, her notu kendi commit'ine bağlayan kuralları veriyor.
