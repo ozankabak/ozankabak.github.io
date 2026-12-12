@@ -29,6 +29,18 @@ module FootnoteBacklinks
   end
 end
 
+# Two footnote markers in a row (for example 1 and 2) read as one number
+# (12), so a comma goes between them. It has to be markup: a CSS sibling
+# selector also matches markers with plain text between them. Adding it
+# right after conversion puts it in feeds too.
+ADJACENT_MARKER = %r{</sup>(?=<sup id="fnref:)}.freeze
+
+Jekyll::Hooks.register [:documents, :pages], :post_convert do |doc|
+  next unless doc.content.include?('<sup id="fnref:')
+
+  doc.content = doc.content.gsub(ADJACENT_MARKER, '</sup><sup class="fn-sep">,</sup>')
+end
+
 Jekyll::Hooks.register [:documents, :pages], :post_render do |doc|
   next unless doc.output_ext == ".html"
 
