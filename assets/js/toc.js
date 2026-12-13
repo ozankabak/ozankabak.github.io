@@ -4,8 +4,9 @@
 // - On a screen wide enough to leave room beside the text, a list in the left
 //   margin, with the section being read marked.
 // - On a narrower screen, a thin bar that appears at the top once the reader
-//   passes the first heading. It names the section being read and shows how
-//   far down the page they are; tapping it opens the list.
+//   scrolls past the post's title. It names the section being read and shows
+//   how far down the page they are; tapping it opens the list. When the reader
+//   zooms in, the bar follows the zoomed view, so it stays in sight.
 // CSS decides which of the two shows. Without JavaScript, and in feeds, there
 // is nothing: the post reads as before.
 (function () {
@@ -50,6 +51,8 @@
     side.appendChild(title);
     side.appendChild(list());
 
+    var header = document.querySelector(".post-header") || headings[0];
+
     var bar = document.createElement("nav");
     bar.className = "toc-bar";
     bar.setAttribute("aria-label", label);
@@ -87,11 +90,27 @@
       if (event.key === "Escape" && bar.classList.contains("is-open")) { setOpen(false); button.focus(); }
     });
 
+    // A fixed bar sits at the top of the layout viewport. When the reader
+    // zooms in, the part they see can be lower down, which leaves the bar out
+    // of sight, so it moves to the top of the visible part instead, and that
+    // top is what the bar measures from.
+    var vv = window.visualViewport;
+    function viewTop() { return vv && vv.scale > 1.01 ? vv.offsetTop : 0; }
+    function follow() {
+      var zoomed = vv.scale > 1.01;
+      bar.style.top = zoomed ? vv.offsetTop + "px" : "";
+      bar.style.left = zoomed ? vv.offsetLeft + "px" : "";
+      bar.style.right = zoomed ? "auto" : "";
+      bar.style.width = zoomed ? vv.width + "px" : "";
+    }
+
     // The section being read is the last one whose heading has passed the top.
     var ticking = false;
     function update() {
       ticking = false;
-      var offset = bar.offsetHeight + 16;
+      if (vv) follow();
+      var top = viewTop();
+      var offset = top + bar.offsetHeight + 16;
       var cur = null;
       headings.forEach(function (h) { if (h.getBoundingClientRect().top < offset + 1) cur = h; });
       var curId = cur ? cur.id : "";
@@ -101,7 +120,7 @@
         if (on) a.setAttribute("aria-current", "location"); else a.removeAttribute("aria-current");
       });
       current.textContent = cur ? cur.textContent.trim() : intro;
-      var shown = headings[0].getBoundingClientRect().top < 0;
+      var shown = header.getBoundingClientRect().bottom < top;
       bar.classList.toggle("is-shown", shown);
       if (!shown) setOpen(false);
       var root = document.documentElement;
@@ -111,6 +130,10 @@
     function schedule() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
+    if (vv) {
+      vv.addEventListener("scroll", schedule);
+      vv.addEventListener("resize", schedule);
+    }
     update();
   }
 
