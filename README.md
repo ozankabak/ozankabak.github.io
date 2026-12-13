@@ -207,7 +207,7 @@ The build runs the model in Node with the default inputs and writes the results 
 
 ### 8. Table of contents
 
-A long post can list its sections for the reader. Set `toc: true` in the front matter, and `assets/js/toc.js` lists the post's second-level headings, after an "Introduction" entry that leads back to the top. Where the screen leaves room beside the text, the list sits in the left margin and marks the section being read. On a narrower screen, a thin bar appears at the top once the reader passes the first heading; it names the section being read, shows how far down the page they are, and opens the list when tapped. Without JavaScript, and in feeds, nothing changes. A link in the list to a folded section opens it.
+A long post can list its sections for the reader. Set `toc: true` in the front matter, and `assets/js/toc.js` lists the post's second-level headings, after an "Introduction" entry that leads back to the top. Where the screen leaves room beside the text, the list sits in the left margin and marks the section being read. On a narrower screen, a thin bar appears at the top once the reader scrolls past the title, and stays in sight when they zoom in; it names the section being read, shows how far down the page they are, and opens the list when tapped. Without JavaScript, and in feeds, nothing changes. A link in the list to a folded section opens it.
 
 To preview a post before pushing, see ["Run locally"](#run-locally).
 
