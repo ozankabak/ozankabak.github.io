@@ -58,7 +58,8 @@ export function run(P, cal, pWork, pOff, S, B, rte, monthly) {
 // The plant that minimizes the yearly cost of panels, batteries, a generator (only if some hours
 // stay unmet) and diesel, if it had to run without the grid. Searched on a grid relative to the
 // average load: 1-60 kWp and 0-120 kWh per kW of average load. Everything is per kW of full draw.
-// Also returns the cheapest panels-plus-batteries cost for each share of the load they cover.
+// Also returns, for each share of the load they cover, the cheapest panels-plus-batteries cost
+// with the generator and diesel the rest would take, so the chosen plant sits at the total's low point.
 export function optimize(P, cal, pWork, pOff, c) {
   let tot = 0;
   for (let i = 0; i < HOURS; i++) tot += cal.work[i] ? pWork : pOff;
@@ -86,7 +87,10 @@ export function optimize(P, cal, pWork, pOff, c) {
   for (const x of monthly) for (const key in x) x[key] /= years;
   return {
     kwp: best.S, kwh: best.B, unmet: best.unmet, spill: best.spill, gen: best.gen, avg,
-    frontier: frontier.map((v, q) => ({ cover: q / 100, cost: v })).filter((p) => isFinite(p.cost)),
+    store: best.S * pvYear + best.B * batYear, total: best.cost,
+    frontier: frontier
+      .map((v, q) => ({ cover: q / 100, cost: v, generator: q < 100 ? genYear : 0, fuel: (1 - q / 100) * kwhYear * fuel }))
+      .filter((p) => isFinite(p.cost)),
     monthly,
   };
 }
