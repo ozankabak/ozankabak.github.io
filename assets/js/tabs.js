@@ -15,7 +15,8 @@
   style.textContent = [
     ".prose .tab-panel[hidden] { display: none !important; }",
     ".prose .tab-list { display: flex; flex-wrap: wrap; gap: .25rem; margin: 1.5rem 0 .75rem; border-bottom: 1px solid var(--border); }",
-    ".prose .tab-list + .tab-panel { margin-top: 0; }",
+    // Every panel sits right under its list, not only the first: a later one follows a hidden panel.
+    ".prose .tab-list ~ .tab-panel { margin-top: 0; }",
     ".prose .tab-list button { font: inherit; font-size: .9rem; padding: .35rem .8rem; margin-bottom: -1px; color: var(--muted); background: none; border: 0; border-bottom: 2px solid transparent; cursor: pointer; }",
     ".prose .tab-list button:hover { color: var(--text); }",
     ".prose .tab-list button[aria-selected=true] { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }",
