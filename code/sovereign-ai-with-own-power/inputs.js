@@ -60,7 +60,7 @@ export const INPUTS = [
     label: { en: "Idle draw, as a share of full power", tr: "Boştaki çekiş, tam gücün payı olarak" },
     fn: "idle" },
   { id: "powerdown", cls: 2, value: true, unit: "bool",
-    label: { en: "Switch off unused servers", tr: "Kullanılmayan sunucuları kapatma" } },
+    label: { en: "Switch off idle servers", tr: "Boştaki sunucuları kapatma" } },
   { id: "on_util", cls: 2, value: 0.8, range: [0.6, 0.9], min: 0.3, max: 1, step: 0.05, unit: "share",
     label: { en: "Load of the servers left on, with switching off (u)", tr: "Kapatma varken açık sunucuların yükü (u)" },
     note: { en: "My estimate: room for bursts above the hour's average.", tr: "Benim tahminim: saat ortalamasının üstündeki ani artışlar için pay." } },
@@ -86,9 +86,9 @@ export const INPUTS = [
     label: { en: "Batteries, installed", tr: "Batarya, kurulu" }, fn: "bess" },
   { id: "gen_capex", cls: 2, value: 850, range: [650, 1035], min: 400, max: 1500, step: 10, unit: "USD/kW",
     label: { en: "Generator, installed", tr: "Jeneratör, kurulu" }, fn: "genset" },
-  { id: "sell", cls: 2, value: 2.5756 / USD_TRY, range: [2.2537 / USD_TRY, 2.8974 / USD_TRY], min: 0, max: 0.1, step: 0.001, unit: "USD/kWh",
+  { id: "sell", cls: 2, value: 2.2537 / USD_TRY, range: [2.2537 / USD_TRY, 2.9097 / USD_TRY], min: 0, max: 0.1, step: 0.001, unit: "USD/kWh",
     label: { en: "Price of surplus solar sold to the grid", tr: "Şebekeye satılan fazla güneş elektriğinin fiyatı" },
-    fn: "surplus" },
+    fn: "surplus-price" },
 
   // ---- 3. Well known ---------------------------------------------------------------------
   { id: "aselsan_engineers", cls: 3, value: 10000, min: 1000, max: 50000, step: 500, unit: "int",
