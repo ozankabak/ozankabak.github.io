@@ -42,7 +42,14 @@ export function compute(x, pv) {
     d.staffShare = d.grid.annual.staff / d.grid.annualTotal;
     d.hardwareShare = d.grid.annual.hardware / d.grid.annualTotal;
     d.limit = Math.min(1, r.a / (1 - x.shift));
+    // Share of the servers' energy drawn outside working hours.
+    const off = (FIXED.week_hours - x.work_hours) * d.pOff;
+    d.offShare = off / (off + x.work_hours * d.pWork);
   }
+  // The share of the year's use the plant carries without the grid, as [low, high] across the
+  // scales. It depends on prices and the hourly shape of the load, not its size, so the two are
+  // usually close; whole servers can still make the shapes differ (cover_close).
+  r.cover = [Math.min(r.aselsan.plant.cover, r.group.plant.cover), Math.max(r.aselsan.plant.cover, r.group.plant.cover)];
   r.workShare = x.work_hours / FIXED.week_hours;
   r.idleNoShift = 1 - r.a;
   r.dieselKwh = x.diesel * FIXED.gen_l_per_kwh + FIXED.gen_var_om;
@@ -99,6 +106,10 @@ export function compute(x, pv) {
 }
 
 const close = (d) => Math.abs(d.annualDiffShare) < 0.03;
+// A share as the text shows it, a whole percentage; Object.is keeps "-0%" apart from "0%".
+const whole = (v) => Math.round(v * 100);
+// Whether a share reads the same at both scales.
+const same = (r, f) => Object.is(whole(f(r.aselsan)), whole(f(r.group)));
 // A server is a small step when each scale's peak takes at least this many servers' worth.
 const small = (r) => r.aselsan.load >= 4 && r.group.load >= 4;
 const atMin = (d, r) => d.need < r.x.min_servers;
@@ -129,6 +140,12 @@ export const conds = {
   usage_heavy: (r) => r.x.usage === 1,
   usage_typical: (r) => r.x.usage === 0,
   usage_between: (r) => r.x.usage > 0 && r.x.usage < 1,
+  diff_same: (r) => same(r, (d) => d.annualDiffShare),
+  util_same: (r) => same(r, (d) => d.util),
+  power_same: (r) => same(r, (d) => d.powerShare),
+  off_same: (r) => same(r, (d) => d.offShare),
+  // The plant's share of the year's use differs by at most 3 points between the scales.
+  cover_close: (r) => whole(r.cover[1]) - whole(r.cover[0]) <= 3,
   power_small: (r) => r.aselsan.powerShare < 0.15 && r.group.powerShare < 0.15,
   powerdown: (r) => r.x.powerdown,
   blend_all: (r) => r.x.blend === 1,
@@ -207,9 +224,11 @@ const L = {
     xShift: "Work moved out of busy hours", yUtil: "Utilization", limit: "upper limit",
     utilTitle: "Utilization against the share of work moved out of busy hours",
     utilDesc: (r) => `Utilization rises with the share of work moved, up to the limit of the week's average over its busiest hour. With your values, Aselsan reaches ${pc(r.aselsan.util)} and the group ${pc(r.group.util)}.`,
-    xCover: "Share of the year's use from the own plant", yPlantCost: "Plant cost per MWh used",
-    frontTitle: "Cheapest panels and batteries for each share of the load they carry",
-    frontDesc: (r) => `The yearly cost of panels and batteries per MWh used rises steeply above about 90% coverage. The chosen plants carry ${pc(r.aselsan.plant.cover)} (Aselsan) and ${pc(r.group.plant.cover)} (group).`,
+    xCover: "Share of the year's use carried by panels and batteries", yPlantCost: "Yearly cost per MWh used",
+    lStore: "Panels and batteries", lGen: "Generator and diesel", lTotal: "Total",
+    chosen: (p) => `Chosen: ${p}`, fullOff: (v) => `Every hour, no generator: ${v}`,
+    plantTitle: (k) => `Yearly plant cost by the share panels and batteries carry, ${k === "aselsan" ? "Aselsan" : "group"}`,
+    plantDesc: (r, k) => `Per MWh used, the cost of panels and batteries rises with the share they carry and the cost of the generator and its diesel falls. Their total is lowest at ${pc(r[k].plant.cover)}, the plant the analysis model chooses.`,
     yKwhDay: "kWh per day", used: "Solar used", sold: "Solar sold", use: "Use",
     monthTitle: (r, k) => `Solar output and use by month, ${k === "aselsan" ? "Aselsan" : "group"}`,
     monthDesc: (r, k) => `Average daily solar output, split into the part the servers use and the part sold, against the servers' use, for each month of 2014–2023.`,
@@ -255,9 +274,11 @@ const L = {
     xShift: "Yoğun saatlerin dışına kaydırılan iş", yUtil: "Kullanım oranı", limit: "üst sınır",
     utilTitle: "Kaydırılan iş payına göre kapasite kullanım oranı",
     utilDesc: (r) => `Kullanım oranı, kaydırılan işin payıyla birlikte, haftanın ortalamasının en yoğun saate oranı olan sınıra kadar artar. Değerlerinizle Aselsan ${pcTr(r.aselsan.util)}, grup ${pcTr(r.group.util)} kullanım oranına ulaşıyor.`,
-    xCover: "Yıllık tüketimde kendi santralinin payı", yPlantCost: "Kullanılan MWh başına santral maliyeti",
-    frontTitle: "Karşıladıkları yük payına göre en ucuz panel ve batarya bileşimi",
-    frontDesc: (r) => `Kullanılan MWh başına panel ve batarya maliyeti, yaklaşık %90'lık karşılama oranının üzerinde hızla artar. Seçilen santraller tüketimin ${pcTr(r.aselsan.plant.cover)} (Aselsan) ve ${pcTr(r.group.plant.cover)} (grup) kadarını karşılıyor.`,
+    xCover: "Yıllık tüketimde panellerin ve bataryaların payı", yPlantCost: "Kullanılan MWh başına yıllık maliyet",
+    lStore: "Panel ve batarya", lGen: "Jeneratör ve motorin", lTotal: "Toplam",
+    chosen: (p) => `Seçilen: ${p}`, fullOff: (v) => `Her saat, jeneratörsüz: ${v}`,
+    plantTitle: (k) => `Panellerin ve bataryaların payına göre santralin yıllık maliyeti, ${k === "aselsan" ? "Aselsan" : "grup"}`,
+    plantDesc: (r, k) => `Kullanılan MWh başına panel ve batarya maliyeti karşıladıkları payla artıyor, jeneratör ve motorin maliyeti azalıyor. Toplamın en düşük olduğu pay ${pcTr(r[k].plant.cover)}. Analiz modelinin seçtiği santral bu.`,
     yKwhDay: "Günlük kWh", used: "Kullanılan güneş", sold: "Satılan güneş", use: "Tüketim",
     monthTitle: (r, k) => `Aylara göre güneş üretimi ve tüketim, ${k === "aselsan" ? "Aselsan" : "grup"}`,
     monthDesc: (r, k) => `2014–2023'ün her ayı için günlük ortalama güneş üretimi, sunucuların kullandığı ve satılan kısım olarak ikiye ayrılmış hâlde, sunucuların tüketimiyle birlikte.`,
@@ -364,7 +385,8 @@ export const blocks = {
   },
 
   fig_util: (r, t) => charts.utilization(r, t),
-  fig_frontier: (r, t) => charts.frontier(r, t),
+  fig_plant_aselsan: (r, t) => charts.plantCost(r, t, "aselsan"),
+  fig_plant_group: (r, t) => charts.plantCost(r, t, "group"),
   fig_monthly_aselsan: (r, t) => charts.monthly(r, t, "aselsan"),
   fig_monthly_group: (r, t) => charts.monthly(r, t, "group"),
   fig_scale: (r, t) => charts.scale(r, t),

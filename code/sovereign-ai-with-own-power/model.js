@@ -174,7 +174,10 @@ function deployment(x, tp, engineers, plantFor) {
     kwp, kwh, genKw, unmet: pl.unmet, cover: 1 - pl.unmet,
     soldMwh: soldKwh / 1e3, paidMwh: paidKwh / 1e3, sales: paidKwh * x.sell,
     ha: FIXED.land_ha_per_mwp.map((a) => (kwp / 1000) * a),
-    frontier: pl.frontier.map((p) => ({ cover: p.cover, cost: p.cost * kw })),
+    // Yearly cost of the chosen plant if it ran without the grid: panels and batteries, and in total
+    // with the generator and diesel. The frontier gives the same for each share, cheapest plant first.
+    store: pl.store * kw, total: pl.total * kw,
+    frontier: pl.frontier.map((p) => ({ cover: p.cover, cost: p.cost * kw, generator: p.generator * kw, fuel: p.fuel * kw })),
     monthly: pl.monthly.map((m) => ({ pv: m.pv * kw, use: m.use * kw, spill: m.spill * kw, unmet: m.unmet * kw })),
   };
   const own = {
@@ -219,7 +222,7 @@ const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0);
 // Per-engineer cost on grid power only, without the solar optimizer (for curves and the
 // sensitivity table).
 function gridOnly(x, tp, engineers) {
-  return deployment(x, tp, engineers, () => ({ kwp: 0, kwh: 0, unmet: 0, spill: 0, gen: 0, frontier: [], monthly: [] }));
+  return deployment(x, tp, engineers, () => ({ kwp: 0, kwh: 0, unmet: 0, spill: 0, gen: 0, store: 0, total: 0, frontier: [], monthly: [] }));
 }
 
 // ---------------------------------------------------------------------------------------------

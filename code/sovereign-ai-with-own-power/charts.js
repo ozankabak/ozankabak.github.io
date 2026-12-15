@@ -1,8 +1,6 @@
 // The post's figures as SVG strings, drawn from the model's results. Colors come from the site's
 // CSS variables, so the figures follow the light and dark themes.
 
-import { FIXED } from "./inputs.js";
-
 const W = 720, H = 340, L = 70, R = 560, T = 30, B = 280;
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -18,6 +16,8 @@ function frame(id, title, desc, body) {
 .lv-grid { stroke: var(--border); stroke-width: 1; }
 .lv-a { fill: none; stroke: var(--accent); stroke-width: 2; }
 .lv-b { fill: none; stroke: var(--text); stroke-width: 2; }
+.lv-thin { fill: none; stroke: var(--text); stroke-width: 1.5; }
+.lv-total { fill: none; stroke: var(--accent); stroke-width: 3; }
 .lv-lim { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 4; }
 .lv-dot-a { fill: var(--accent); stroke: var(--bg); stroke-width: 2; }
 .lv-dot-b { fill: var(--text); stroke: var(--bg); stroke-width: 2; }
@@ -74,34 +74,66 @@ export function utilization(r, t) {
   return frame("lv-util", t.l.utilTitle, t.l.utilDesc(r), body);
 }
 
-// 2. Cheapest panels and batteries for each share of the load they carry without the grid,
-// per MWh of the load's yearly use, so both scales share an axis.
-export function frontier(r, t) {
-  const series = ["aselsan", "group"].map((k) => {
-    const d = r[k], mwh = d.mwhYear;
-    return d.plant.frontier.filter((p) => p.cover >= 0.5).map((p) => [p.cover, p.cost / mwh]);
+// 2. The plant's yearly cost per MWh used, if it had to run without the grid, against the share of
+// the year's use its panels and batteries carry: their cost rises with the share, the generator's
+// and its diesel's falls, and the chosen plant sits where the total is lowest. `top` is shared by
+// both scales' figures, so switching between them compares like with like.
+// The share axis starts at 50%, or lower if either chosen plant carries less.
+const plantLo = (r) => Math.min(0.5, Math.floor(Math.min(r.aselsan.plant.cover, r.group.plant.cover) * 10) / 10);
+
+export function plantTop(r) {
+  const lo = plantLo(r);
+  const totals = ["aselsan", "group"].flatMap((k) => {
+    const d = r[k];
+    return d.plant.frontier.filter((p) => p.cover >= lo && p.cover < 1).map((p) => (p.cost + p.generator + p.fuel) / d.mwhYear);
   });
-  const ymax = Math.max(...series.flat().map((p) => p[1]).filter((v) => v < 1e9), 1);
-  const top = Math.ceil(ymax / 50) * 50;
-  const xs = (v) => L + ((v - 0.5) / 0.5) * (R - L), ys = (v) => B - (v / top) * (B - T);
-  const tick = top / 4;
+  const ymax = Math.max(...totals, 1), step = niceStep(ymax / 4);
+  return step * Math.ceil(ymax / step);
+}
+
+export function plantCost(r, t, key = "aselsan") {
+  const d = r[key], mwh = d.mwhYear, top = plantTop(r);
+  const lo = plantLo(r);
+  const rows = d.plant.frontier.filter((p) => p.cover >= lo)
+    .map((p) => ({ c: p.cover, store: p.cost / mwh, gen: (p.generator + p.fuel) / mwh, total: (p.cost + p.generator + p.fuel) / mwh }));
+  const xs = (v) => L + ((v - lo) / (1 - lo)) * (R - L), ys = (v) => B - (v / top) * (B - T);
+  const id = `lv-plant-${key}`;
   let body = axes(xs, ys,
-    [0.5, 0.6, 0.7, 0.8, 0.9, 1].map((v) => ({ v, label: t.pct(v) })),
-    [0, 1, 2, 3, 4].map((i) => ({ v: i * tick, label: t.usd(i * tick) })),
+    Array.from({ length: Math.round((1 - lo) * 10) + 1 }, (_, i) => lo + i / 10).map((v) => ({ v, label: t.pct(v) })),
+    [0, 1, 2, 3, 4].map((i) => ({ v: (i * top) / 4, label: t.usd((i * top) / 4) })),
     t.l.xCover, t.l.yPlantCost);
-  const cls = ["lv-a", "lv-b"], dot = ["lv-dot-a", "lv-dot-b"], names = [t.l.aselsan, t.l.group];
-  series.forEach((pts, i) => { body += `<path class="${cls[i]}" d="${path(pts.map((p) => [xs(p[0]), ys(p[1])]))}"/>`; });
-  ["aselsan", "group"].forEach((k, i) => {
-    const d = r[k], cost = (d.own.capex.pv / FIXED.pv_life + d.plant.kwp * FIXED.pv_om + d.own.capex.battery / FIXED.bat_life) / d.mwhYear;
-    body += `<circle class="${dot[i]}" cx="${f1(xs(d.plant.cover))}" cy="${f1(ys(cost))}" r="5"><title>${esc(names[i])}: ${t.pct(d.plant.cover)}</title></circle>`;
-    const end = series[i][series[i].length - 1];
-    if (!end) return;
-    const other = series[1 - i][series[1 - i].length - 1];
-    const same = other && Math.abs(end[1] - other[1]) < 0.05 * top;
-    if (same && i === 1) return; // one label for curves that end together
-    body += `<text x="${f1(Math.min(xs(end[0]) + 8, R + 8))}" y="${f1(Math.max(ys(end[1]), T + 10) + (i ? 16 : 0))}" ${i || same ? "" : 'fill="var(--accent)"'}>${esc(same ? t.l.both : names[i])}</text>`;
-  });
-  return frame("lv-front", t.l.frontTitle, t.l.frontDesc(r), body);
+  const line = (cls, f) => `<path class="${cls}" clip-path="url(#${id}-clip)" d="${path(rows.map((p) => [xs(p.c), ys(f(p))]))}"/>`;
+  body += `<clipPath id="${id}-clip"><rect x="${L}" y="${T - 4}" width="${R - L + 4}" height="${B - T + 4}"/></clipPath>`;
+  body += line("lv-thin", (p) => p.store) + line("lv-total", (p) => p.total);
+  // The generator's own cost stays until the last hour is covered, then drops away at 100%: a
+  // step, drawn as one, not a slope from 99%.
+  const gen = rows.map((p) => [xs(p.c), ys(p.gen)]), n = rows.length;
+  if (n > 1 && rows[n - 1].c === 1 && rows[n - 2].gen > 0) {
+    const g = d.plant.frontier.find((p) => p.cover === rows[n - 2].c).generator / mwh;
+    gen.splice(n - 1, 0, [xs(1), ys(g)]);
+  }
+  body += `<path class="lv-lim" clip-path="url(#${id}-clip)" d="${path(gen)}"/>`;
+  // The chosen plant, with a guide down to its share.
+  const cx = xs(d.plant.cover), cy = ys(d.plant.total / mwh);
+  body += `<line class="lv-now" x1="${f1(cx)}" y1="${f1(cy)}" x2="${f1(cx)}" y2="${B}"/>`;
+  body += `<circle class="lv-dot-a" cx="${f1(cx)}" cy="${f1(cy)}" r="6"><title>${esc(t.l[key])}: ${t.pct(d.plant.cover)}, ${t.usd(d.plant.total / mwh)}</title></circle>`;
+  // Near the left edge the label starts at the dot, clear of the line names there.
+  const nearLeft = cx < L + 150;
+  body += `<text x="${f1(nearLeft ? cx + 10 : cx)}" y="${f1(cy - 14)}" text-anchor="${nearLeft ? "start" : "middle"}" fill="var(--accent)">${esc(t.l.chosen(t.pct(d.plant.cover)))}</text>`;
+  // Line names at the left end, kept apart.
+  const first = rows[0];
+  if (first) {
+    const labels = [["store", t.l.lStore], ["gen", t.l.lGen], ["total", t.l.lTotal]]
+      // Panels and batteries rise to the right, so their name sits under the line, the others above.
+      .map(([k, name]) => ({ name, y: Math.max(ys(Math.min(first[k], top)) + (k === "store" ? 18 : -6), T + 8), bold: k === "total" }))
+      .sort((a, b) => a.y - b.y);
+    for (let i = 1; i < labels.length; i++) labels[i].y = Math.max(labels[i].y, labels[i - 1].y + 16);
+    for (const l of labels) body += `<text x="${L + 6}" y="${f1(l.y)}"${l.bold ? ' font-weight="600"' : ""}>${esc(l.name)}</text>`;
+  }
+  // Carrying every hour needs no generator but far more storage; it usually lies off the chart.
+  const full = rows.find((p) => p.c === 1);
+  if (full && full.total > top) body += `<text class="lv-muted" x="${R}" y="${T - 10}" text-anchor="end">${esc(t.l.fullOff(t.usd(full.total)))}</text>`;
+  return frame(id, t.l.plantTitle(key), t.l.plantDesc(r, key), body);
 }
 
 // 3. Average monthly solar output, use and surplus for one deployment's plant.
