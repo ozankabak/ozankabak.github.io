@@ -60,19 +60,29 @@ export function compute(x, pv) {
   const eng = model.perEngineer(x);
   r.promptPerOutput = (x.uncached * eng.prompt) / eng.output; // prompt tokens the server processes per output token
   r.temelliShare = r.aselsan.plant.ha[1] / TEMELLI_UNBUILT_HA;
+  // The mid-size model in use: its throughput per B300 and its tokens against Kimi's.
+  r.mid = model.mid(x, r.tp);
+  r.midTokensBase = model.MID[model.midKey(x)].tokens;
+  r.qwenTokens = model.MID.qwen.tokens * x.mid_tokens;
+  r.dsTokens = model.MID.deepseek.tokens * x.mid_tokens;
   r.sens = Object.fromEntries(r.sensitivity.map((row) => [row.id, row]));
   // The row the text compares with the current share of moved work: half when more moves now,
   // none when a quarter to half moves, half again when less moves.
   r.sens.cmp = r.sens[x.shift > 0.5 || x.shift < 0.25 ? "shift_half" : "shift_none"];
   r.pooled = model.pooled(x);                   // the group with Kimi served across pooled servers
   r.fullShift = 1 - r.a;                         // the share of work to move for full utilization
+  // The Exabox appendix keeps Qwen4 as the mid-size model (see model.MID), so its B300 side of the
+  // comparison does too.
+  const xq = { ...x, qwen: true };
+  const capQ = model.serverCapacity(xq, r.tp);
+  const tokensPerMillionQ = capQ / ((x.server_price + x.integration) / 1e6);
   // Could one Exabox (256 MI300X) carry the group? Its capacity at the blend with my throughput
   // estimate, and with Kimi at the rate AMD measured on the MI300X (EXABOX.kimiMeasured output
   // tokens/s per GPU at about 9 tokens/s per user), as a ratio to my estimate at 30. The model
   // counts input and output tokens; AMD's figure is output only, 1 in 9 at 8,000 in, 1,000 out.
   const perEngPeak = r.group.demand.peak / r.group.engineers;
   const share = Math.max(1 - x.shift, r.a);
-  const exCap = (kimiScale) => 1 / (x.blend / (r.tp.Kimi_MI300X * kimiScale * 256) + ((1 - x.blend) * x.mid_multiplier) / (r.tp.Qwen4_MI300X * 256));
+  const exCap = (kimiScale) => 1 / (x.blend / (r.tp.Kimi_MI300X * kimiScale * 256) + ((1 - x.blend) * r.qwenTokens) / (r.tp.Qwen4_MI300X * 256));
   const kimiMine30 = model.throughput(30).Kimi_MI300X / 9; // output tokens/s per GPU
   const amd = EXABOX.kimiMeasured / kimiMine30;
   r.exabox = {
@@ -80,13 +90,13 @@ export function compute(x, pv) {
     cap: exCap(1), kimiMine30,
     engineers: exCap(1) / (share * perEngPeak), engineersAmd: exCap(amd) / (share * perEngPeak),
     perMillion: exCap(1) / ((EXABOX.price + EXABOX.allowance) / 1e6), perMillionAmd: exCap(amd) / ((EXABOX.price + EXABOX.allowance) / 1e6),
-    serversSame: exCap(1) / r.cap,
+    serversSame: exCap(1) / capQ, b300PerMillion: tokensPerMillionQ,
   };
   r.exabox.fitsGroup = r.exabox.engineers >= r.group.engineers;
   // Kimi throughput per MI300X at which one Exabox matches B300 servers' tokens per dollar
   // (null if Qwen4's share alone already costs more than that).
-  const target = r.tokensPerMillion * (EXABOX.price + EXABOX.allowance) / 1e6;
-  const rest = 256 / target - ((1 - x.blend) * x.mid_multiplier) / r.tp.Qwen4_MI300X;
+  const target = tokensPerMillionQ * (EXABOX.price + EXABOX.allowance) / 1e6;
+  const rest = 256 / target - ((1 - x.blend) * r.qwenTokens) / r.tp.Qwen4_MI300X;
   r.exabox.kimiBreakEven = x.blend === 0 ? 0 : rest > 0 ? x.blend / rest : null;
   r.exabox.kimiMine = r.tp.Kimi_MI300X;
   r.exabox.kimiAmd = r.tp.Kimi_MI300X * amd;
@@ -99,7 +109,7 @@ export function compute(x, pv) {
   // servers in a container. A plant of its own scales with it.
   r.exabox.wPerTok = (EXABOX.kw * 1000) / exCap(1);
   r.exabox.wPerTokAmd = (EXABOX.kw * 1000) / exCap(amd);
-  r.b300WPerTok = (x.server_kw * x.cooling * 1000) / r.cap;
+  r.b300WPerTok = (x.server_kw * x.cooling * 1000) / capQ;
   r.exabox.powerRatio = r.exabox.wPerTok / r.b300WPerTok;
   r.exabox.powerRatioAmd = r.exabox.wPerTokAmd / r.b300WPerTok;
   r.exabox.fitsGroupAmd = r.exabox.engineersAmd >= r.group.engineers;
@@ -121,6 +131,9 @@ const shiftSetsSize = (r) => ["aselsan", "group"].some((k) => r.sens.cmp[k].n !=
 // The Exabox's fit: Aselsan alone uses at least a tenth of it and at most all of it.
 const exaboxShare = (r) => r.exabox.aselsanShare;
 export const conds = {
+  at_defaults: (r) => Object.entries(defaults()).every(([k, v]) => r.x[k] === v),
+  deepseek: (r) => !r.x.qwen,
+  qwen: (r) => r.x.qwen,
   aselsan_plant_close: (r) => close(r.aselsan),
   aselsan_plant_cheaper: (r) => !close(r.aselsan) && r.aselsan.annualDiff < 0,
   aselsan_plant_dearer: (r) => !close(r.aselsan) && r.aselsan.annualDiff > 0,
@@ -219,12 +232,13 @@ const L = {
     anPower: "Power, averaged over the plant's life",
     anTotal: "Total per year", perEng: "Per engineer per month ($)",
     model: "Model", gpu: "GPU", perGpu: "tokens/s per GPU", perServer: "Server at the blend, tokens/s", perExabox: "Exabox at the blend, tokens/s",
-    kimi: "Kimi K3.1 Pro", qwen: "Qwen4-35B-A3B",
+    kimi: "Kimi K3.1 Pro", qwen: "Qwen4-35B-A3B", deepseek: "DeepSeek V4.1 Flash",
     change: "Change from your values", sensN: "Servers", sensUtil: "Used", sensPer: "$/eng./mo",
     sens: {
       reference: "Your values", shift_half: "Move 50% of the work", shift_none: "Move none of the work",
-      blend_0: "Everything on Qwen4", blend_half: "Half the work on Kimi", blend_all: "Everything on Kimi",
-      speed_50: "50 tokens/s per user", kimi_half: "Kimi at half its measured throughput", qwen_half: "Qwen4 at half my throughput estimate",
+      blend_0: "Everything on the mid-size model", blend_half: "Half the work on Kimi", blend_all: "Everything on Kimi",
+      speed_50: "50 tokens/s per user", kimi_half: "Kimi at half its measured throughput", mid_half: "Mid-size model at half its throughput",
+      mid_deepseek: "DeepSeek V4.1 Flash instead of Qwen4", mid_qwen: "Qwen4 instead of DeepSeek V4.1 Flash",
       peak_3: "Busiest hour 3× the average", typical: "Typical users instead of heavy",
       no_powerdown: "No switching off, idle at 40%", writeoff_4: "Write off in 4 years", writeoff_6: "Write off in 6 years", no_residual: "Servers worth nothing at the end", no_interest: "No interest", ops_2: "Two operations engineers",
       prices_low: "Servers, racks and container at low prices", prices_high: "Servers, racks and container at high prices",
@@ -269,12 +283,13 @@ const L = {
     anPower: "Enerji, santralin ömrü boyunca ortalama",
     anTotal: "Yıllık toplam", perEng: "Mühendis başına aylık (dolar)",
     model: "Model", gpu: "GPU", perGpu: "GPU başına token/s", perServer: "Karışımla bir sunucu, token/s", perExabox: "Karışımla bir Exabox, token/s",
-    kimi: "Kimi K3.1 Pro", qwen: "Qwen4-35B-A3B",
+    kimi: "Kimi K3.1 Pro", qwen: "Qwen4-35B-A3B", deepseek: "DeepSeek V4.1 Flash",
     change: "Değerlerinize göre değişiklik", sensN: "Sunucu", sensUtil: "Kullanım oranı", sensPer: "Dolar/müh./ay",
     sens: {
       reference: "Değerleriniz", shift_half: "İşin %50'si kaydırılıyor", shift_none: "Hiç iş kaydırılmıyor",
-      blend_0: "Bütün iş Qwen4'te", blend_half: "İşin yarısı Kimi'de", blend_all: "Bütün iş Kimi'de",
-      speed_50: "Kullanıcı başına saniyede 50 token", kimi_half: "Kimi'nin işlem hacmi ölçülenin yarısında", qwen_half: "Qwen4'ün işlem hacmi tahminimin yarısında",
+      blend_0: "Bütün iş orta boy modelde", blend_half: "İşin yarısı Kimi'de", blend_all: "Bütün iş Kimi'de",
+      speed_50: "Kullanıcı başına saniyede 50 token", kimi_half: "Kimi'nin işlem hacmi ölçülenin yarısında", mid_half: "Orta boy modelin işlem hacmi yarıda",
+      mid_deepseek: "Qwen4 yerine DeepSeek V4.1 Flash", mid_qwen: "DeepSeek V4.1 Flash yerine Qwen4",
       peak_3: "En yoğun saat ortalamanın 3 katı", typical: "Yoğun yerine tipik kullanıcılar",
       no_powerdown: "Kapatma yok, boşta %40", writeoff_4: "4 yılda amortisman", writeoff_6: "6 yılda amortisman", no_residual: "Sunucular sonunda değersiz", no_interest: "Faiz yok", ops_2: "İki operasyon mühendisi",
       prices_low: "Sunucular, kabinler ve konteyner düşük fiyatlarla", prices_high: "Sunucular, kabinler ve konteyner yüksek fiyatlarla",
@@ -378,7 +393,7 @@ export const blocks = {
     const l = t.l;
     return t.table([l.model, `B300, ${l.perGpu}`], [
       { cells: [l.kimi, t.round(r.tp.Kimi_B300 * r.x.kimi_factor, 2)] },
-      { cells: [l.qwen, t.round(r.tp.Qwen4_B300 * r.x.qwen_factor, 2)] },
+      { cells: [r.x.qwen ? l.qwen : l.deepseek, t.round(r.mid.tp, 2)] },
       { cells: [l.perServer, t.round(r.cap, 2)], total: true },
     ]);
   },

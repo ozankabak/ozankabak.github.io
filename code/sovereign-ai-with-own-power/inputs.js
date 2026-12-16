@@ -18,7 +18,10 @@ export const INPUTS = [
     fn: "copilot" },
   { id: "blend", cls: 1, value: 0.2, min: 0, max: 1, step: 0.05, unit: "share",
     label: { en: "Share of work on the top model (blend)", tr: "Üst modele giden iş payı (karışım)" } },
-  { id: "shift", cls: 1, value: 0.8, min: 0, max: 0.95, step: 0.05, unit: "share",
+  { id: "qwen", cls: 1, value: false, unit: "bool",
+    label: { en: "Mid-size model: Qwen4 instead of DeepSeek V4.1 Flash", tr: "Orta boy model: DeepSeek V4.1 Flash yerine Qwen4" },
+    fn: "qwen4" },
+  { id: "shift", cls: 1, value: 0.7, min: 0, max: 0.95, step: 0.05, unit: "share",
     label: { en: "Work moved out of busy hours (s)", tr: "Yoğun saatlerin dışına kaydırılan iş (s)" } },
   { id: "group_engineers", cls: 1, value: 28000, min: 1000, max: 200000, step: 1000, unit: "int",
     label: { en: "Engineers in the group of institutions", tr: "Kurumlar grubundaki mühendisler" },
@@ -47,11 +50,11 @@ export const INPUTS = [
   { id: "kimi_factor", cls: 2, value: 1, range: [0.5, 1.5], min: 0.25, max: 2, step: 0.05, unit: "x",
     label: { en: "Kimi throughput on the B300, against the measurement", tr: "Kimi'nin B300'deki işlem hacmi, ölçüme göre" },
     fn: "agentx" },
-  { id: "qwen_factor", cls: 2, value: 1, range: [0.5, 1.4], min: 0.25, max: 2, step: 0.05, unit: "x",
-    label: { en: "Qwen4 throughput on the B300, against my estimate", tr: "Qwen4'ün B300'deki işlem hacmi, tahminime göre" },
-    fn: "gptoss-b200" },
-  { id: "mid_multiplier", cls: 2, value: 205 / 72.2, range: [1.5, 3], min: 1, max: 4, step: 0.01, unit: "x",
-    label: { en: "Tokens Qwen4 needs for Kimi's work", tr: "Kimi'nin işi için Qwen4'ün harcadığı token, Kimi'ye göre" },
+  { id: "mid_factor", cls: 2, value: 1, range: [0.5, 1.4], min: 0.25, max: 2, step: 0.05, unit: "x",
+    label: { en: "Mid-size model's throughput on the B300, against the figure I use", tr: "Orta boy modelin B300'deki işlem hacmi, kullandığım sayıya göre" },
+    fn: "dsflash-b300" },
+  { id: "mid_tokens", cls: 2, value: 1, range: [0.55, 1.05], min: 0.35, max: 1.4, step: 0.01, unit: "x",
+    label: { en: "Tokens the mid-size model needs for Kimi's work, against Artificial Analysis's ratio", tr: "Orta boy modelin Kimi'nin işi için harcadığı token, Artificial Analysis'in oranına göre" },
     fn: "aa" },
   { id: "chat_prompts", cls: 2, value: 10, range: [2.3, 50], min: 1, max: 100, step: 1, unit: "prompts/day",
     label: { en: "Chat prompts per person per working day (other staff)", tr: "İş günü başına kişi başı sohbet istemi (diğer çalışanlar)" },
@@ -137,7 +140,7 @@ export const FIXED = {
   workday_start: 8,        // weekday working hours, local
   workdays: 5,             // working days per week
   rd_spend: 1.36e9,        // Aselsan R&D, 2025
-  api_price: { kimi: [2.0, 10.0], qwen: [0.06, 0.36] }, // $ per million input, output tokens
+  api_price: { kimi: [2.0, 10.0], qwen: [0.06, 0.36], deepseek: [0.30, 1.20] }, // $ per million input, output tokens
   claude_code: [150, 250], // $ per developer per month (Anthropic)
 };
 

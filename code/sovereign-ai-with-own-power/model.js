@@ -25,13 +25,18 @@ export const LLM = {
 // extrapolated); gpt-oss-120b on MI300X (run page, vLLM); gpt-oss-120b on one B200 (benchmark API,
 // TensorRT-LLM FP4, one GPU per copy: 65,459 at 29.04, 50,934 at 44.86, 40,928 at 72.5; interpolated);
 // Kimi K3.1 Pro on one 8-GPU B300 server (AgentX, vLLM with a draft model, run of 4 December
-// 2026, uncached prompt tokens plus output: 1,328.5 at 35.47, 1,089.0 at 55.93; extrapolated to 30).
+// 2026, uncached prompt tokens plus output: 1,328.5 at 35.47, 1,089.0 at 55.93; extrapolated to 30);
+// DeepSeek V4.1 Flash on one 8-GPU B300 server (AgentX, vLLM with its 4- and 8-bit weights and
+// MTP, run of 10 November 2026, counted the same way: 26,834 at 83.47, 29,968 at 57.41; extended to
+// 50, and held there below it, since the gains flatten as the server fills).
 const lerp = (x0, y0, x1, y1, x) => y0 + ((y1 - y0) * (x - x0)) / (x1 - x0);
 export const MEASURED = {
   30: { R1_MI300X: 629, R1_B300: 6695 + ((7185 - 6695) * 3) / 10, gptoss_MI300X: 10570,
-    gptoss_B200: lerp(29.04, 65459, 44.86, 50934, 30), Kimi_B300: lerp(35.47, 1328.5, 55.93, 1089.0, 30) },
+    gptoss_B200: lerp(29.04, 65459, 44.86, 50934, 30), Kimi_B300: lerp(35.47, 1328.5, 55.93, 1089.0, 30),
+    dsflash_B300: lerp(83.47, 26834, 57.41, 29968, 50) },
   50: { R1_MI300X: 303, R1_B300: 6132 - ((6695 - 6132) * 6) / 11, gptoss_MI300X: 8067,
-    gptoss_B200: lerp(44.86, 50934, 72.5, 40928, 50), Kimi_B300: lerp(35.47, 1328.5, 55.93, 1089.0, 50) },
+    gptoss_B200: lerp(44.86, 50934, 72.5, 40928, 50), Kimi_B300: lerp(35.47, 1328.5, 55.93, 1089.0, 50),
+    dsflash_B300: lerp(83.47, 26834, 57.41, 29968, 50) },
 };
 
 function gpusPerReplica(m, g) {
@@ -87,7 +92,22 @@ export function throughput(speed) {
     Kimi_B300: m.Kimi_B300,
     Qwen4_MI300X: m.gptoss_MI300X,
     Qwen4_B300: m.gptoss_B200,
+    DeepSeek_B300: m.dsflash_B300,
   };
+}
+
+// The mid-size model: DeepSeek V4.1 Flash, or Qwen4 if the reader picks it. `tokens` is the output
+// tokens it spends per task of Artificial Analysis's index against Kimi K3.1 Pro's (72,239), which
+// the post assumes holds for all of its tokens. The MI300X (the Exabox appendix) always uses Qwen4:
+// the only MI300X measurement of DeepSeek V4.1 Flash runs too few requests at once.
+export const MID = {
+  qwen: { tp: "Qwen4", tokens: 205075 / 72239 },
+  deepseek: { tp: "DeepSeek", tokens: 207899 / 72239 },
+};
+export const midKey = (x, gpu = "B300") => (x.qwen || gpu !== "B300" ? "qwen" : "deepseek");
+export function mid(x, tp, gpu = "B300") {
+  const m = MID[midKey(x, gpu)];
+  return { tp: tp[`${m.tp}_${gpu}`] * (gpu === "B300" ? x.mid_factor : 1), tokens: m.tokens * x.mid_tokens };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -115,8 +135,8 @@ export function demand(x, engineers) {
 // Peak tokens/s one 8-GPU server covers at the blend.
 export function serverCapacity(x, tp, gpu = "B300", n = 8) {
   const kimi = tp[`Kimi_${gpu}`] * (gpu === "B300" ? x.kimi_factor : 1);
-  const qwen = tp[`Qwen4_${gpu}`] * (gpu === "B300" ? x.qwen_factor : 1);
-  return 1 / (x.blend / (kimi * n) + ((1 - x.blend) * x.mid_multiplier) / (qwen * n));
+  const m = mid(x, tp, gpu);
+  return 1 / (x.blend / (kimi * n) + ((1 - x.blend) * m.tokens) / (m.tp * n));
 }
 
 // Servers needed, and their load in working and other hours (shares of capacity). A share s of
@@ -271,16 +291,16 @@ export function compute(x, pv) {
   }
 
   // API prices, per engineer per month, for the same tokens (cached prompt tokens free, or not).
-  const e = perEngineer(x), weeks = 52 / 12, P = FIXED.api_price;
+  const e = perEngineer(x), weeks = 52 / 12, P = FIXED.api_price, M = P[midKey(x)], midTokens = mid(x, tp).tokens;
   const api = [0, 1].map((cachedBilled) => {
     const prompt = e.prompt * (x.uncached + (1 - x.uncached) * cachedBilled);
     return weeks * (x.blend * (prompt * P.kimi[0] + e.output * P.kimi[1]) / 1e6
-      + (1 - x.blend) * x.mid_multiplier * (prompt * P.qwen[0] + e.output * P.qwen[1]) / 1e6);
+      + (1 - x.blend) * midTokens * (prompt * M[0] + e.output * M[1]) / 1e6);
   });
 
   return {
     x, tp, cap, a,
-    perServer: { gpus: 8, kimi: tp.Kimi_B300 * x.kimi_factor * 8, qwen: tp.Qwen4_B300 * x.qwen_factor * 8 },
+    perServer: { gpus: 8, kimi: tp.Kimi_B300 * x.kimi_factor * 8, mid: mid(x, tp).tp * 8 },
     tokensPerMillion: cap / ((x.server_price + x.integration) / 1e6),
     aselsan, group,
     api,
@@ -302,7 +322,9 @@ export const SENSITIVITY = [
   ["blend_all", { blend: 1 }],
   ["speed_50", { speed: 50 }],
   ["kimi_half", { kimi_factor: 0.5 }],
-  ["qwen_half", { qwen_factor: 0.5 }],
+  ["mid_half", { mid_factor: 0.5 }],
+  // The other mid-size model.
+  (x) => [x.qwen ? "mid_deepseek" : "mid_qwen", { qwen: !x.qwen }],
   ["peak_3", { peak_factor: 3 }],
   ["typical", { usage: 0 }],
   ["no_powerdown", { powerdown: false, idle_share: 0.4 }],
@@ -327,7 +349,8 @@ export function pooled(x) {
 }
 
 export function sensitivity(x) {
-  return SENSITIVITY.map(([id, over]) => {
+  return SENSITIVITY.map((row) => {
+    const [id, over] = typeof row === "function" ? row(x) : row;
     const y = { ...x, ...over };
     const tp = throughput(y.speed);
     const a = gridOnly(y, tp, y.aselsan_engineers), g = gridOnly(y, tp, y.group_engineers);
