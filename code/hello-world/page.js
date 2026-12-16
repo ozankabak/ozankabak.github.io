@@ -12,6 +12,13 @@ export const INPUTS = [
     label: { en: "Yearly inflation", tr: "Yıllık enflasyon" } },
 ];
 
+// Sets of defaults the reader can switch between; the first is the plain defaults.
+export const SETS = [
+  { id: "default", label: { en: "Default", tr: "Varsayılan" }, values: {} },
+  { id: "cautious", label: { en: "Cautious", tr: "Temkinli" }, values: { rate: 0.02 } },
+  { id: "hopeful", label: { en: "Hopeful", tr: "İyimser" }, values: { rate: 0.08 } },
+];
+
 export function defaults() {
   return Object.fromEntries(INPUTS.map((d) => [d.id, d.value]));
 }

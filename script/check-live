@@ -1,0 +1,115 @@
+#!/usr/bin/env node
+// Tests the live documents (README, "Live documents"): the shared formats and the address bar,
+// then every live post under every set of defaults, in each of its languages. For each, the
+// model runs, and every value, block and condition the post's text names must come out.
+// Usage: script/check-live (from the repository root; needs Node 18 or later).
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const { pathToFileURL } = require("node:url");
+
+const root = path.resolve(__dirname, "..");
+const core = () => import(pathToFileURL(path.join(root, "assets/js/live-core.js")).href);
+
+test("formats", async () => {
+  const { formatter } = await core();
+  const en = formatter("en"), tr = formatter("tr");
+  const cases = [
+    [en, "num", 28000.4, "28,000"], [en, "num 1", 2.44, "2.4"], [tr, "num 1", 2.44, "2,4"],
+    [en, "pct", 0.512, "51%"], [en, "pct auto", 0.077, "7.7%"], [en, "pct auto", 0.51, "51%"], [tr, "pct", 0.5, "%50"],
+    [en, "usd 2", 5.966, "$5.97"], [en, "usd auto", 2.37e6, "$2.37 million"], [en, "usd auto", 361234, "$361,000"],
+    [tr, "usd auto", 2.37e6, "2,37 milyon dolar"], [en, "times 1", 1.73, "1.7×"], [tr, "times 1", 1.73, "1,7 kat"],
+    [en, "round 2", 1437, "1,400"], [en, "kusd", 1777000, "1,777"], [en, "bool", true, "yes"],
+  ];
+  for (const [t, spec, v, want] of cases) assert.equal(t.fmt(spec)(v), want, `${t.lang} ${spec} ${v}`);
+  // In text, a whole number drops its decimals, but cents stay.
+  assert.equal(en.text("times 1", 2), "2×");
+  assert.equal(en.text("usd auto", 2e6), "$2 million");
+  assert.equal(tr.text("usd auto", 2e6), "2 milyon dolar");
+  assert.equal(en.text("usd 2", 6), "$6.00");
+  for (const bad of ["round", "pct x", "nope", "num 1 2"]) assert.throws(() => en.fmt(bad), /bad format/);
+});
+
+test("ranges", async () => {
+  const { formatter, value } = await core();
+  const en = formatter("en"), tr = formatter("tr");
+  assert.equal(value({ v: [0.95, 7.84] }, "v", "usd 2", en), "$0.95–7.84");
+  assert.equal(value({ v: [0.95, 7.84] }, "v", "usd 2", tr), "0,95–7,84 dolar");
+  assert.equal(value({ v: [0.18, 0.25] }, "v", "pct", en), "18–25%");
+  assert.equal(value({ v: [0.951, 0.949] }, "v", "usd 2", en), "about $0.95");
+});
+
+// A page with sets, for the address bar.
+const toy = {
+  INPUTS: [
+    { id: "a", cls: 1, value: 1, min: 0, max: 10, step: 1, unit: "int", label: { en: "A" } },
+    { id: "b", cls: 2, value: 0.5, min: 0, max: 1, step: 0.05, unit: "share", label: { en: "B" } },
+    { id: "c", cls: 1, value: false, unit: "bool", label: { en: "C" } },
+  ],
+  SETS: [{ id: "base", label: { en: "Base" }, values: {} }, { id: "high", label: { en: "High" }, values: { b: 0.9 } }],
+};
+toy.defaults = () => Object.fromEntries(toy.INPUTS.map((d) => [d.id, d.value]));
+
+test("address bar", async () => {
+  const c = await core();
+  assert.equal(c.toQuery(toy, toy.defaults(), "base"), "");
+  assert.equal(c.toQuery(toy, c.setDefaults(toy, "high"), "high"), "set=high");
+  const x = { ...c.setDefaults(toy, "high"), a: 3, c: true };
+  const q = c.toQuery(toy, x, "high");
+  assert.equal(q, "set=high&a=3&c=1");
+  assert.deepEqual(c.fromQuery(toy, "?" + q), { set: "high", x });
+  // Unknown sets fall back to the first, values outside the limits are clamped.
+  assert.deepEqual(c.fromQuery(toy, "?set=zzz&a=99"), { set: "base", x: { ...toy.defaults(), a: 10 } });
+  c.checkInputs(toy);
+  assert.throws(() => c.checkInputs({ ...toy, SETS: [toy.SETS[0], { id: "odd", label: {}, values: { b: 0.52 } }] }), /between the slider's steps/);
+});
+
+// Every post with `live:` in its front matter, with what its text names.
+function livePosts() {
+  const files = [];
+  const walk = (dir) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (e.name.startsWith(".") || e.name === "_site" || e.name === "node_modules" || e.name === "_private") continue;
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) walk(p);
+      else if (/\.(md|markdown|html)$/.test(e.name)) files.push(p);
+    }
+  };
+  walk(root);
+  return files.flatMap((f) => {
+    const text = fs.readFileSync(f, "utf8"), front = text.match(/^---\n([\s\S]*?)\n---/);
+    const live = front && front[1].match(/^live:\s*(\S+)/m);
+    if (!live) return [];
+    const lang = (front[1].match(/^lang:\s*(\S+)/m) || [])[1] || (path.relative(root, f).startsWith("tr/") ? "tr" : "en");
+    const tags = [...text.matchAll(/\{%\s*(live|liveblock|liveif|liveifblock)\s+([^%]*?)\s*%\}/g)].map((m) => [m[1], m[2]]);
+    return [{ file: path.relative(root, f), name: live[1], lang, tags }];
+  });
+}
+
+for (const post of livePosts()) {
+  test(`${post.file}`, async () => {
+    const c = await core();
+    const page = await import(pathToFileURL(path.join(root, "code", post.name, "page.js")).href);
+    c.checkInputs(page);
+    const data = page.load ? await page.load() : null;
+    const t = c.makeT(page, post.lang);
+    for (const s of c.sets(page)) {
+      const x = c.setDefaults(page, s.id);
+      const r = { ...page.compute(x, data), $lv: { set: s.id, atDefaults: true } };
+      for (const [tag, arg] of post.tags) {
+        const where = `set "${s.id}", {% ${tag} ${arg} %}`;
+        if (tag === "live") {
+          const [p, ...fmt] = arg.split(/\s+/);
+          assert.doesNotThrow(() => c.value(r, p, fmt.join(" ") || "num", t), where);
+          assert.doesNotMatch(c.value(r, p, fmt.join(" ") || "num", t), /NaN|Infinity|undefined/, where);
+        } else if (tag === "liveblock") {
+          const html = c.block(page, r, x, arg, t, s.id);
+          assert.doesNotMatch(html, /NaN|undefined/, where);
+        } else {
+          assert.equal(typeof c.cond(page, r, arg), "boolean", where);
+        }
+      }
+    }
+  });
+}
