@@ -1,0 +1,56 @@
+<svg class="figure-svg fig-narrow" viewBox="0 0 380 597" role="img" aria-labelledby="deptrn-title deptrn-desc" xmlns="http://www.w3.org/2000/svg">
+  <title id="deptrn-title">Üç araç çağrısını veri akışlarına göre zamanlamak</title>
+  <desc id="deptrn-desc">1. ve 2. çağrılar birer tablo yükleyip sonucu sales ve targets anahtarlarına kaydeder. Ortak anahtarları olmadığı için paralel çalışırlar. 3. çağrı iki anahtarı da substitutions ile okuduğu için ikisini de bekler. 1. ve 2. çağrılar aralarında bir bağımlılık olmadan aynı anahtara yazsaydı, harness hiçbir şey çalıştırmadan çağrıları reddederdi.</desc>
+  <defs>
+    <marker id="deptrn-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" style="fill: var(--accent)"/>
+    </marker>
+  </defs>
+  <style>
+    .figure-svg { font-family: var(--font); }
+    .figure-svg text { fill: var(--text); }
+    .dep-call { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+    .figure-svg .dep-name { font: 600 13.5px var(--mono); }
+    .figure-svg .dep-arg { font: 12px var(--mono); }
+    .figure-svg .dep-key { fill: var(--accent); }
+    .figure-svg .dep-head { font-size: 12px; font-weight: 600; letter-spacing: .08em; fill: var(--muted); }
+    .dep-edge { fill: none; stroke: var(--accent); stroke-width: 1.5; marker-end: url(#deptrn-arrow); }
+    .figure-svg .dep-edge-label { font: 12px var(--mono); fill: var(--accent); }
+    .dep-band { fill: var(--accent-soft); }
+    .dep-bad { fill: none; stroke: var(--border); stroke-width: 1.5; stroke-dasharray: 4 4; }
+    .figure-svg .dep-muted { fill: var(--muted); font-size: 12.5px; }
+  </style>
+
+  <text class="dep-head" x="20" y="22">1. DALGA · PARALEL ÇALIŞIR</text>
+  <rect class="dep-call" x="20" y="36" width="300" height="76" rx="10"/>
+  <text class="dep-name" x="36" y="62">1 · load_table</text>
+  <text class="dep-arg" x="36" y="83">path="sales/q3.parquet"</text>
+  <text class="dep-arg" x="36" y="101">save_as=<tspan class="dep-key">"sales"</tspan></text>
+  <rect class="dep-call" x="20" y="128" width="300" height="76" rx="10"/>
+  <text class="dep-name" x="36" y="154">2 · load_table</text>
+  <text class="dep-arg" x="36" y="175">path="targets/q3.csv"</text>
+  <text class="dep-arg" x="36" y="193">save_as=<tspan class="dep-key">"targets"</tspan></text>
+
+  <text class="dep-head" x="20" y="250">2. DALGA · İKİSİNİ DE BEKLER</text>
+  <rect class="dep-call" x="20" y="264" width="300" height="96" rx="10"/>
+  <text class="dep-name" x="36" y="290">3 · compare</text>
+  <text class="dep-arg" x="36" y="311">actual ← <tspan class="dep-key">"sales"</tspan></text>
+  <text class="dep-arg" x="36" y="329">target ← <tspan class="dep-key">"targets"</tspan></text>
+  <text class="dep-arg" x="36" y="347">save_as="gap"</text>
+
+  <path class="dep-edge" d="M320,74 C362,74 362,300 324,300"/>
+  <text class="dep-edge-label" x="326" y="66">sales</text>
+  <path class="dep-edge" d="M290,204 L290,260"/>
+  <text class="dep-edge-label" x="298" y="236">targets</text>
+
+  <rect class="dep-bad" x="20" y="384" width="340" height="197" rx="10"/>
+  <text class="dep-head" x="36" y="409">HİÇBİR ŞEY ÇALIŞMADAN REDDEDİLİR</text>
+  <text class="dep-muted" x="36" y="432">1. ve 2. çağrılar aynı save_as=&quot;sales&quot;</text>
+  <text class="dep-muted" x="36" y="450">anahtarını kullansaydı, onları sıraya koyan</text>
+  <text class="dep-muted" x="36" y="468">bir şey olmadığından sonuç hangisinin son</text>
+  <text class="dep-muted" x="36" y="486">bittiğine bağlı olurdu. Harness bunun yerine</text>
+  <text class="dep-muted" x="36" y="504">kesin bir hata döndürür:</text>
+  <text class="dep-arg" x="36" y="528">calls 1 and 2 both write storage key</text>
+  <text class="dep-arg" x="36" y="545">&#x27;sales&#x27; with no dependency between</text>
+  <text class="dep-arg" x="36" y="562">them</text>
+</svg>

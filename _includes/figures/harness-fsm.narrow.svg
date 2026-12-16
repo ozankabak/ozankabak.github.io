@@ -1,0 +1,67 @@
+<svg class="figure-svg fig-narrow" viewBox="0 0 380 664" role="img" aria-labelledby="fsmn-title fsmn-desc" xmlns="http://www.w3.org/2000/svg">
+  <title id="fsmn-title">The agent harness as a finite state machine</title>
+  <desc id="fsmn-desc">Four states: THINKING, TOOL_EXECUTION, ERROR_RECOVERY and SUSPENDED. The agent's state (notes, artifacts, chat log, storage) is rendered into THINKING's context at every step. THINKING sends tool calls to TOOL_EXECUTION, which returns results. LLM errors, invalid storage keys and tool failures go to ERROR_RECOVERY, which either feeds the error back to THINKING or aborts to SUSPENDED. THINKING suspends when it finishes, gives up or asks the user.</desc>
+  <defs>
+    <marker id="fsmn-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" style="fill: var(--muted)"/>
+    </marker>
+    <marker id="fsmn-arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" style="fill: var(--accent)"/>
+    </marker>
+  </defs>
+  <style>
+    .figure-svg { font-family: var(--font); }
+    .figure-svg text { fill: var(--text); }
+    .fsm-state { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+    .fsm-main { fill: var(--accent-soft); stroke: var(--accent); }
+    .figure-svg .fsm-name { font: 600 13px var(--mono); letter-spacing: .02em; }
+    .fsm-edge { fill: none; stroke: var(--muted); stroke-width: 1.5; marker-end: url(#fsmn-arrow); }
+    .fsm-render { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 5 4; marker-end: url(#fsmn-arrow-accent); }
+    .fsm-label { font-size: 12.5px; }
+    .figure-svg .fsm-label { fill: var(--muted); }
+    .fsm-panel { fill: none; stroke: var(--border); stroke-width: 1.5; stroke-dasharray: 4 4; }
+    .figure-svg .fsm-panel-title { font-size: 12px; font-weight: 600; letter-spacing: .08em; fill: var(--muted); }
+    .fsm-item { font-size: 13px; }
+  </style>
+
+  <rect class="fsm-panel" x="20" y="16" width="340" height="84" rx="10"/>
+  <text class="fsm-panel-title" x="36" y="40">AGENT STATE</text>
+  <text class="fsm-item" x="36" y="64">Notes · Artifacts</text>
+  <text class="fsm-item" x="36" y="86">Chat log · Storage (keys)</text>
+  <path class="fsm-render" d="M150,100 L150,146"/>
+  <text class="fsm-label" x="158" y="119">rendered</text>
+  <text class="fsm-label" x="158" y="135">each step</text>
+  <path class="fsm-edge" d="M240,108 L240,146"/>
+  <text class="fsm-label" x="248" y="131">user message</text>
+  <rect class="fsm-state fsm-main" x="110" y="150" width="160" height="48" rx="10"/>
+  <text class="fsm-name" x="190" y="179" text-anchor="middle">THINKING</text>
+  <rect class="fsm-state" x="110" y="290" width="160" height="48" rx="10"/>
+  <text class="fsm-name" x="190" y="319" text-anchor="middle">TOOL_EXECUTION</text>
+  <rect class="fsm-state" x="110" y="440" width="160" height="48" rx="10"/>
+  <text class="fsm-name" x="190" y="469" text-anchor="middle">ERROR_RECOVERY</text>
+  <rect class="fsm-state" x="110" y="600" width="160" height="48" rx="10"/>
+  <text class="fsm-name" x="190" y="629" text-anchor="middle">SUSPENDED</text>
+
+  <path class="fsm-edge" d="M165,198 L165,286"/>
+  <text class="fsm-label" x="158" y="246" text-anchor="end">tool calls</text>
+  <path class="fsm-edge" d="M215,290 L215,202"/>
+  <text class="fsm-label" x="223" y="246">results</text>
+
+  <path class="fsm-edge" d="M190,338 L190,436"/>
+  <text class="fsm-label" x="198" y="384">invalid key,</text>
+  <text class="fsm-label" x="198" y="400">tool failure</text>
+
+  <path class="fsm-edge" d="M110,186 L76,186 Q66,186 66,196 L66,454 Q66,464 76,464 L106,464"/>
+  <text class="fsm-label" transform="translate(80,325) rotate(-90)" text-anchor="middle">LLM error</text>
+
+  <path class="fsm-edge" d="M270,464 L322,464 Q332,464 332,454 L332,184 Q332,174 322,174 L274,174"/>
+  <text class="fsm-label" transform="translate(346,319) rotate(-90)" text-anchor="middle">error fed back, retry</text>
+
+  <path class="fsm-edge" d="M110,162 L34,162 Q24,162 24,172 L24,614 Q24,624 34,624 L106,624"/>
+  <text class="fsm-label" transform="translate(38,393) rotate(-90)" text-anchor="middle">finish, give up or ask the user</text>
+
+  <path class="fsm-edge" d="M190,488 L190,596"/>
+  <text class="fsm-label" x="198" y="526">abort</text>
+  <text class="fsm-label" x="198" y="550">(unrecoverable or</text>
+  <text class="fsm-label" x="198" y="566">too many errors)</text>
+</svg>
