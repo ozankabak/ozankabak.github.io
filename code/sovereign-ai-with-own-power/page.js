@@ -57,6 +57,8 @@ export function compute(x, pv) {
   r.selfRatio = x.tariff / x.sell;                 // self-consumed solar against exported
   r.roomRatio = ROOM_PER_KW.map((v) => v / x.container_per_kw); // a purpose-built room against the container
   r.chatShare = r.aselsan.demand.chat / r.aselsan.demand.peak;
+  const eng = model.perEngineer(x);
+  r.promptPerOutput = (x.uncached * eng.prompt) / eng.output; // prompt tokens the server processes per output token
   r.temelliShare = r.aselsan.plant.ha[1] / TEMELLI_UNBUILT_HA;
   r.sens = Object.fromEntries(r.sensitivity.map((row) => [row.id, row]));
   // The row the text compares with the current share of moved work: half when more moves now,
@@ -101,7 +103,6 @@ export function compute(x, pv) {
   r.exabox.powerRatio = r.exabox.wPerTok / r.b300WPerTok;
   r.exabox.powerRatioAmd = r.exabox.wPerTokAmd / r.b300WPerTok;
   r.exabox.fitsGroupAmd = r.exabox.engineersAmd >= r.group.engineers;
-  r.b300Ratio = { kimi: r.tp.Kimi_B300 * x.kimi_factor / r.tp.Kimi_MI300X, qwen: r.tp.Qwen4_B300 / r.tp.Qwen4_MI300X };
   return r;
 }
 
@@ -158,6 +159,14 @@ export const conds = {
   cmp_none: (r) => r.x.shift >= 0.25 && r.x.shift <= 0.5,
   cmp_half: (r) => r.x.shift < 0.25,
   chat_small: (r) => r.chatShare < 0.1,
+  // Compare the demand's prompt-to-output ratio with a benchmark's fixed one:
+  // within ±1 reads "about as many". InferenceX's runs use 8, AgentX's Kimi run about 5.
+  fn8_fewer: (r) => r.promptPerOutput > 9,
+  fn8_same: (r) => r.promptPerOutput >= 7 && r.promptPerOutput <= 9,
+  fn8_more: (r) => r.promptPerOutput < 7,
+  ax_fewer: (r) => r.promptPerOutput > 6,
+  ax_same: (r) => r.promptPerOutput >= 4 && r.promptPerOutput <= 6,
+  ax_more: (r) => r.promptPerOutput < 4,
   servers_small: small,
   coarse_min_both: (r) => !small(r) && atMin(r.aselsan, r) && atMin(r.group, r),
   coarse_min_aselsan: (r) => !small(r) && atMin(r.aselsan, r) && !atMin(r.group, r),
@@ -209,13 +218,13 @@ const L = {
     annual: "Yearly cost over the whole life (thousand $)", anHardware: "Servers, racks and container, paid off with interest", anPlant: "The plant, paid off with interest",
     anPower: "Power, averaged over the plant's life",
     anTotal: "Total per year", perEng: "Per engineer per month ($)",
-    model: "Model", gpu: "GPU", perGpu: "tokens/s per GPU", perServer: "Server at the blend, tokens/s",
+    model: "Model", gpu: "GPU", perGpu: "tokens/s per GPU", perServer: "Server at the blend, tokens/s", perExabox: "Exabox at the blend, tokens/s",
     kimi: "Kimi K3.1 Pro", qwen: "Qwen4-35B-A3B",
     change: "Change from your values", sensN: "Servers", sensUtil: "Used", sensPer: "$/eng./mo",
     sens: {
       reference: "Your values", shift_half: "Move 50% of the work", shift_none: "Move none of the work",
       blend_0: "Everything on Qwen4", blend_half: "Half the work on Kimi", blend_all: "Everything on Kimi",
-      speed_50: "50 tokens/s per user", kimi_half: "Kimi at half my throughput estimate",
+      speed_50: "50 tokens/s per user", kimi_half: "Kimi at half its measured throughput", qwen_half: "Qwen4 at half my throughput estimate",
       peak_3: "Busiest hour 3× the average", typical: "Typical users instead of heavy",
       no_powerdown: "No switching off, idle at 40%", writeoff_4: "Write off in 4 years", writeoff_6: "Write off in 6 years", no_residual: "Servers worth nothing at the end", no_interest: "No interest", ops_2: "Two operations engineers",
       prices_low: "Servers, racks and container at low prices", prices_high: "Servers, racks and container at high prices",
@@ -242,11 +251,11 @@ const L = {
       2: { name: "Tahminler", desc: "İyi bir ölçüm yok, bu yüzden her değer benim yargım ve yanında makul bir aralık var." },
       3: { name: "Bilinen değerler", desc: "Ölçülmüş ya da yayımlanmış değerler. Değiştirebilirsiniz ama sağlamlar." },
     },
-    units: { years: "yıl", "tok/s": "token/sn", "prompts/day": "istem/gün", "hours/week": "saat/hafta" },
+    units: { years: "yıl", "tok/s": "token/s", "prompts/day": "istem/gün", "hours/week": "saat/hafta" },
     aselsan: "Aselsan", group: "Grup", both: "İki ölçek",
     gridOnly: "Yalnızca şebeke", ownPlant: "Kendi santrali",
     // tables
-    engineers: "Mühendisler", others: "Diğer çalışanlar (yalnızca sohbet)", peak: "En yoğun saatteki talep, token/sn",
+    engineers: "Mühendisler", others: "Diğer çalışanlar (yalnızca sohbet)", peak: "En yoğun saatteki talep, token/s",
     servers: "B300 sunucular", util: "Kapasite kullanım oranı", kwFull: "Soğutmayla tam çekiş, kW",
     kwAvg: "Ortalama çekiş, kW", mwh: "Yıllık tüketim, MWh",
     kwp: "Güneş panelleri, kWp", kwh: "Bataryalar, kWh", genKw: "Jeneratör, kW", cover: "Yıllık tüketimde kendi santralinin payı",
@@ -259,13 +268,13 @@ const L = {
     annual: "Bütün ömür boyunca yıllık maliyet (bin dolar)", anHardware: "Faiziyle ödenen sunucular, kabinler ve konteyner", anPlant: "Faiziyle ödenen santral",
     anPower: "Enerji, santralin ömrü boyunca ortalama",
     anTotal: "Yıllık toplam", perEng: "Mühendis başına aylık (dolar)",
-    model: "Model", gpu: "GPU", perGpu: "GPU başına token/sn", perServer: "Karışımla bir sunucu, token/sn",
+    model: "Model", gpu: "GPU", perGpu: "GPU başına token/s", perServer: "Karışımla bir sunucu, token/s", perExabox: "Karışımla bir Exabox, token/s",
     kimi: "Kimi K3.1 Pro", qwen: "Qwen4-35B-A3B",
     change: "Değerlerinize göre değişiklik", sensN: "Sunucu", sensUtil: "Kullanım oranı", sensPer: "Dolar/müh./ay",
     sens: {
       reference: "Değerleriniz", shift_half: "İşin %50'si kaydırılıyor", shift_none: "Hiç iş kaydırılmıyor",
       blend_0: "Bütün iş Qwen4'te", blend_half: "İşin yarısı Kimi'de", blend_all: "Bütün iş Kimi'de",
-      speed_50: "Kullanıcı başına saniyede 50 token", kimi_half: "Kimi'nin işlem hacmi tahminimin yarısında",
+      speed_50: "Kullanıcı başına saniyede 50 token", kimi_half: "Kimi'nin işlem hacmi ölçülenin yarısında", qwen_half: "Qwen4'ün işlem hacmi tahminimin yarısında",
       peak_3: "En yoğun saat ortalamanın 3 katı", typical: "Yoğun yerine tipik kullanıcılar",
       no_powerdown: "Kapatma yok, boşta %40", writeoff_4: "4 yılda amortisman", writeoff_6: "6 yılda amortisman", no_residual: "Sunucular sonunda değersiz", no_interest: "Faiz yok", ops_2: "İki operasyon mühendisi",
       prices_low: "Sunucular, kabinler ve konteyner düşük fiyatlarla", prices_high: "Sunucular, kabinler ve konteyner yüksek fiyatlarla",
@@ -367,10 +376,20 @@ export const blocks = {
 
   throughput(r, t) {
     const l = t.l;
-    return t.table([l.model, `B300, ${l.perGpu}`, `MI300X, ${l.perGpu}`], [
-      { cells: [l.kimi, t.round(r.tp.Kimi_B300 * r.x.kimi_factor, 2), t.round(r.tp.Kimi_MI300X, 2)] },
-      { cells: [l.qwen, t.round(r.tp.Qwen4_B300, 2), t.round(r.tp.Qwen4_MI300X, 2)] },
-      { cells: [l.perServer, t.round(r.cap, 2), "–"], total: true },
+    return t.table([l.model, `B300, ${l.perGpu}`], [
+      { cells: [l.kimi, t.round(r.tp.Kimi_B300 * r.x.kimi_factor, 2)] },
+      { cells: [l.qwen, t.round(r.tp.Qwen4_B300 * r.x.qwen_factor, 2)] },
+      { cells: [l.perServer, t.round(r.cap, 2)], total: true },
+    ]);
+  },
+
+  // The MI300X estimate, for Appendix 2.
+  throughput_mi300x(r, t) {
+    const l = t.l;
+    return t.table([l.model, `MI300X, ${l.perGpu}`], [
+      { cells: [l.kimi, t.round(r.tp.Kimi_MI300X, 2)] },
+      { cells: [l.qwen, t.round(r.tp.Qwen4_MI300X, 2)] },
+      { cells: [l.perExabox, t.round(r.exabox.cap, 2)], total: true },
     ]);
   },
 
