@@ -67,7 +67,7 @@ end
 
 css = Figures.theme_css(ROOT)
 todo = if ARGV.include?("--all")
-         Figures.sources(ROOT).flat_map do |svg, dir, name|
+         Figures.png_sources(ROOT).flat_map do |svg, dir, name|
            Figures::THEMES.keys.map { |t| [svg, t, Figures.png_path(dir, name, t)] }
          end
        else
