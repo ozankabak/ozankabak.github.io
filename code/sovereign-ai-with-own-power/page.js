@@ -8,6 +8,17 @@ import * as charts from "./charts.js";
 
 export { INPUTS, defaults };
 
+// Sets of defaults the summary's switch offers (live-core.js): every purchase price at the top of
+// its plausible range, half the work moved out of busy hours, and both.
+const top = (ids) => Object.fromEntries(ids.map((id) => [id, INPUTS.find((d) => d.id === id).range[1]]));
+const DEAR = top(["server_price", "integration", "container_per_kw", "pv_capex", "bat_capex", "gen_capex"]);
+export const SETS = [
+  { id: "base", label: { en: "Base case", tr: "Temel senaryo" }, values: {} },
+  { id: "dear", label: { en: "Higher prices", tr: "Yüksek fiyatlar" }, values: DEAR },
+  { id: "less", label: { en: "Less work moved", tr: "Daha az kaydırılan iş" }, values: { shift: 0.5 } },
+  { id: "both", label: { en: "Both", tr: "İkisi birden" }, values: { ...DEAR, shift: 0.5 } },
+];
+
 // Tiny Corp's pre-order page: 256 MI300X, 500 kW all in, $5M. AMD's Kimi K3 recipe on the MI300X:
 // about 18 output tokens/s per GPU; my estimate for the same request shape is about 43.
 const EXABOX = { price: 5e6, allowance: 1e6, kw: 500, kimiMeasured: 18 };
@@ -52,6 +63,7 @@ export function compute(x, pv) {
   r.cover = [Math.min(r.aselsan.plant.cover, r.group.plant.cover), Math.max(r.aselsan.plant.cover, r.group.plant.cover)];
   r.workShare = x.work_hours / FIXED.week_hours;
   r.idleNoShift = 1 - r.a;
+  r.batEur = x.bat_capex / FIXED.usd_per_eur;    // the battery price in euros, as the vendor quotes it
   r.dieselKwh = x.diesel * FIXED.gen_l_per_kwh + FIXED.gen_var_om;
   r.dieselRatio = r.dieselKwh / x.tariff;          // diesel against grid power
   r.selfRatio = x.tariff / x.sell;                 // self-consumed solar against exported
@@ -131,7 +143,8 @@ const shiftSetsSize = (r) => ["aselsan", "group"].some((k) => r.sens.cmp[k].n !=
 // The Exabox's fit: Aselsan alone uses at least a tenth of it and at most all of it.
 const exaboxShare = (r) => r.exabox.aselsanShare;
 export const conds = {
-  at_defaults: (r) => Object.entries(defaults()).every(([k, v]) => r.x[k] === v),
+  // The battery price within the vendor's band (rounded to euros, as the text says it).
+  bat_in_band: (r) => Math.round(r.batEur) >= FIXED.maxxen_eur[0] && Math.round(r.batEur) <= FIXED.maxxen_eur[1],
   deepseek: (r) => !r.x.qwen,
   qwen: (r) => r.x.qwen,
   aselsan_plant_close: (r) => close(r.aselsan),
@@ -326,9 +339,9 @@ export const blocks = {
     return t.table(["", l.gridOnly, l.ownPlant, l.gridOnly, l.ownPlant], [
       { cells: [l.engineers, ...four((d) => t.num(d.engineers))] },
       { cells: [l.servers, ...four((d) => t.num(d.n))] },
-      { cells: [l.util, ...four((d) => t.pct(d.util))] },
       { cells: [l.kwp, ...four((d, o, own) => (own ? t.num(d.plant.kwp) : "–"))] },
       { cells: [l.kwh, ...four((d, o, own) => (own ? t.num(d.plant.kwh) : "–"))] },
+      { cells: [l.util, ...four((d) => t.pct(d.util))] },
       { cells: [l.upFrontM, ...four((d, o) => m(o.capexTotal))] },
       { cells: [l.cashM, ...four((d, o) => m(o.opexTotal))] },
       { cells: [l.perEng, ...four((d, o) => t.num(o.perEngMonth, 2))], total: true },

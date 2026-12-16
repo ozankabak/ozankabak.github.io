@@ -9,6 +9,7 @@
 // span the text and the sensitivity table use. Money is in US dollars, power in kW.
 
 const USD_TRY = 51.02; // 7 Dec 2026 (Diken); used to convert every Turkish price
+const EUR_TRY = 55.27; // the same day; for prices quoted in euros
 
 export const INPUTS = [
   // ---- 1. Choices ----------------------------------------------------------------------
@@ -142,6 +143,8 @@ export const FIXED = {
   rd_spend: 1.36e9,        // Aselsan R&D, 2025
   api_price: { kimi: [2.0, 10.0], qwen: [0.06, 0.36], deepseek: [0.30, 1.20] }, // $ per million input, output tokens
   claude_code: [150, 250], // $ per developer per month (Anthropic)
+  usd_per_eur: EUR_TRY / USD_TRY,
+  maxxen_eur: [450, 500],  // € per kWh installed, Maxxen's band for 0.5-2 MWh
 };
 
 export function defaults() {

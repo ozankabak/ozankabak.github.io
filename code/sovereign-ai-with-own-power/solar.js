@@ -20,6 +20,8 @@ export function decode(bytes) {
 // For each hour: 1 in working hours (weekdays, `start` to start + daily hours, local time), else 0;
 // and the calendar month (0-11), local time.
 export function calendar(workHours, utcOffset, start) {
+  const key = `${workHours}|${utcOffset}|${start}`;
+  if (CALENDARS.has(key)) return CALENDARS.get(key);
   const work = new Uint8Array(HOURS), month = new Uint8Array(HOURS);
   const daily = workHours / 5;
   for (let i = 0; i < HOURS; i++) {
@@ -28,7 +30,16 @@ export function calendar(workHours, utcOffset, start) {
     work[i] = wd >= 1 && wd <= 5 && h >= start && h < start + daily ? 1 : 0;
     month[i] = d.getUTCMonth();
   }
-  return { work, month };
+  return remember(CALENDARS, key, { key, work, month });
+}
+
+// Results kept across calls: the model reruns with mostly the same calendar and load shapes as
+// the reader changes values, and the panel's other inputs don't touch them. A few of each suffice.
+const CALENDARS = new Map(), GRIDS = new WeakMap(); // GRIDS: per solar series, by load shape
+function remember(cache, key, value) {
+  if (cache.size >= 8) cache.delete(cache.keys().next().value);
+  cache.set(key, value);
+  return value;
 }
 
 // One run: array of S kWp, battery of B kWh, load pWork / pOff kW in working / other hours.
@@ -55,6 +66,49 @@ export function run(P, cal, pWork, pOff, S, B, rte, monthly) {
   return { unmet: unmet / tot, spill: spill / tot, gen: gen / tot, avg: tot / HOURS, monthly: m };
 }
 
+// The search grid: S = k × avg kWp for k = 1-60, B = 4j × avg kWh for j = 0-30.
+const NK = 60, NJ = 31;
+
+// Every plant on the grid at once, hour by hour: the same arithmetic as run(), one hour for all
+// plants rather than one plant for all hours, which keeps the plants' state in fast memory. A
+// dark hour skips the panels' sums. Returns unmet and spill per plant (j-major) and the solar
+// produced per k, as shares of the load, as run() would.
+function simulate(P, cal, pWork, pOff, avg, rte) {
+  if (!GRIDS.has(P)) GRIDS.set(P, new Map());
+  const grids = GRIDS.get(P), key = `${cal.key}|${pWork}|${pOff}|${rte}`;
+  if (grids.has(key)) return grids.get(key);
+  const eta = Math.sqrt(rte), work = cal.work, N = NK * NJ;
+  const S = new Float64Array(N), B = new Float64Array(N), soc = new Float64Array(N);
+  const unmet = new Float64Array(N), spill = new Float64Array(N), gen = new Float64Array(NK);
+  for (let j = 0, n = 0; j < NJ; j++) for (let k = 1; k <= NK; k++, n++) { S[n] = k * avg; B[n] = 4 * j * avg; soc[n] = B[n]; }
+  let tot = 0;
+  for (let i = 0; i < HOURS; i++) {
+    const l = work[i] ? pWork : pOff, p = P[i];
+    tot += l;
+    if (p === 0) { // net = -l for every plant
+      for (let n = 0; n < N; n++) {
+        const s = soc[n], d = Math.min(l, s * eta);
+        soc[n] = s - d / eta; unmet[n] += l - d;
+      }
+      continue;
+    }
+    for (let k = 0; k < NK; k++) gen[k] += p * S[k];
+    for (let n = 0; n < N; n++) {
+      const net = p * S[n] - l, s = soc[n];
+      if (net >= 0) {
+        const c = Math.min(net, (B[n] - s) / eta);
+        soc[n] = s + c * eta; spill[n] += net - c;
+      } else {
+        const d = Math.min(-net, s * eta);
+        soc[n] = s - d / eta; unmet[n] += -net - d;
+      }
+    }
+  }
+  for (let n = 0; n < N; n++) { unmet[n] /= tot; spill[n] /= tot; }
+  for (let k = 0; k < NK; k++) gen[k] /= tot;
+  return remember(grids, key, { unmet, spill, gen });
+}
+
 // The plant that minimizes the yearly cost of panels, batteries, a generator (only if some hours
 // stay unmet) and diesel, if it had to run without the grid. Searched on a grid relative to the
 // average load: 1-60 kWp and 0-120 kWh per kW of average load. Everything is per kW of full draw.
@@ -71,10 +125,11 @@ export function optimize(P, cal, pWork, pOff, c) {
   const genYear = c.gen_capex * crf(c.gen_life) + c.gen_fixed_om; // per kW of generator = full draw (1)
   let best = null;
   const frontier = new Array(101).fill(Infinity);
-  for (let j = 0; j <= 30; j++) {
-    for (let k = 1; k <= 60; k++) {
+  const sim = simulate(P, cal, pWork, pOff, avg, c.rte);
+  for (let j = 0, n = 0; j < NJ; j++) {
+    for (let k = 1; k <= NK; k++, n++) {
       const S = k * avg, B = 4 * j * avg;
-      const r = run(P, cal, pWork, pOff, S, B, c.rte);
+      const r = { unmet: sim.unmet[n], spill: sim.spill[n], gen: sim.gen[k - 1] };
       const store = S * pvYear + B * batYear;
       const cost = store + (r.unmet > 1e-6 ? genYear : 0) + r.unmet * kwhYear * fuel;
       if (!best || cost < best.cost) best = { S, B, unmet: r.unmet, spill: r.spill, gen: r.gen, cost };
