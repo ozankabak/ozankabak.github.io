@@ -9,6 +9,7 @@ tags: [harness, agents, ai, llm]
 updates:
   - Revised the original text to follow my new writing guide, with no change to its claims
   - Added references to related work published before the original post, and replaced a few links with dated or better-fitting sources
+  - Added phone layouts of the two figures
 ---
 
 Building capable agents is a game played from two ends: Better models generate sensible actions with higher probability; better harnesses induce corrective actions more effectively. This post is about the harness side: what it means to design one well, and what that looks like in practice.
@@ -39,7 +40,7 @@ The FSM is the skeleton of the harness; it determines what states the agent can 
 1. The harness must render the agent's state into the context window at every thinking step. This is passive feedback that shapes every LLM call, and its quality is easy to underestimate.
 2. Error recovery should be a first-class, well-thought-out FSM state rather than an inline step in the main loop. The distinction keeps recovery logic clean and independently evolvable, and makes it easier to categorize exceptional cases to steer the LLM effectively.
 
-<figure class="diagram"><div class="scroll">{% include figures/harness-fsm.svg %}</div>
+<figure class="diagram"><div class="scroll">{% include figures/harness-fsm.svg %}{% include figures/harness-fsm.narrow.svg %}</div>
 <figcaption>A harness as an FSM. The state names are arbitrary, chosen for illustration. Errors never loop back inline: They pass through a dedicated recovery state, which either feeds them back to the LLM or stops.</figcaption></figure>
 
 ### State rendering
@@ -128,7 +129,7 @@ Catching errors early matters because tool calls may be expensive or have side e
 
 LLMs often issue bursts of tool calls in a single thinking step. If those calls are independent, running them concurrently reduces cycle time significantly; if they have dependencies, the harness must serialize them correctly or detect invalid orderings.[^llmcompiler] Functional programming offers a useful lens here: If each tool declares whether it is [pure](https://en.wikipedia.org/wiki/Pure_function) (no side effects, result depends only on inputs) and whether it writes to shared state, the harness can determine a valid execution order automatically.[^topo] When the LLM requests an ambiguous ordering, the harness can generate a precise, corrective error rather than silently producing a wrong result. Two tools that both write to the same storage key without a dependency between them are an example.[^waw]
 
-<figure class="diagram"><div class="scroll">{% include figures/tool-dependencies.svg %}</div>
+<figure class="diagram"><div class="scroll">{% include figures/tool-dependencies.svg %}{% include figures/tool-dependencies.narrow.svg %}</div>
 <figcaption>Three tool calls from one thinking step (names chosen for illustration). Calls 1 and 2 share no storage keys, so they run in parallel; call 3 reads both keys, so it waits.</figcaption></figure>
 
 This is the error surfacing lever applied at the scheduling layer: The harness understands tool semantics well enough to catch a class of LLM mistakes before they cause silent failures downstream.

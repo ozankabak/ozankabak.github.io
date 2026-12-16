@@ -9,6 +9,7 @@ tags: [harness, ajanlar, yapay zekâ, llm]
 updates:
   - Özgün metni, iddialarını değiştirmeden yeni yazım kılavuzuma göre düzenledim
   - Özgün yazıdan önce yayımlanmış ilgili çalışmalara referanslar ekledim, birkaç bağlantıyı da tarihli ya da daha uygun kaynaklarla değiştirdim
+  - İki şeklin telefon düzenlerini ekledim
 ---
 
 Yetenekli ajanlar geliştirmek, iki uçtan oynanan bir oyundur. Daha iyi modeller makul eylemleri daha yüksek olasılıkla üretir, daha iyi harness'lar ise düzeltici eylemleri daha etkili tetikler. Bu yazıda işin harness tarafını, yani iyi bir harness tasarlamanın ne demek olduğunu ve bunun pratikte neye benzediğini anlatıyorum.
@@ -39,7 +40,7 @@ FSM harness'ın iskeletidir. Ajanın hangi durumlarda bulunabileceğini, her dur
 1. Harness, her düşünme adımında ajanın durumunu bağlam penceresinde metin olarak göstermelidir. Bu gösterim, her LLM çağrısını şekillendiren pasif bir geri bildirimdir ve kalitesinin önemi kolayca küçümsenir.
 2. Hatadan toparlanma, ana döngüye gömülü bir adım değil, iyi düşünülmüş, birinci sınıf bir FSM durumu olmalıdır. Bu ayrım toparlanma mantığını temiz ve bağımsız olarak geliştirilebilir tutar. Ayrıca istisnai durumları, LLM'i etkili biçimde yönlendirecek şekilde sınıflandırmayı kolaylaştırır.
 
-<figure class="diagram"><div class="scroll">{% include figures/harness-fsm.tr.svg %}</div>
+<figure class="diagram"><div class="scroll">{% include figures/harness-fsm.tr.svg %}{% include figures/harness-fsm.narrow.tr.svg %}</div>
 <figcaption>FSM olarak bir harness. Durum adları keyfi, yalnızca örnek olsun diye seçildi. Hatalar asla doğrudan ana döngüye dönmez: Ayrı bir toparlanma durumundan geçer, oradan da ya LLM'e geri beslenir ya da süreç durur.</figcaption></figure>
 
 ### Durum Gösterimi
@@ -128,7 +129,7 @@ Hataları erken yakalamak önemli, çünkü araç çağrıları pahalı olabilir
 
 LLM'ler çoğu zaman tek bir düşünme adımında art arda birkaç araç çağrısı yapar. Bu çağrılar birbirinden bağımsızsa onları eşzamanlı çalıştırmak döngü süresini önemli ölçüde kısaltır. Aralarında bağımlılık varsa harness onları doğru sıraya koymalı ya da geçersiz sıralamaları tespit etmelidir.[^llmcompiler] Fonksiyonel programlama burada kullanışlı bir bakış açısı sunar: Her araç [saf](https://en.wikipedia.org/wiki/Pure_function) olup olmadığını (yan etkisi yok, sonucu yalnızca girdilerine bağlı) ve paylaşılan duruma yazıp yazmadığını beyan ederse, harness geçerli bir yürütme sırasını kendiliğinden belirleyebilir.[^topo] LLM belirsiz bir sıralama istediğinde harness, sessizce yanlış bir sonuç üretmek yerine kesin ve düzeltici bir hata döndürebilir. Örneğin, aralarında bağımlılık olmayan iki araç aynı saklama anahtarına yazıyorsa, hangisinin önce çalışacağı belirsizdir.[^waw]
 
-<figure class="diagram"><div class="scroll">{% include figures/tool-dependencies.tr.svg %}</div>
+<figure class="diagram"><div class="scroll">{% include figures/tool-dependencies.tr.svg %}{% include figures/tool-dependencies.narrow.tr.svg %}</div>
 <figcaption>Aynı düşünme adımındaki üç araç çağrısı (isimler örnek olsun diye seçildi). Birinci ve ikinci çağrıların ortak saklama anahtarı yok, bu yüzden paralel çalışıyorlar. Üçüncü çağrı iki anahtarı da okuduğu için ikisini de bekliyor.</figcaption></figure>
 
 Bu, hataları yüzeye çıkarma ayarının zamanlama katmanındaki karşılığı: Harness araçların anlamını, bir LLM hata sınıfını sessiz hatalara yol açmadan yakalayacak kadar iyi bilir.
