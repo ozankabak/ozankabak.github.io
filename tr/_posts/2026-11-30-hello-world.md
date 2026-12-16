@@ -12,6 +12,7 @@ updates:
   - Sekmelerin bir örneğini ekledim
   - Canlı sayıların bir örneğini ekledim
   - Katlanan bir bölüm örneği ekledim
+  - Telefon için ayrı düzeni olan bir şekil örneği ekledim
 live: hello-world
 ---
 
@@ -86,6 +87,14 @@ Bir başlık işareti hemen altındaki satırda alır. O zaman bütün bölümü
 ```
 
 <figure class="diagram"><div class="scroll">{% include figures/hello-world.tr.svg %}</div><figcaption>Bir yazı nasıl sayfaya dönüşür: Jekyll, Markdown'u HTML'e çevirir.</figcaption></figure>
+
+Telefonda bir şekil boyutunu korur ve yukarıdaki gibi yana kayar. Metni orada kesilecek bir şeklin yanına telefon için ayrı bir düzen konabilir: `<isim>.narrow.svg` (Türkçesi `<isim>.narrow.tr.svg`), `<svg>` etiketinde `fig-narrow` sınıfıyla. İkisini aynı şekle ekle. Dar ekranlar ikincisini, daha genişleri birincisini gösterir:
+
+```liquid
+{% raw %}<figure class="diagram"><div class="scroll">{% include figures/hello-world-steps.tr.svg %}{% include figures/hello-world-steps.narrow.tr.svg %}</div><figcaption>…</figcaption></figure>{% endraw %}
+```
+
+<figure class="diagram"><div class="scroll">{% include figures/hello-world-steps.tr.svg %}{% include figures/hello-world-steps.narrow.tr.svg %}</div><figcaption>Bir yazının adımları: Geniş ekranlarda yan yana, telefonda alt alta.</figcaption></figure>
 
 ## Sekmeler
 

@@ -144,9 +144,11 @@ Figures, banners and covers are SVG files in `_includes/figures/`, a post's own 
 <figure class="diagram"><div class="scroll">{% include figures/<name>.svg %}</div><figcaption>…</figcaption></figure>
 ```
 
+On a phone, a figure keeps its size (at least 34rem wide) and scrolls sideways. A figure that needs a different layout there can have one next to it, `<name>.narrow.svg` (`<name>.narrow.tr.svg` in Turkish), with the class `fig-narrow` on its `<svg>`. Include both in the same figure; below 37rem, `assets/css/main.css` shows the narrow one instead, and the feeds drop it. A live figure does the same by returning both drawings. The Figures section of [`_posts/2026-11-30-hello-world.md`](_posts/2026-11-30-hello-world.md) has one of each kind.
+
 Give each figure a `<title>`; it becomes the alt text of its PNGs. IDs inside an SVG share the page with every other figure, so prefix them with the figure's name.
 
-Every SVG also needs two PNG copies, one per theme, at the same path under `assets/figures/` (`<name>.png` and `<name>.dark.png`). `script/render-figures` draws the ones that are missing or out of date with Chrome, at twice the size; run it after changing a figure or the color tokens, and commit the PNGs with the figure. They stand in where inline SVG can't go: the feeds, which get the PNGs instead of the figure (many feed readers drop SVG, or the styles inside it), and `image:`, since social sites take only raster images. The build fails if any PNG is missing or was drawn from an older version of its SVG or of the colors.
+Every SVG except a phone layout also needs two PNG copies, one per theme, at the same path under `assets/figures/` (`<name>.png` and `<name>.dark.png`). `script/render-figures` draws the ones that are missing or out of date with Chrome, at twice the size; run it after changing a figure or the color tokens, and commit the PNGs with the figure. They stand in where inline SVG can't go: the feeds, which get the PNGs instead of the figure (many feed readers drop SVG, or the styles inside it), and `image:`, since social sites take only raster images. The build fails if any PNG is missing or was drawn from an older version of its SVG or of the colors.
 
 ### 4. Code and math
 

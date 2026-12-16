@@ -1,0 +1,22 @@
+<svg class="figure-svg" viewBox="0 0 720 110" role="img" aria-labelledby="hws-tr-title hws-tr-desc" xmlns="http://www.w3.org/2000/svg">
+  <title id="hws-tr-title">Bir yazının adımları</title>
+  <desc id="hws-tr-desc">Yan yana dört kutu: Taslaktan okumaya, sonra çeviriye, sonra yayına.</desc>
+  <defs><marker id="hws-tr-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--muted)"/></marker></defs>
+  <style>
+    .figure-svg { font-family: var(--font); }
+    .figure-svg text { fill: var(--text); font-size: 14px; font-weight: 500; text-anchor: middle; dominant-baseline: central; }
+    .hws-tr-node { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+    .hws-tr-edge { fill: none; stroke: var(--muted); stroke-width: 1.4; marker-end: url(#hws-tr-arrow); }
+  </style>
+  <rect class="hws-tr-node" x="20" y="27" width="140" height="56" rx="8"/>
+  <rect class="hws-tr-node" x="200" y="27" width="140" height="56" rx="8"/>
+  <rect class="hws-tr-node" x="380" y="27" width="140" height="56" rx="8"/>
+  <rect class="hws-tr-node" x="560" y="27" width="140" height="56" rx="8"/>
+  <text x="90" y="55">Taslak</text>
+  <text x="270" y="55">Okuma</text>
+  <text x="450" y="55">Çeviri</text>
+  <text x="630" y="55">Yayın</text>
+  <path class="hws-tr-edge" d="M160,55 L196,55"/>
+  <path class="hws-tr-edge" d="M340,55 L376,55"/>
+  <path class="hws-tr-edge" d="M520,55 L556,55"/>
+</svg>

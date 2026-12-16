@@ -1,0 +1,22 @@
+<svg class="figure-svg fig-narrow" viewBox="0 0 300 330" role="img" aria-labelledby="hws-en-n-title hws-en-n-desc" xmlns="http://www.w3.org/2000/svg">
+  <title id="hws-en-n-title">The steps of a post</title>
+  <desc id="hws-en-n-desc">Four boxes in a column: Draft leads to Review, then Translate, then Publish.</desc>
+  <defs><marker id="hws-en-n-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--muted)"/></marker></defs>
+  <style>
+    .figure-svg { font-family: var(--font); }
+    .figure-svg text { fill: var(--text); font-size: 14px; font-weight: 500; text-anchor: middle; dominant-baseline: central; }
+    .hws-en-n-node { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+    .hws-en-n-edge { fill: none; stroke: var(--muted); stroke-width: 1.4; marker-end: url(#hws-en-n-arrow); }
+  </style>
+  <rect class="hws-en-n-node" x="50" y="20" width="200" height="56" rx="8"/>
+  <rect class="hws-en-n-node" x="50" y="98" width="200" height="56" rx="8"/>
+  <rect class="hws-en-n-node" x="50" y="176" width="200" height="56" rx="8"/>
+  <rect class="hws-en-n-node" x="50" y="254" width="200" height="56" rx="8"/>
+  <text x="150" y="48">Draft</text>
+  <text x="150" y="126">Review</text>
+  <text x="150" y="204">Translate</text>
+  <text x="150" y="282">Publish</text>
+  <path class="hws-en-n-edge" d="M150,76 L150,94"/>
+  <path class="hws-en-n-edge" d="M150,154 L150,172"/>
+  <path class="hws-en-n-edge" d="M150,232 L150,250"/>
+</svg>

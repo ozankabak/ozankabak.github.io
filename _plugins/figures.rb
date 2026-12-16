@@ -22,6 +22,11 @@ require "zlib"
 # Each PNG records a hash of its SVG and of the theme colors it was drawn
 # with. If a PNG is missing, or its SVG or the colors changed since it was
 # drawn, the build fails and names the figures to redraw.
+#
+# A figure may also have a layout for phones next to it, `<name>.narrow.svg`
+# (`<name>.narrow.tr.svg` in Turkish), with the class `fig-narrow`; main.css
+# shows it instead of the wide one on narrow screens. It needs no PNGs: the
+# feeds and og:image use the wide figure, so the feeds drop the narrow one.
 module Figures
   SOURCES = { "_includes/figures" => "assets/figures",
               "_private/_includes/figures" => "_private/assets/figures" }.freeze
@@ -50,6 +55,16 @@ module Figures
     end
   end
 
+  # A phone layout of another figure (see above).
+  def narrow?(name)
+    File.basename(name).split(".").include?("narrow")
+  end
+
+  # The figure sources that need PNGs: all but the phone layouts.
+  def png_sources(root)
+    sources(root).reject { |_, _, name| narrow?(name) }
+  end
+
   def png_path(png_dir, name, theme)
     File.join(png_dir, name + THEMES.fetch(theme))
   end
@@ -57,7 +72,7 @@ module Figures
   # Figures whose PNGs are missing or out of date, as [svg, theme, png].
   def stale(root)
     css = theme_css(root)
-    sources(root).flat_map do |svg, png_dir, name|
+    png_sources(root).flat_map do |svg, png_dir, name|
       want = digest(svg, css)
       THEMES.keys.filter_map do |theme|
         png = png_path(png_dir, name, theme)
@@ -129,10 +144,12 @@ if defined?(Jekyll)
     known = Figures.sources(site.source).to_h do |svg_path, png_dir, name|
       svg = File.read(svg_path, encoding: "UTF-8")
       url = "#{base}/#{png_dir.delete_prefix("#{site.source}/").delete_prefix("_private/")}/#{name}"
-      [Figures.squeeze(svg), [url, svg]]
+      [Figures.squeeze(svg), [url, svg, Figures.narrow?(name)]]
     end
     page.output = page.output.gsub(%r{<svg\b.*?</svg>}m) do |found|
-      url, svg = known[Figures.squeeze(found)]
+      url, svg, narrow = known[Figures.squeeze(found)]
+      next "" if narrow
+
       raise "Figures: #{page.url} has an SVG that isn't a figure in _includes/figures/, so it has no PNG for the feed" unless url
 
       w, h = Figures.size(svg)

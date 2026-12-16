@@ -13,6 +13,7 @@ updates:
   - Added an example of tabs
   - Added an example of live numbers
   - Added an example of a section that folds
+  - Added an example of a figure with its own layout for phones
 live: hello-world
 ---
 
@@ -87,6 +88,14 @@ A figure is an inline SVG in `_includes/figures/`, drawn with the site's CSS var
 ```
 
 <figure class="diagram"><div class="scroll">{% include figures/hello-world.svg %}</div><figcaption>How a post becomes a page: Jekyll turns the Markdown into HTML.</figcaption></figure>
+
+On a phone, a figure keeps its size and scrolls sideways, as the one above does. A figure whose text would be cut off there can have its own layout for phones next to it, `<name>.narrow.svg` (`<name>.narrow.tr.svg` in Turkish), with the class `fig-narrow` on its `<svg>`. Include both in the same figure; narrow screens show the second, wider ones the first:
+
+```liquid
+{% raw %}<figure class="diagram"><div class="scroll">{% include figures/hello-world-steps.svg %}{% include figures/hello-world-steps.narrow.svg %}</div><figcaption>…</figcaption></figure>{% endraw %}
+```
+
+<figure class="diagram"><div class="scroll">{% include figures/hello-world-steps.svg %}{% include figures/hello-world-steps.narrow.svg %}</div><figcaption>The steps of a post: in a row on wide screens, in a column on phones.</figcaption></figure>
 
 ## Tabs
 
