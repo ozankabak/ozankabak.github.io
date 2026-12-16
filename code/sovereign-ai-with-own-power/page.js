@@ -128,6 +128,7 @@ export function compute(x, pv) {
   return r;
 }
 
+const plantVerdict = (c) => (close(c) ? 0 : Math.sign(c.annualDiff));
 const close = (d) => Math.abs(d.annualDiffShare) < 0.03;
 // A share as the text shows it, a whole percentage; Object.is keeps "-0%" apart from "0%".
 const whole = (v) => Math.round(v * 100);
@@ -155,6 +156,8 @@ export const conds = {
   plant_dearer_both: (r) => !(close(r.aselsan) && close(r.group)) && r.aselsan.annualDiff > 0 && r.group.annualDiff > 0,
   plant_mixed: (r) => !(close(r.aselsan) && close(r.group)) && !(r.aselsan.annualDiff > 0 && r.group.annualDiff > 0),
   group_plant_cheaper: (r) => !close(r.group) && r.group.annualDiff < 0,
+  // the plant repays its premium alike (about, more or only part) at both scales
+  plant_same: (r) => plantVerdict(r.aselsan) === plantVerdict(r.group),
   group_plant_dearer: (r) => !close(r.group) && r.group.annualDiff > 0,
   aselsan_at_min: (r) => r.aselsan.need < r.x.min_servers,
   group_at_min: (r) => r.group.need < r.x.min_servers,
