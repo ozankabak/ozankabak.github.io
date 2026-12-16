@@ -2,11 +2,14 @@
 title: "Sovereign AI with its own power, at two scales"
 date: 2026-12-13
 description: "What an air-gapped LLM service with a power plant of its own costs, worked out from headcount to hardware, power and money, with two reference cases in Turkey: Aselsan's 10,000 engineers and a group of defense companies. Every input is open to change."
+image: /assets/figures/sovereign-ai-with-own-power/cover.png
+banner: sovereign-ai-with-own-power/banner.svg
 audience: "individuals and organizations that design or aim for sovereign or independent AI deployments"
 tags: [ai, infrastructure, energy, turkey]
 updates:
   - Named the cost per engineer as the total cost of ownership and clarified several sentences
   - Replaced the plant figure with one that shows why the chosen plant is the cheapest, and made several sentences hold in every scenario
+  - Added a cover image
 live: sovereign-ai-with-own-power
 toc: true
 ---

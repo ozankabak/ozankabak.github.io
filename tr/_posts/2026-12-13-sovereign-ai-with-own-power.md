@@ -2,11 +2,14 @@
 title: "İki Ölçekte Kendi Enerjisiyle Egemen Yapay Zekâ"
 date: 2026-12-13
 description: "İnternetten yalıtılmış ve kendi santrali olan bir LLM hizmetinin neye mal olduğunu, çalışan sayısından donanıma, enerjiye ve paraya kadar adım adım hesaplıyorum. Hesap Türkiye'den iki mihenk taşı örneğe dayanıyor: Aselsan'ın 10.000 mühendisi ve bir savunma şirketleri grubu. Her girdiyi siz de değiştirebilirsiniz."
+image: /assets/figures/sovereign-ai-with-own-power/cover.png
+banner: sovereign-ai-with-own-power/banner.svg
 audience: "egemen veya bağımsız yapay zekâ kurulumları tasarlayan veya hedefleyen tüm kişi ve kurumlar"
 tags: [yapay zekâ, altyapı, enerji, Türkiye]
 updates:
   - Mühendis başına maliyetin toplam sahip olma maliyeti olduğunu belirttim ve bazı cümleleri netleştirdim
   - Santral grafiğini seçilen santralin neden en ucuz olduğunu gösteren bir grafikle değiştirdim ve bazı cümleleri her senaryoda doğru kalacak şekilde düzelttim
+  - Kapak resmi ekledim
 live: sovereign-ai-with-own-power
 toc: true
 ---
