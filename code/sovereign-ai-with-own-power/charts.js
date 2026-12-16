@@ -1,7 +1,10 @@
 // The post's figures as SVG strings, drawn from the model's results. Colors come from the site's
 // CSS variables, so the figures follow the light and dark themes.
 
-const W = 720, H = 340, L = 70, R = 560, T = 30, B = 280;
+const W = 720, H = 340, L = 70, T = 30, B = 280;
+// Right end of each figure's plot: just enough room for the labels that figure puts to the right
+// of its plot, so every drawing spans the width of the column evenly.
+const RIGHT = { util: 625, plant: 690, month: 580, scale: 680 };
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const f1 = (v) => (Math.round(v * 10) / 10).toString();
@@ -29,7 +32,7 @@ ${body}
 </svg>`;
 }
 
-function axes(xs, ys, xTicks, yTicks, xLabel, yLabel) {
+function axes(R, xs, ys, xTicks, yTicks, xLabel, yLabel) {
   let s = "";
   for (const t of yTicks) {
     const y = ys(t.v);
@@ -54,13 +57,14 @@ const steps = (pts) => {
 
 // 1. Utilization against the share of work moved out of busy hours.
 export function utilization(r, t) {
+  const R = RIGHT.util;
   const xs = (v) => L + (v / 0.95) * (R - L), ys = (v) => B - v * (B - T);
   const rows = r.utilVsShift, s = r.x.shift;
   const lim = path(rows.map((p) => [xs(p.s), ys(p.limit)]));
   const a = steps(rows.map((p) => [xs(p.s), ys(p.aselsan)]));
   const g = steps(rows.map((p) => [xs(p.s), ys(p.group)]));
   const last = rows[rows.length - 1];
-  const body = axes(xs, ys,
+  const body = axes(R, xs, ys,
     [0, 0.2, 0.4, 0.6, 0.8].map((v) => ({ v, label: t.pct(v) })),
     [0, 0.25, 0.5, 0.75, 1].map((v) => ({ v, label: t.pct(v) })),
     t.l.xShift, t.l.yUtil)
@@ -92,13 +96,14 @@ export function plantTop(r) {
 }
 
 export function plantCost(r, t, key = "aselsan") {
+  const R = RIGHT.plant;
   const d = r[key], mwh = d.mwhYear, top = plantTop(r);
   const lo = plantLo(r);
   const rows = d.plant.frontier.filter((p) => p.cover >= lo)
     .map((p) => ({ c: p.cover, store: p.cost / mwh, gen: (p.generator + p.fuel) / mwh, total: (p.cost + p.generator + p.fuel) / mwh }));
   const xs = (v) => L + ((v - lo) / (1 - lo)) * (R - L), ys = (v) => B - (v / top) * (B - T);
   const id = `lv-plant-${key}`;
-  let body = axes(xs, ys,
+  let body = axes(R, xs, ys,
     Array.from({ length: Math.round((1 - lo) * 10) + 1 }, (_, i) => lo + i / 10).map((v) => ({ v, label: t.pct(v) })),
     [0, 1, 2, 3, 4].map((i) => ({ v: (i * top) / 4, label: t.usd((i * top) / 4) })),
     t.l.xCover, t.l.yPlantCost);
@@ -143,8 +148,8 @@ export function monthly(r, t, key = "aselsan") {
   const rows = m.map((x, i) => ({ used: (x.pv - x.spill) / days[i], sold: x.spill / days[i], use: x.use / days[i] }));
   const ymax = Math.max(...rows.map((x) => Math.max(x.used + x.sold, x.use)));
   const step = niceStep(ymax / 4), top = step * Math.ceil(ymax / step);
-  const bw = (R - L) / 12, xs = (i) => L + bw * (i + 0.5), ys = (v) => B - (v / top) * (B - T);
-  let body = axes(xs, ys, t.months.map((label, i) => ({ v: i, label })),
+  const R = RIGHT.month, bw = (R - L) / 12, xs = (i) => L + bw * (i + 0.5), ys = (v) => B - (v / top) * (B - T);
+  let body = axes(R, xs, ys, t.months.map((label, i) => ({ v: i, label })),
     [0, 1, 2, 3, 4].map((i) => ({ v: i * top / 4, label: t.num(i * top / 4) })),
     "", t.l.yKwhDay);
   rows.forEach((x, i) => {
@@ -161,12 +166,13 @@ export function monthly(r, t, key = "aselsan") {
 
 // 4. Cost per engineer per month against the number of engineers, on grid power.
 export function scale(r, t) {
+  const R = RIGHT.scale;
   const pts = r.costVsScale, lx = (v) => Math.log10(v);
   const x0 = lx(pts[0].engineers), x1 = lx(pts[pts.length - 1].engineers);
   const ymax = Math.max(...pts.map((p) => p.perEngMonth));
   const step = niceStep(ymax / 4), top = step * Math.ceil(ymax / step);
   const xs = (v) => L + ((lx(v) - x0) / (x1 - x0)) * (R - L), ys = (v) => B - (v / top) * (B - T);
-  let body = axes(xs, ys,
+  let body = axes(R, xs, ys,
     [1000, 3000, 10000, 30000, 100000, 200000].map((v) => ({ v, label: t.num(v) })),
     [0, 1, 2, 3, 4].map((i) => ({ v: i * top / 4, label: t.usd(i * top / 4) })),
     t.l.xEngineers, t.l.yPerEng);
