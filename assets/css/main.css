@@ -302,6 +302,15 @@ div.highlighter-rouge pre { margin: 0; }
 }
 .prose .lv-table .lv-groups th { text-align: center; color: var(--text); border-bottom: 1px solid var(--border); }
 .prose .lv-table thead tr:last-child th.num { white-space: nowrap; }
+/* Sets of default values (live-core.js setSwitch) */
+.lv-sets { display: flex; flex-wrap: wrap; gap: .35rem .4rem; align-items: center; margin: 1.25rem 0 .75rem; font-size: .9rem; }
+.lv-sets[hidden] { display: none; }
+.lv-sets-label { flex-basis: 100%; color: var(--muted); font-size: .8rem; } /* a line of its own, over the buttons */
+.lv-sets button { font: inherit; padding: .25rem .75rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text); cursor: pointer; }
+.lv-sets button:hover { border-color: var(--accent); color: var(--accent); }
+.lv-sets button[aria-checked="true"] { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 600; }
+.lv-sets button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lv-panel .lv-sets { margin: 0 0 1rem; }
 
 /* Tabs (assets/js/tabs.js): without JavaScript, each alternative shows under its label. */
 .prose [data-tab]:not(.tab-panel)::before { content: attr(data-tab); display: block; margin: 1.25rem 0 .4rem; font-size: .8rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }

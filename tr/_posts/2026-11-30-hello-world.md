@@ -13,6 +13,7 @@ updates:
   - Canlı sayıların bir örneğini ekledim
   - Katlanan bir bölüm örneği ekledim
   - Telefon için ayrı düzeni olan bir şekil örneği ekledim
+  - Varsayılan değer setlerinin bir örneğini ekledim
 live: hello-world
 ---
 
@@ -126,11 +127,13 @@ JavaScript olmadan her blok kendi etiketinin altında görünür.
 
 Bir yazı, sayılarını okurun değiştirebildiği bir modelden hesaplayabilir. Bu yazıda küçük bir tane var: Ayda {% live x.deposit usd auto %} biriktirirsen, yıllık {% live x.rate pct 1 %} getiriyle {% live x.years %} yılda yatırdığın {% live paid usd auto %}, {% live balance usd auto %} olur. Bu da bugünün parasıyla {% live real usd auto %} eder{% liveif beats_inflation %}, yani birikim enflasyonu yener{% endliveif %}{% liveif !beats_inflation %}, yani enflasyon getiriyi yer{% endliveif %}. Aşağıdaki panelde bir değeri değiştirince metin ve tablo da değişir.[^readme]
 
+{% liveblock sets %}
+
 {% liveblock table %}
 
 {% liveblock panel %}
 
-Model `code/hello-world/page.js` dosyasında. Ön bilgideki `live: hello-world` onu gösteriyor. Derleme varsayılan değerleri sayfaya yazdığı için JavaScript olmadan da sayfa aynı okunur, yalnızca panel kapalı kalır.
+Model `code/hello-world/page.js` dosyasında. Ön bilgideki `live: hello-world` onu gösteriyor. Derleme varsayılan değerleri sayfaya yazdığı için JavaScript olmadan da sayfa aynı okunur, yalnızca panel kapalı kalır. Tablonun üstündeki düğmeler, modeldeki `SETS` ile tanımlanan varsayılan değer setleri arasında geçiş yapıyor. Panelde değiştirdiğin bir değer olduğu gibi kalır.
 
 ## Yazı İçi Bağlantılar
 

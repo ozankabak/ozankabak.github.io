@@ -14,6 +14,7 @@ updates:
   - Added an example of live numbers
   - Added an example of a section that folds
   - Added an example of a figure with its own layout for phones
+  - Added an example of sets of default values
 live: hello-world
 ---
 
@@ -127,11 +128,13 @@ Without JavaScript, every block shows under its label.
 
 A post can compute its numbers from a model that the reader can change. This post has a small one: Saving {% live x.deposit usd auto %} a month for {% live x.years %} years, at a yearly return of {% live x.rate pct 1 %}, grows to {% live balance usd auto %} from {% live paid usd auto %} paid in, or {% live real usd auto %} in today's money{% liveif beats_inflation %}, so the savings beat inflation{% endliveif %}{% liveif !beats_inflation %}, so inflation eats the return{% endliveif %}. Change a value in the panel below, and the text and the table follow.[^readme]
 
+{% liveblock sets %}
+
 {% liveblock table %}
 
 {% liveblock panel %}
 
-The model is in `code/hello-world/page.js`, and `live: hello-world` in the front matter points to it. The build fills in the defaults, so without JavaScript the page reads the same, with the panel turned off.
+The model is in `code/hello-world/page.js`, and `live: hello-world` in the front matter points to it. The build fills in the defaults, so without JavaScript the page reads the same, with the panel turned off. The buttons above the table switch between sets of defaults, `SETS` in the model; a value you change in the panel stays as you set it.
 
 ## Links within the post
 

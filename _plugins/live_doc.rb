@@ -91,13 +91,42 @@ Jekyll::Hooks.register :site, :post_write do |site|
   end
 end
 
-# Feed readers drop inline SVG, and a live figure has no fixed image to stand in for it, so in
-# the feeds each live figure becomes a line that points to the post (i18n `live_figure`). This
-# runs before figures.rb, which then sees only the site's static figures.
+# Feeds keep only what reads without the page's scripts. Feed readers drop inline SVG, and a live
+# figure has no fixed image to stand in for it, so each live figure becomes a line that points to
+# the post (i18n `live_figure`), and so does the control panel (`live_panel`); the switch between
+# sets of defaults goes. Readers also drop the `hidden` attribute, which would show every
+# alternative of a condition at once, so the text the build hid goes too. This runs before
+# figures.rb, which then sees only the site's static figures.
 Jekyll::Hooks.register :pages, :post_render, priority: :high do |page|
-  next unless page.url.end_with?(".xml") && page.output.include?("data-liveblock")
+  next unless page.url.end_with?(".xml") && page.output.include?("data-live")
 
   lang = page.url.start_with?("/tr/") ? "tr" : "en"
-  line = page.site.data.dig("i18n", lang, "live_figure")
-  page.output = page.output.gsub(%r{<div data-liveblock="[^"]*"><svg\b.*?</svg></div>}m) { "<p><em>#{line}</em></p>" }
+  words = page.site.data.dig("i18n", lang)
+  out = page.output
+    .gsub(%r{<div data-liveblock="[^"]*"><svg\b.*?</svg></div>}m) { "<p><em>#{words["live_figure"]}</em></p>" }
+    .gsub(%r{<div data-liveblock="panel"><form\b.*?</form></div>}m) { "<p><em>#{words["live_panel"]}</em></p>" }
+    .gsub(%r{<div data-liveblock="sets">.*?</button></div></div>}m, "")
+  page.output = LiveDoc.drop_hidden(out)
+end
+
+module LiveDoc
+  # Removes every element the build hid under a condition, with what it holds (conditions nest).
+  def self.drop_hidden(html)
+    out = +""
+    pos = 0
+    while (m = /<(span|div) data-liveif="[^"]*" hidden[ >]/.match(html, pos))
+      out << html[pos...m.begin(0)]
+      tag = /<(\/?)#{m[1]}\b[^>]*>/
+      depth = 0
+      i = m.begin(0)
+      loop do
+        t = tag.match(html, i) or raise Jekyll::Errors::FatalException, "live_doc: unclosed #{m[1]} in a feed"
+        depth += t[1].empty? ? 1 : -1
+        i = t.end(0)
+        break if depth.zero?
+      end
+      pos = i
+    end
+    out << html[pos..]
+  end
 end
