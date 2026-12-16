@@ -6,7 +6,7 @@ import { FIXED } from "./inputs.js";
 import * as solar from "./solar.js";
 
 // ---------------------------------------------------------------------------------------------
-// Throughput: total tokens/s per GPU, 8k input / 1k output, no cache.
+// Throughput: tokens/s per GPU, uncached prompt tokens plus output.
 // ---------------------------------------------------------------------------------------------
 // Per GPU: memory (bytes), bandwidth (bytes/s), dense 8-bit compute (FLOP/s).
 export const GPU = {
@@ -22,10 +22,16 @@ export const LLM = {
 };
 // InferenceX: R1 on MI300X (run page, SGLang FP8); R1 on B300 (comparison page, best FP8
 // configurations: 7,185 at 23, 6,695 at 33, 6,132 at 44 tokens/s per user; 30 interpolated, 50
-// extrapolated); gpt-oss-120b on MI300X (run page, vLLM).
+// extrapolated); gpt-oss-120b on MI300X (run page, vLLM); gpt-oss-120b on one B200 (benchmark API,
+// TensorRT-LLM FP4, one GPU per copy: 65,459 at 29.04, 50,934 at 44.86, 40,928 at 72.5; interpolated);
+// Kimi K3.1 Pro on one 8-GPU B300 server (AgentX, vLLM with a draft model, run of 4 December
+// 2026, uncached prompt tokens plus output: 1,328.5 at 35.47, 1,089.0 at 55.93; extrapolated to 30).
+const lerp = (x0, y0, x1, y1, x) => y0 + ((y1 - y0) * (x - x0)) / (x1 - x0);
 export const MEASURED = {
-  30: { R1_MI300X: 629, R1_B300: 6695 + ((7185 - 6695) * 3) / 10, gptoss_MI300X: 10570 },
-  50: { R1_MI300X: 303, R1_B300: 6132 - ((6695 - 6132) * 6) / 11, gptoss_MI300X: 8067 },
+  30: { R1_MI300X: 629, R1_B300: 6695 + ((7185 - 6695) * 3) / 10, gptoss_MI300X: 10570,
+    gptoss_B200: lerp(29.04, 65459, 44.86, 50934, 30), Kimi_B300: lerp(35.47, 1328.5, 55.93, 1089.0, 30) },
+  50: { R1_MI300X: 303, R1_B300: 6132 - ((6695 - 6132) * 6) / 11, gptoss_MI300X: 8067,
+    gptoss_B200: lerp(44.86, 50934, 72.5, 40928, 50), Kimi_B300: lerp(35.47, 1328.5, 55.93, 1089.0, 50) },
 };
 
 function gpusPerReplica(m, g) {
@@ -64,19 +70,24 @@ function calibrate(g, s) {
   return lo;
 }
 
-// Kimi: R1 measured on the GPU times the roofline ratio Kimi/R1 (taken at 30 tokens/s per user).
-// Qwen4: gpt-oss-120b on the MI300X (a larger model, so a lower bound); on the B300, scaled by
-// Qwen4's roofline ratio B300/MI300X.
+// Kimi on the B300: measured directly (AgentX). Kimi on the MI300X, and the B300 check in the
+// post's first appendix: R1 measured on the GPU times the roofline ratio Kimi/R1 (taken at 30
+// tokens/s per user). Qwen4: gpt-oss-120b, the closest model measured at this setting, on each GPU's
+// nearest measurement: the MI300X itself, and for the B300 the B200 (same memory bandwidth, less
+// compute and memory), unchanged.
+export function kimiRoofline(g, speed) {
+  const e30 = calibrate(g, 30);
+  return MEASURED[speed][`R1_${g}`] * roofline("Kimi", g, e30, 30) / roofline("R1", g, e30, 30);
+}
+
 export function throughput(speed) {
-  const m = MEASURED[speed], t = {};
-  for (const g of ["MI300X", "B300"]) {
-    const e30 = calibrate(g, 30);
-    t[`Kimi_${g}`] = m[`R1_${g}`] * roofline("Kimi", g, e30, 30) / roofline("R1", g, e30, 30);
-  }
-  const eM = calibrate("MI300X", speed);
-  t.Qwen4_MI300X = m.gptoss_MI300X;
-  t.Qwen4_B300 = m.gptoss_MI300X * roofline("Qwen4", "B300", eM, speed) / roofline("Qwen4", "MI300X", eM, speed);
-  return t;
+  const m = MEASURED[speed];
+  return {
+    Kimi_MI300X: kimiRoofline("MI300X", speed),
+    Kimi_B300: m.Kimi_B300,
+    Qwen4_MI300X: m.gptoss_MI300X,
+    Qwen4_B300: m.gptoss_B200,
+  };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -85,7 +96,7 @@ export function throughput(speed) {
 const WEEK = (x) => x.work_hours * 3600;
 
 // Weekly tokens of one engineer, interpolated between the median and P90 users.
-function perEngineer(x) {
+export function perEngineer(x) {
   const t = x.usage;
   return {
     prompt: x.median_prompt + t * (x.p90_prompt - x.median_prompt),
@@ -104,7 +115,8 @@ export function demand(x, engineers) {
 // Peak tokens/s one 8-GPU server covers at the blend.
 export function serverCapacity(x, tp, gpu = "B300", n = 8) {
   const kimi = tp[`Kimi_${gpu}`] * (gpu === "B300" ? x.kimi_factor : 1);
-  return 1 / (x.blend / (kimi * n) + ((1 - x.blend) * x.mid_multiplier) / (tp[`Qwen4_${gpu}`] * n));
+  const qwen = tp[`Qwen4_${gpu}`] * (gpu === "B300" ? x.qwen_factor : 1);
+  return 1 / (x.blend / (kimi * n) + ((1 - x.blend) * x.mid_multiplier) / (qwen * n));
 }
 
 // Servers needed, and their load in working and other hours (shares of capacity). A share s of
@@ -268,7 +280,7 @@ export function compute(x, pv) {
 
   return {
     x, tp, cap, a,
-    perServer: { gpus: 8, kimi: tp.Kimi_B300 * x.kimi_factor * 8, qwen: tp.Qwen4_B300 * 8 },
+    perServer: { gpus: 8, kimi: tp.Kimi_B300 * x.kimi_factor * 8, qwen: tp.Qwen4_B300 * x.qwen_factor * 8 },
     tokensPerMillion: cap / ((x.server_price + x.integration) / 1e6),
     aselsan, group,
     api,
@@ -290,6 +302,7 @@ export const SENSITIVITY = [
   ["blend_all", { blend: 1 }],
   ["speed_50", { speed: 50 }],
   ["kimi_half", { kimi_factor: 0.5 }],
+  ["qwen_half", { qwen_factor: 0.5 }],
   ["peak_3", { peak_factor: 3 }],
   ["typical", { usage: 0 }],
   ["no_powerdown", { powerdown: false, idle_share: 0.4 }],
