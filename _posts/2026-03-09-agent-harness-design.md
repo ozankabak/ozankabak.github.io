@@ -1,7 +1,7 @@
 ---
 title: "Agent harness design: squeezing from two ends"
 date: 2026-03-09
-description: "Better models generate sensible actions with higher probability; better harnesses induce corrective actions more effectively. This post is about the harness side."
+description: "Better models make sensible actions more likely; better harnesses make corrective actions more effective, and the two compound. As models keep improving rapidly, the harness techniques that last don't patch a model's mistakes; they shape the agent's environment."
 image: /assets/figures/agent-harness-design/cover.png
 banner: agent-harness-design/banner.svg
 audience: "practicing engineers who design agent harnesses"

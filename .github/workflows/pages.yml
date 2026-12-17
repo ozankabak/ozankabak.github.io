@@ -20,6 +20,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      indexnow: ${{ steps.indexnow.outputs.request }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -41,6 +43,20 @@ jobs:
         run: bundle exec jekyll build --baseurl "${{ steps.pages.outputs.base_path }}"
         env:
           JEKYLL_ENV: production
+      - name: List the pages that changed since the last push, for IndexNow
+        id: indexnow
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          since=""
+          if [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            since=$(git show -s --format=%aI "$BEFORE")
+          fi
+          {
+            echo "request<<INDEXNOW_EOF"
+            script/indexnow --since "$since" _site/sitemap.xml
+            echo "INDEXNOW_EOF"
+          } >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v3
 
   deploy:
@@ -52,3 +68,12 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+      - name: Tell IndexNow engines which pages changed (script/indexnow)
+        if: needs.build.outputs.indexnow != ''
+        continue-on-error: true  # a failed ping must not fail the deploy
+        env:
+          REQUEST: ${{ needs.build.outputs.indexnow }}
+        run: |
+          printf '%s' "$REQUEST" | curl -sS --fail-with-body -X POST \
+            -H "Content-Type: application/json; charset=utf-8" \
+            --data-binary @- https://api.indexnow.org/indexnow

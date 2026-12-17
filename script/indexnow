@@ -1,0 +1,47 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Prints the IndexNow request (https://www.indexnow.org) for the pages in a
+# built site's sitemap that changed after a given time, or nothing if none
+# did. The deploy workflow sends it to api.indexnow.org after each deploy,
+# which tells Bing (and through it ChatGPT search and Copilot), Yandex and
+# the other IndexNow engines to crawl those pages again.
+#
+# The key is `indexnow_key` in _config.yml, and the site serves it as
+# /<key>.txt (a file in the repository root) to prove the site is ours.
+#
+#   script/indexnow [--since TIME] [_site/sitemap.xml]
+#
+# TIME is anything Ruby's Time.parse reads, such as a commit's ISO 8601
+# date; without it, every page in the sitemap counts as changed.
+
+require "json"
+require "time"
+require "uri"
+require "yaml"
+
+since = nil
+if (i = ARGV.index("--since"))
+  value = ARGV.slice!(i, 2)[1].to_s
+  since = Time.parse(value) unless value.empty?
+end
+sitemap = ARGV.fetch(0, "_site/sitemap.xml")
+
+root = File.expand_path("..", __dir__)
+key = YAML.safe_load_file(File.join(root, "_config.yml"))["indexnow_key"].to_s
+abort "indexnow: no indexnow_key in _config.yml" if key.empty?
+
+xml = File.read(sitemap, encoding: "UTF-8")
+urls = xml.scan(%r{<url>(.*?)</url>}m).flatten.filter_map do |entry|
+  loc = entry[%r{<loc>(.*?)</loc>}m, 1]&.strip
+  lastmod = entry[%r{<lastmod>(.*?)</lastmod>}m, 1]&.strip
+  next if loc.nil?
+  next if since && lastmod && Time.parse(lastmod) <= since
+
+  loc
+end
+exit if urls.empty?
+
+host = URI(urls.first).host
+base = "#{URI(urls.first).scheme}://#{host}"
+puts JSON.generate({ host: host, key: key, keyLocation: "#{base}/#{key}.txt", urlList: urls })
