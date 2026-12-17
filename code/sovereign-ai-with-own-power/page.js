@@ -51,7 +51,7 @@ export function compute(x, pv) {
     d.annualDiffShare = d.annualDiff / d.grid.annualTotal;
     d.powerShare = d.grid.annual.power / d.grid.annualTotal;
     d.staffShare = d.grid.annual.staff / d.grid.annualTotal;
-    d.hardwareShare = d.grid.annual.hardware / d.grid.annualTotal;
+    d.hardwareShare = (d.grid.annual.hardware + d.grid.annual.support) / d.grid.annualTotal;
     d.limit = Math.min(1, r.a / (1 - x.shift));
     // Share of the servers' energy drawn outside working hours.
     const off = (FIXED.week_hours - x.work_hours) * d.pOff;
@@ -242,7 +242,7 @@ const L = {
     capex: "Up-front cost (thousand $)", capCompute: "Servers", capIntegration: "Racks, network, integration",
     capContainer: "Container with cooling and power", capPv: "Solar panels", capBat: "Batteries", capGen: "Generator",
     capTotal: "Total up front", upFrontM: "Up front (million $)", cashM: "Cash cost per year (million $)",
-    opex: "Yearly cash cost (thousand $)", opStaff: "Operations staff", opPower: "Power (bills, or upkeep and bought power less sales)",
+    opex: "Yearly cash cost (thousand $)", opStaff: "Operations staff", opSupport: "Server support and upkeep", opPower: "Power (bills, or upkeep and bought power less sales)",
     opTotal: "Total per year",
     annual: "Yearly cost over the whole life (thousand $)", anHardware: "Servers, racks and container, paid off with interest", anPlant: "The plant, paid off with interest",
     anPower: "Power, averaged over the plant's life",
@@ -293,7 +293,7 @@ const L = {
     capex: "İlk yatırım (bin dolar)", capCompute: "Sunucular", capIntegration: "Kabinler, ağ, entegrasyon",
     capContainer: "Soğutma ve güç donanımlı konteyner", capPv: "Güneş panelleri", capBat: "Bataryalar", capGen: "Jeneratör",
     capTotal: "Toplam ilk yatırım", upFrontM: "İlk yatırım (milyon dolar)", cashM: "Yıllık nakit maliyet (milyon dolar)",
-    opex: "Yıllık nakit maliyet (bin dolar)", opStaff: "Operasyon personeli", opPower: "Enerji (faturalar ya da bakım ve satın alınan elektrik, satışlar düşülerek)",
+    opex: "Yıllık nakit maliyet (bin dolar)", opStaff: "Operasyon personeli", opSupport: "Sunucu desteği ve bakımı", opPower: "Enerji (faturalar ya da bakım ve satın alınan elektrik, satışlar düşülerek)",
     opTotal: "Yıllık toplam",
     annual: "Bütün ömür boyunca yıllık maliyet (bin dolar)", anHardware: "Faiziyle ödenen sunucular, kabinler ve konteyner", anPlant: "Faiziyle ödenen santral",
     anPower: "Enerji, santralin ömrü boyunca ortalama",
@@ -393,12 +393,14 @@ export const blocks = {
       row(l.capTotal, (o) => o.capexTotal, { total: true }),
       { section: l.opex },
       row(l.opStaff, (o) => o.opex.staff),
+      row(l.opSupport, (o) => o.opex.support),
       row(l.opPower, (o) => o.opex.power),
       row(l.opTotal, (o) => o.opexTotal, { total: true }),
       { section: l.annual },
       row(l.anHardware, (o) => o.annual.hardware),
       row(l.anPlant, (o) => (o.plantWriteoff ?? null)),
       row(l.anPower, (o) => o.annual.power - (o.plantWriteoff ?? 0)),
+      row(l.opSupport, (o) => o.annual.support),
       row(l.opStaff, (o) => o.annual.staff),
       row(l.anTotal, (o) => o.annualTotal, { total: true }),
       row(l.perEng, (o) => o.perEngMonth, { fmt: "num 2", total: true }),
