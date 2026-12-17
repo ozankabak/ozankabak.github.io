@@ -61,6 +61,7 @@ en:
 tr:
   name: Türkçe
   home: /tr/
+  tagline: Mühendis ve araştırmacı   # site.tagline in Turkish
   description: Algoritmalar, matematik, yapay zekâ ya da bu sıralar üzerine düşündüğüm, öğrendiğim başka ne varsa onlar hakkında yazılar.   # site.description in Turkish
   feed: /tr/feed.xml
   nav:

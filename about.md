@@ -1,5 +1,10 @@
 ---
 title: About
+# Who I am in one line, for search results and the Person structured data
+# (_includes/person.html).
+description: >-
+  Engineer and researcher in data and AI infrastructure. Apache DataFusion PMC member,
+  co-founder and former CEO of Synnada, and Stanford Ph.D.
 permalink: /about/
 collapse_sublists: true
 ---

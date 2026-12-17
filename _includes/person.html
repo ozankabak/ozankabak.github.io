@@ -1,0 +1,35 @@
+{%- comment -%}
+  Structured data (schema.org JSON-LD) that says who I am (described by the
+  About page's `description` in the page's language), for search engines
+  and AI answer engines. head.html adds it to the home and About pages, in
+  each language; on About it marks the page as my profile page. jekyll-seo-tag
+  names me as every post's author with the same URL (site.author.url, set by
+  _plugins/seo.rb), which ties the posts to this Person.
+{%- endcomment -%}
+{%- assign t = site.data.i18n[page.lang] | default: site.data.i18n.en -%}
+{%- assign about_url = t.home | append: "about/" -%}
+{%- assign about = site.pages | where: "url", about_url | first -%}
+{%- assign a = site.author -%}
+{%- capture same_as -%}
+{%- if site.social.github != "" %}"https://github.com/{{ site.social.github }}",{% endif -%}
+{%- if site.social.linkedin != "" %}"https://www.linkedin.com/in/{{ site.social.linkedin }}",{% endif -%}
+{%- if site.social.x != "" %}"https://x.com/{{ site.social.x }}",{% endif -%}
+{%- for p in a.profiles %}{{ p | jsonify }},{% endfor -%}
+{%- endcapture -%}
+{%- capture person -%}
+{"@type":"Person","@id":{{ a.url | append: "#person" | jsonify }},"name":{{ a.name | jsonify }},"url":{{ a.url | jsonify }}
+{%- if about.description %},"description":{{ about.description | strip | jsonify }}{% endif -%}
+,"alumniOf":[{% for s in a.alumni_of %}{"@type":"CollegeOrUniversity","name":{{ s.name | jsonify }},"url":{{ s.url | jsonify }}}{% unless forloop.last %},{% endunless %}{% endfor %}]
+{%- if a.knows_about.size > 0 %},"knowsAbout":{{ a.knows_about | jsonify }}{% endif -%}
+,"sameAs":[{{ same_as | split: "," | join: "," }}]}
+{%- endcapture -%}
+<script type="application/ld+json">
+{%- if include.profile %}
+{"@context":"https://schema.org","@type":"ProfilePage","url":{{ page.url | absolute_url | jsonify }},"inLanguage":{{ page.lang | jsonify }}
+{%- if page.created %},"dateCreated":{{ page.created | date_to_xmlschema | jsonify }}{% endif -%}
+{%- if page.updated %},"dateModified":{{ page.updated | date_to_xmlschema | jsonify }}{% endif -%}
+,"mainEntity":{{ person }}}
+{%- else %}
+{"@context":"https://schema.org",{{ person | remove_first: "{" }}
+{%- endif %}
+</script>

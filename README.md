@@ -34,6 +34,9 @@ Personal homepage and blog, built with [Jekyll](https://jekyllrb.com/) and publi
 | `assets/js/tabs.js` | Shows neighboring blocks marked with `data-tab` as tabs (see ["6. Tabs"](#6-tabs)). |
 | `assets/js/clamp.js` | Clamps long paragraphs or bullets to three lines with click to expand, and folds marked sections from their headings (see ["5. Long passages"](#5-long-passages)). |
 | `Gemfile` | Jekyll 4 and its plugins, used both locally and by the deploy workflow. |
+| `_includes/person.html`, `_plugins/seo.rb` | Who I am as structured data for search engines, and every post's author link to it (see ["Search engines"](#search-engines)). |
+| `assets/icons/`, `favicon.ico` | The site's icon in the sizes browsers and search engines ask for. |
+| `script/indexnow`, `<key>.txt` | Tells IndexNow engines which pages changed after each deploy; the text file proves the site is mine (see ["Search engines"](#search-engines)). |
 | `.github/workflows/pages.yml` | Builds the site and deploys it to GitHub Pages on every push to `master`. |
 
 To add another page, drop a Markdown file in the root (for example `projects.md`) with `title` and `permalink` front matter, and add it to each language's `nav` in `_data/i18n.yml`. Its Turkish version goes at the same path in `tr/` (`tr/projects.md`, permalink `/tr/projects/`).
@@ -68,6 +71,16 @@ A change inside `_private/` is a commit in the private repository, followed by a
 ## Publishing
 
 In the repository's **Settings → Pages**, under "Build and deployment", set **Source** to "GitHub Actions". After that, every push to `master` runs `.github/workflows/pages.yml`, which builds the site with the Gemfile's Jekyll 4 and deploys it. You can watch or re-run a deploy in the **Actions** tab, or start one by hand with "Run workflow".
+
+## Search engines
+
+jekyll-seo-tag writes each page's title, description, canonical URL, preview card and structured data, and jekyll-sitemap lists every public page and post, including Turkish ones, in `/sitemap.xml`. On top of that:
+
+- **Who I am.** `_includes/person.html` adds a schema.org Person to the home and About pages (as a ProfilePage on About), in each language. Its one-line description is the About page's `description`; its schools, topics and extra profiles are under `author` in `_config.yml`, and its other profile links come from `social`. Every post names the same Person as its author (`_plugins/seo.rb`) and shows my name, linked to About, at the top.
+- **Preview card.** Pages and posts without an `image` use the site card, `_includes/figures/site/cover.svg` (and `cover.tr.svg`), set as the default `image` in `_config.yml`.
+- **Icons.** `assets/icons/` holds the favicon as SVG and PNGs, and `favicon.ico` sits at the root. Search engines show the icon only from a crawlable square file of at least 48x48 px.
+- **Home page title.** It is "title | tagline": `tagline` in `_config.yml` and in each language's block in `_data/i18n.yml`. Keep it short; search results cut long titles.
+- **IndexNow.** After each deploy, the workflow sends the URLs that changed since the last push to IndexNow (Bing, which ChatGPT search and Copilot use, Yandex and others), built by `script/indexnow`. The key is `indexnow_key` in `_config.yml`, and the site serves it from the file `<key>.txt` in the repository root. If you change the key, rename that file too.
 
 ## Writing posts
 
@@ -106,7 +119,7 @@ image: /assets/images/posts/hello-world/cover.jpg
 | `layout`          | no       | Defaults to `post` (set in `_config.yml`). |
 | `title`           | yes      | Quote it if it contains a colon. |
 | `date`            | no       | Overrides the date in the filename; add a time to order same-day posts. |
-| `description`     | no       | Summary on the blog index and in search and social previews. |
+| `description`     | no       | Summary on the blog index and in search and social previews. Search engines and AI answers often quote it, so write it as the post's answer in a few sentences, not as a teaser. |
 | `audience`        | no       | Who the post is for, shown under the dates after an "Audience:" label (`audience` in `_data/i18n.yml`), e.g. `engineers who design agent harnesses`. Useful for technical articles. |
 | `tags`            | no       | A list, e.g. `[jekyll, notes]`; shown on the post. |
 | `image`           | no       | Social preview image, e.g. `/assets/figures/<slug>/cover.png`, the PNG of a cover drawn as a figure (see ["Figures"](#figures)). Social sites ignore SVG. |

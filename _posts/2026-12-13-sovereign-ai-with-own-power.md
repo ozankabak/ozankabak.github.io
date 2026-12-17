@@ -1,7 +1,7 @@
 ---
 title: "Sovereign AI with its own power, at two scales"
 date: 2026-12-13
-description: "What an air-gapped LLM service with a power plant of its own costs, worked out from headcount to hardware, power and money, with two reference cases in Turkey: Aselsan's 10,000 engineers and a group of defense companies. Every input is open to change."
+description: "What does it cost an institution to run air-gapped AI with its own power? I work it out from headcount to hardware, power and money, with two reference cases in Turkey: Aselsan's 10,000 engineers and a group of defense companies. Staff and servers decide the cost, power is a small share of it, and how much work can wait for quiet hours decides how many servers it needs. Every input is open to change."
 image: /assets/figures/sovereign-ai-with-own-power/cover.png
 banner: sovereign-ai-with-own-power/banner.svg
 audience: "individuals and organizations that design or aim for sovereign or independent AI deployments"

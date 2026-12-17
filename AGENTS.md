@@ -11,6 +11,8 @@ The rules that matter most:
 - My voice wins. Edit rather than rewrite, explain non-trivial changes, and ask before changing any claim of fact or opinion.
 - Invent nothing. No made-up facts, numbers, quotes or references. Open every link before adding it. Mark any claim you couldn't confirm with an inline `TODO(verify)` next to it; the build warns about leftover markers outside code, and a production build fails on them.
 - Propose each figure with its justification before building it.
+- Give every post a `description` that states its answer or main finding in a few sentences. Include key numeric results when they don't depend on inputs the reader can change. Search engines and AI answers quote it.
+- Every number and claim a post shows must be in the HTML the build writes, not only drawn by a script. Crawlers and AI engines don't run scripts. Live documents already follow this; the build script renders their defaults.
 
 ## Working in this repository
 

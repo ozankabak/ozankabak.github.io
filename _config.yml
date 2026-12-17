@@ -1,6 +1,9 @@
 title: Mehmet Ozan Kabak
 description: >-
   Writing about algorithms, math, AI or whatever else I'm thinking about or learning these days.
+# The home page's title is "<title> | <tagline>"; keep it short for search
+# results. Each language's is in _data/i18n.yml.
+tagline: Engineer and researcher
 url: https://ozankabak.github.io
 baseurl: ""
 # GitHub repository; links in a post's list of updates point to its commits.
@@ -13,6 +16,34 @@ author:
   name: Mehmet Ozan Kabak
   email: ""
   location: ""
+  # For search engines and AI answer engines (_includes/person.html): who I
+  # am, as structured data on the home and About pages, which every post
+  # names as its author. The one-line description is each language's About
+  # page's `description`.
+  alumni_of:
+    - { name: Stanford University, url: "https://www.stanford.edu/" }
+    - { name: Middle East Technical University, url: "https://www.metu.edu.tr/" }
+  knows_about:
+    - Algorithms
+    - Compilers
+    - Databases
+    - Query engines
+    - Query optimization
+    - Stream processing
+    - Apache DataFusion
+    - Machine learning
+    - Mathematical optimization
+    - AI infrastructure
+    - AI agents
+    - Conformal prediction
+    - Time series analysis
+    - Anomaly detection
+    - Algorithmic trading
+    - Interval arithmetic
+    - Analog circuits
+  # Profiles of mine elsewhere, besides the `social` links below (e.g. Google
+  # Scholar, ORCID). Each should link back to this site.
+  profiles: []
 
 # Links shown on the home page and in the footer:
 social:
@@ -26,6 +57,10 @@ social:
 
 # How many posts to list on the home page:
 home_posts: 5
+
+# IndexNow key (script/indexnow); the site serves it as /<key>.txt, a file
+# in the repository root. Not a secret: anyone can read it there.
+indexnow_key: fa87aab92bc70e13e4014948da653820
 
 # Resume: _plugins/resume.rb compiles `source` (LaTeX) to a PDF at `url` on
 # every build, without the private contact lines in _private/resume/contact.tex.
@@ -65,11 +100,13 @@ defaults:
   - scope: { path: "", type: posts }
     values: { layout: post }
   - scope: { path: "tr" }
-    values: { lang: tr, locale: tr_TR }
+    values: { lang: tr, locale: tr_TR, image: /assets/figures/site/cover.tr.png }
   - scope: { path: "tr", type: posts }
     values: { permalink: "/tr/blog/:year/:title/" }
   - scope: { path: "" }
-    values: { layout: page, lang: en }   # same as `lang` above
+    # `image` is the preview card for pages and posts that set none
+    # (_includes/figures/site/cover.svg).
+    values: { layout: page, lang: en, image: /assets/figures/site/cover.png }   # `lang`: same as above
 
 exclude:
   - README.md

@@ -191,6 +191,8 @@ ul.updates time { display: block; font-variant-numeric: tabular-nums; }
 ul.updates li.default a { color: var(--muted); }
 .page-dates a.updates-link { color: inherit; text-decoration: underline dotted; text-underline-offset: 3px; }
 .page-dates a.updates-link:hover { color: var(--text); }
+.post-author a { color: inherit; text-decoration: none; }
+.post-author a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 .post-updates { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: .875rem; color: var(--muted); }
 /* On pages the list sits under the dates and opens from the update date's link */
 .post-updates.on-target { margin-top: 1rem; }

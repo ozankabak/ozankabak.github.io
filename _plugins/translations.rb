@@ -69,6 +69,9 @@ module Translations
       posts.replace(listed[default_lang])
       langs.each do |lang|
         collection = site.collections["#{lang}_posts"] ||= Jekyll::Collection.new(site, "#{lang}_posts")
+        # jekyll-sitemap lists only collections that output; the posts in it
+        # are written as posts either way.
+        collection.metadata["output"] = true
         collection.docs.replace(listed[lang].sort)
         link_neighbours(collection.docs)
       end

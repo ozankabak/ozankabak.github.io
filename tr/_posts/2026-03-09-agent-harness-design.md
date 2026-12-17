@@ -1,7 +1,7 @@
 ---
 title: "Ajan Harness Tasarımı: İki Uçtan Sıkıştırmak"
 date: 2026-03-09
-description: "Daha iyi modeller makul eylemleri daha yüksek olasılıkla üretir, daha iyi harness'lar ise düzeltici eylemleri daha etkili tetikler. Bu yazıda işin harness tarafını anlatıyorum."
+description: "Daha iyi modeller makul eylemleri daha olası kılar, daha iyi harness'lar ise düzeltici eylemleri daha etkili tetikler ve ikisi birbirinin etkisini katlar. Modellerin hızla geliştiği bu dönemde kalıcı olan harness teknikleri modelin hatalarını yamayan kurallara değil, ajanın ortamını biçimlendiren yaklaşımlara dayanır."
 image: /assets/figures/agent-harness-design/cover.tr.png
 banner: agent-harness-design/banner.svg
 audience: "ajan harness'ları tasarlayan mühendisler"
@@ -22,7 +22,7 @@ Bir harness'ın ne yaptığını anlamak için önce bir LLM'in ne yaptığını
 2. Bu geri bildirim pek çok biçimde gelir: basit LLM hatalarından doğan sözdizimi hataları, bir hesaplama zincirinde yeni sonuçlarla öncekiler arasındaki tutarsızlıklar, belirli sonuçlara ulaşınca gelen ödüller.
 3. Harness, bütün geri bildirim yollarını denetleyen bir [sonlu durum makinesidir](https://tr.wikipedia.org/wiki/Sonlu_durum_makinesi) (FSM, *finite state machine*). Geri bildirimi, LLM'in olasılıksal üretimini istenen gidişatlara (*trajectory*) yönlendirecek biçimde düzenler.[^stateflow][^manus]
 
-Harness istenmeyen gidişatları, LLM'in onları üretme eğiliminden daha etkili caydırabiliyorsa ajan anlamlı bir ilerleme kaydeder. Sıkıştırma dediğim de bu: Harness'taki her iyileştirme, model kalitesinden bağımsız olarak ajana yetenek kazandırır ve iki tarafın etkisi birbirini katlar.[^swe-agent][^deep-agents]
+Harness istenmeyen gidişatları, LLM'in onları üretme eğiliminden daha etkili caydırabiliyorsa ajan anlamlı bir ilerleme kaydeder. Sıkıştırma dediğim de bu: Harness'taki her iyileştirme, model kalitesinden bağımsız olarak ajana yetenek kazandırır ve iki taraf birbirinin etkisini katlar.[^swe-agent][^deep-agents]
 
 Harness tasarımcısının elinde dört ayar var:
 
@@ -140,7 +140,7 @@ Dördüncü ayar olan ödül tasarımı, uzun vadeli davranışı şekillendirme
 
 ## Vardığımız Yer
 
-Dört ayarın etkisi birbirini katlar. Daha kesin bir şema, doğrulama henüz başlamadan hataları azaltır. Katmanlı doğrulama şemanın kaçırdığını yakalar. Ayrı bir toparlanma durumu doğrulamanın kaçırdığını ele alır. İyi bir durum gösterimi de LLM'in baştan sona yolunu kaybetmemesini sağlar. Her iyileştirme model kalitesinden bağımsızdır ve hepsi birlikte model iyileştirmelerinin etkisini katlar.
+Dört ayar birbirinin etkisini katlar. Daha kesin bir şema, doğrulama henüz başlamadan hataları azaltır. Katmanlı doğrulama şemanın kaçırdığını yakalar. Ayrı bir toparlanma durumu doğrulamanın kaçırdığını ele alır. İyi bir durum gösterimi de LLM'in baştan sona yolunu kaybetmemesini sağlar. Her iyileştirme model kalitesinden bağımsızdır ve hepsi birlikte model iyileştirmelerinin etkisini katlar.
 
 Yine de harness'taki her kazanım kalıcı değil, çünkü [acı ders](http://www.incompleteideas.net/IncIdeas/BitterLesson.html) (*bitter lesson*) burada da geçerli: Bir model neslinin tipik zayıflıklarını telafi eden iskeleler (*scaffolding*), yeni nesil modeller çıktıkça gereksizleşme eğilimindedir.[^less-prescriptive] Örneğin eski modellerin sık yaptığı hataları yakalayan ağır bir doğrulama, bu hataları nadiren yapan yeni modeller kullanıldığında boşa çalışır. Ajanın hatalarını yamamak yerine *ortamını* şekillendiren ayarlar ise kalıcıdır. Bu ayarlar, ajanın hangi durumu gördüğünü, eylemlerinin hangi türlerle tanımlandığını ve nasıl zamanlandığını, hataların nereye yönlendirildiğini belirler.
 

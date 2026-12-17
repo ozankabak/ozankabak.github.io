@@ -15,7 +15,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="{{ '/assets/css/main.css' | relative_url }}?v={{ site.time | date: '%s' }}">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✦</text></svg>">
+{%- comment %} Search engines need a crawlable square icon of at least 48x48 px; favicon.ico is for clients that only look there. {% endcomment %}
+<link rel="icon" href="{{ '/assets/icons/favicon.svg' | relative_url }}" type="image/svg+xml">
+<link rel="icon" href="{{ '/assets/icons/favicon-48.png' | relative_url }}" sizes="48x48" type="image/png">
+<link rel="icon" href="{{ '/assets/icons/favicon-96.png' | relative_url }}" sizes="96x96" type="image/png">
+<link rel="icon" href="{{ '/assets/icons/favicon-192.png' | relative_url }}" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="{{ '/assets/icons/apple-touch-icon.png' | relative_url }}">
 {% if page.hidden %}<meta name="robots" content="noindex">{% endif %}
 {% feed_meta %}
 {%- if page.lang and page.lang != site.lang %}
@@ -29,10 +34,14 @@
 {%- endif %}
 {%- if page.lang != site.lang and page.title == nil %}
 {%- comment %} jekyll-seo-tag would add the English site description to the title. {% endcomment %}
-<title>{{ site.title }} | {{ site.data.i18n[page.lang].description }}</title>
+<title>{{ site.title }} | {{ site.data.i18n[page.lang].tagline | default: site.data.i18n[page.lang].description }}</title>
 {% seo title=false %}
 {%- else %}
 {% seo %}
+{%- endif %}
+{%- assign bare_url = page.url | remove_first: "/tr" %}
+{%- if bare_url == "/" %}{% include person.html %}
+{%- elsif bare_url == "/about/" %}{% include person.html profile=true %}
 {%- endif %}
 {%- if jekyll.environment == "production" %}
 {%- comment %} GoatCounter analytics (dashboard: https://ozankabak.goatcounter.com). Production builds only, so local previews aren't counted. {% endcomment %}
