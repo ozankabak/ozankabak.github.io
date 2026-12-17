@@ -22,6 +22,8 @@ export const SETS = [
 // Tiny Corp's pre-order page: 256 MI300X, 500 kW all in, $5M. AMD's Kimi K3 recipe on the MI300X:
 // about 18 output tokens/s per GPU; my estimate for the same request shape is about 43.
 const EXABOX = { price: 5e6, allowance: 1e6, kw: 500, kimiMeasured: 18 };
+// Peak memory bandwidth per GPU, TB/s: AMD's MI300X data sheet and NVIDIA's Blackwell Ultra article.
+const BANDWIDTH = { mi300x: 5.3, b300: 8 };
 
 // A purpose-built room per kW of IT load (the text's [^room]), and Temelli's land without
 // buildings: 38 ha less under 3 ha built (Aselsan's 2024 annual report).
@@ -87,7 +89,10 @@ export function compute(x, pv) {
   // comparison does too.
   const xq = { ...x, qwen: true };
   const capQ = model.serverCapacity(xq, r.tp);
-  const tokensPerMillionQ = capQ / ((x.server_price + x.integration) / 1e6);
+  // Up front price of one B300 server with its share of the container, like the Exabox's price,
+  // which includes its container and chiller.
+  const b300Unit = x.server_price + x.integration + x.server_kw * x.container_per_kw;
+  const tokensPerMillionQ = capQ / (b300Unit / 1e6);
   // Could one Exabox (256 MI300X) carry the group? Its capacity at the blend with my throughput
   // estimate, and with Kimi at the rate AMD measured on the MI300X (EXABOX.kimiMeasured output
   // tokens/s per GPU at about 9 tokens/s per user), as a ratio to my estimate at 30. The model
@@ -109,7 +114,7 @@ export function compute(x, pv) {
   // (null if Qwen4's share alone already costs more than that).
   const target = tokensPerMillionQ * (EXABOX.price + EXABOX.allowance) / 1e6;
   const rest = 256 / target - ((1 - x.blend) * r.qwenTokens) / r.tp.Qwen4_MI300X;
-  r.exabox.kimiBreakEven = x.blend === 0 ? 0 : rest > 0 ? x.blend / rest : null;
+  r.exabox.kimiBreakEven = rest <= 0 ? null : x.blend / rest;
   r.exabox.kimiMine = r.tp.Kimi_MI300X;
   r.exabox.kimiAmd = r.tp.Kimi_MI300X * amd;
   r.exabox.breakEvenVsAmd = r.exabox.kimiBreakEven / r.exabox.kimiAmd;
@@ -125,6 +130,18 @@ export function compute(x, pv) {
   r.exabox.powerRatio = r.exabox.wPerTok / r.b300WPerTok;
   r.exabox.powerRatioAmd = r.exabox.wPerTokAmd / r.b300WPerTok;
   r.exabox.fitsGroupAmd = r.exabox.engineersAmd >= r.group.engineers;
+  // Kimi per GPU against a B300: what the MI300X would serve at a B300's efficiency (memory
+  // bandwidth), the break-even, my estimate and AMD's recipe, each also as a share of a B300.
+  const kimiB300 = r.tp.Kimi_B300 * x.kimi_factor;
+  r.exabox.gpuPrice = (EXABOX.price + EXABOX.allowance) / 256;
+  r.exabox.b300GpuPrice = b300Unit / 8;
+  r.exabox.gpuPriceRatio = r.exabox.gpuPrice / r.exabox.b300GpuPrice;
+  r.exabox.kimiB300 = kimiB300;
+  r.exabox.kimiCeiling = kimiB300 * BANDWIDTH.mi300x / BANDWIDTH.b300;
+  r.exabox.ceilingShare = BANDWIDTH.mi300x / BANDWIDTH.b300;
+  r.exabox.breakEvenShare = r.exabox.kimiBreakEven == null ? null : r.exabox.kimiBreakEven / kimiB300;
+  r.exabox.mineShare = r.tp.Kimi_MI300X / kimiB300;
+  r.exabox.amdShare = r.exabox.kimiAmd / kimiB300;
   return r;
 }
 
@@ -166,7 +183,13 @@ export const conds = {
   pooled_group: (r) => r.sens.reference.group.n >= model.POOLED.servers && r.pooled.n < r.sens.reference.group.n,
   exabox_fits: (r) => r.exabox.fitsGroup,
   exabox_fits_amd: (r) => r.exabox.fitsGroupAmd,
-  exabox_break_even: (r) => r.exabox.kimiBreakEven != null,
+  exabox_break_even: (r) => r.exabox.kimiBreakEven != null && r.x.blend > 0,
+  // Qwen4's share alone already costs more per token on the Exabox than on B300 servers.
+  exabox_qwen_dearer: (r) => r.exabox.kimiBreakEven == null,
+  // No work goes to Kimi, and on Qwen4 alone the Exabox already costs less per token.
+  exabox_no_kimi: (r) => r.exabox.kimiBreakEven != null && r.x.blend === 0,
+  // the MI300X at a B300's efficiency would clear the break-even
+  exabox_ceiling_clears: (r) => r.exabox.kimiBreakEven != null && r.exabox.kimiCeiling > r.exabox.kimiBreakEven,
   usage_heavy: (r) => r.x.usage === 1,
   usage_typical: (r) => r.x.usage === 0,
   usage_between: (r) => r.x.usage > 0 && r.x.usage < 1,
@@ -247,7 +270,9 @@ const L = {
     annual: "Yearly cost over the whole life (thousand $)", anHardware: "Servers, racks and container, paid off with interest", anPlant: "The plant, paid off with interest",
     anPower: "Power, averaged over the plant's life",
     anTotal: "Total per year", perEng: "Per engineer per month ($)",
-    model: "Model", gpu: "GPU", perGpu: "tokens/s per GPU", perServer: "Server at the blend, tokens/s", perExabox: "Exabox at the blend, tokens/s",
+    model: "Model", gpu: "GPU", perGpu: "tokens/s per GPU", perBlend: "At the blend",
+    b300Measured: "B300, measured", mi300xCeiling: "MI300X at a B300's efficiency", breakEven: "Break-even with B300 servers",
+    mi300xMine: "MI300X, my estimate", mi300xAmd: "MI300X, AMD's recipe (9 tokens/s per user)", shareB300: "Share of a B300",
     kimi: "Kimi K3.1 Pro", qwen: "Qwen4-35B-A3B", deepseek: "DeepSeek V4.1 Flash",
     change: "Change from your values", sensN: "Servers", sensUtil: "Used", sensPer: "$/eng./mo",
     sens: {
@@ -298,7 +323,9 @@ const L = {
     annual: "Bütün ömür boyunca yıllık maliyet (bin dolar)", anHardware: "Faiziyle ödenen sunucular, kabinler ve konteyner", anPlant: "Faiziyle ödenen santral",
     anPower: "Enerji, santralin ömrü boyunca ortalama",
     anTotal: "Yıllık toplam", perEng: "Mühendis başına aylık (dolar)",
-    model: "Model", gpu: "GPU", perGpu: "GPU başına token/s", perServer: "Karışımla bir sunucu, token/s", perExabox: "Karışımla bir Exabox, token/s",
+    model: "Model", gpu: "GPU", perGpu: "GPU başına token/s", perBlend: "Karışımla",
+    b300Measured: "B300, ölçülen", mi300xCeiling: "B300'ün verimliliğinde MI300X", breakEven: "B300 sunucularla başa baş",
+    mi300xMine: "MI300X, tahminim", mi300xAmd: "MI300X, AMD'nin tarifi (kullanıcı başına 9 token/s)", shareB300: "B300'ün payı",
     kimi: "Kimi K3.1 Pro", qwen: "Qwen4-35B-A3B", deepseek: "DeepSeek V4.1 Flash",
     change: "Değerlerinize göre değişiklik", sensN: "Sunucu", sensUtil: "Kullanım oranı", sensPer: "Dolar/müh./ay",
     sens: {
@@ -412,7 +439,7 @@ export const blocks = {
     return t.table([l.model, `B300, ${l.perGpu}`], [
       { cells: [l.kimi, t.round(r.tp.Kimi_B300 * r.x.kimi_factor, 2)] },
       { cells: [r.x.qwen ? l.qwen : l.deepseek, t.round(r.mid.tp, 2)] },
-      { cells: [l.perServer, t.round(r.cap, 2)], total: true },
+      { cells: [l.perBlend, t.round(r.cap / 8, 2)], total: true },
     ]);
   },
 
@@ -422,7 +449,20 @@ export const blocks = {
     return t.table([l.model, `MI300X, ${l.perGpu}`], [
       { cells: [l.kimi, t.round(r.tp.Kimi_MI300X, 2)] },
       { cells: [l.qwen, t.round(r.tp.Qwen4_MI300X, 2)] },
-      { cells: [l.perExabox, t.round(r.exabox.cap, 2)], total: true },
+      { cells: [l.perBlend, t.round(r.exabox.cap / 256, 2)], total: true },
+    ]);
+  },
+
+  // Kimi per GPU on the MI300X against the B300, for Appendix 2.
+  kimi_ladder(r, t) {
+    const l = t.l, e = r.exabox;
+    const row = (label, v, share, total) => ({ cells: [label, t.round(v, 2), t.pct(share)], total });
+    return t.table(["", l.perGpu, l.shareB300], [
+      row(l.b300Measured, e.kimiB300, 1),
+      row(l.mi300xCeiling, e.kimiCeiling, e.ceilingShare),
+      ...(!e.kimiBreakEven ? [] : [row(l.breakEven, e.kimiBreakEven, e.breakEvenShare, true)]),
+      row(l.mi300xMine, r.tp.Kimi_MI300X, e.mineShare),
+      row(l.mi300xAmd, e.kimiAmd, e.amdShare),
     ]);
   },
 
