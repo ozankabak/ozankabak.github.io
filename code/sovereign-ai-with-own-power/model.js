@@ -187,12 +187,13 @@ function deployment(x, tp, engineers, plantFor) {
   const lev = levelize(i, x.power_trend, FIXED.pv_life);
   const hardwareYear = (capex.compute * (1 - x.residual * (1 + i) ** -wo) + capex.integration + capex.container) * crf(wo);
   const staff = x.ops_staff * x.ops_cost;
+  const support = n * x.support;
 
   const grid = {
     capex: { ...capex },
-    opex: { staff, power: kwhYear * x.tariff },
+    opex: { staff, support, power: kwhYear * x.tariff },
   };
-  grid.annual = { hardware: hardwareYear, staff, power: grid.opex.power * lev };
+  grid.annual = { hardware: hardwareYear, support, staff, power: grid.opex.power * lev };
 
   // Own plant: panels, batteries and a generator sized to carry the load without the grid; the
   // grid stays connected, buys the surplus and supplies the unmet hours while it works.
@@ -217,12 +218,12 @@ function deployment(x, tp, engineers, plantFor) {
   };
   const maint = kwp * FIXED.pv_om + genKw * FIXED.gen_fixed_om;
   const gridBought = pl.unmet * kwhYear * x.tariff;
-  own.opex = { staff, power: maint + gridBought - plant.sales };
+  own.opex = { staff, support, power: maint + gridBought - plant.sales };
   own.opexParts = { maint, gridBought, sales: plant.sales };
   own.plantWriteoff = own.capex.pv * crf(FIXED.pv_life) + own.capex.battery * crf(FIXED.bat_life)
     + own.capex.generator * crf(FIXED.gen_life);
   own.annual = {
-    hardware: hardwareYear, staff,
+    hardware: hardwareYear, support, staff,
     power: maint + (gridBought - plant.sales) * lev + own.plantWriteoff,
   };
 
@@ -333,8 +334,8 @@ export const SENSITIVITY = [
   ["no_residual", { residual: 0 }],
   ["no_interest", { interest: 0 }],
   ["ops_2", { ops_staff: 2 }],
-  ["prices_low", { server_price: 400000, integration: 50000, container_per_kw: 3300 }],
-  ["prices_high", { server_price: 565000, integration: 100000, container_per_kw: 6500 }],
+  ["prices_low", { server_price: 500000, integration: 50000, container_per_kw: 3300 }],
+  ["prices_high", { server_price: 650000, integration: 100000, container_per_kw: 6500 }],
 ];
 
 // Kimi served across several servers pooled, with prompt processing and generation on separate
