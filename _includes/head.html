@@ -44,8 +44,8 @@
 {%- elsif bare_url == "/about/" %}{% include person.html profile=true %}
 {%- endif %}
 {%- if jekyll.environment == "production" %}
-{%- comment %} GoatCounter analytics (dashboard: https://ozankabak.goatcounter.com). Production builds only, so local previews aren't counted. {% endcomment %}
-<script data-goatcounter="https://ozankabak.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+{%- comment %} GoatCounter analytics (dashboard: https://ozankabak.goatcounter.com), relayed through relay.ozan.page (cloudflare/goatcounter-relay.js) so ad blockers don't drop visits. Production builds only, so local previews aren't counted. {% endcomment %}
+<script data-goatcounter="https://relay.ozan.page/r" async src="https://relay.ozan.page/r.js" crossorigin="anonymous" integrity="sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ"></script>
 <script>
   // Count resume PDF opens (left or middle click) as a GoatCounter event.
   (function () {
