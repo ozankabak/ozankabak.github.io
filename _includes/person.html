@@ -18,6 +18,7 @@
 {%- endcapture -%}
 {%- capture person -%}
 {"@type":"Person","@id":{{ a.url | append: "#person" | jsonify }},"name":{{ a.name | jsonify }},"url":{{ a.url | jsonify }}
+{%- if a.image %},"image":{{ a.image | absolute_url | jsonify }}{% endif -%}
 {%- if about.description %},"description":{{ about.description | strip | jsonify }}{% endif -%}
 ,"alumniOf":[{% for s in a.alumni_of %}{"@type":"CollegeOrUniversity","name":{{ s.name | jsonify }},"url":{{ s.url | jsonify }}}{% unless forloop.last %},{% endunless %}{% endfor %}]
 {%- if a.knows_about.size > 0 %},"knowsAbout":{{ a.knows_about | jsonify }}{% endif -%}

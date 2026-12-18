@@ -4,7 +4,10 @@
 {%- assign t = site.data.i18n[page.lang] | default: site.data.i18n.en -%}
 {%- assign listed = site.lists[page.lang] | default: site.posts -%}
 <section class="intro">
-  <h1>{{ t.greeting | replace: "%NAME%", site.author.name }}</h1>
+  <div class="intro-head">
+    {% include portrait.html class="portrait-home" sizes="(max-width: 34rem) 72px, 96px" %}
+    <h1>{{ t.greeting | replace: "%NAME%", site.author.name }}</h1>
+  </div>
   <p class="lead">{{ t.bio }}</p>
   {% include ai-note.html %}
   {% include social.html %}

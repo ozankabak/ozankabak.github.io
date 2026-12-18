@@ -89,6 +89,15 @@ main { flex: 1; padding: 3rem 0 4rem; }
 /* ---------- Home ---------- */
 .intro { margin-bottom: 3.5rem; }
 .intro h1 { font-size: clamp(2rem, 5vw, 2.6rem); line-height: 1.15; letter-spacing: -0.03em; margin: 0 0 1rem; font-weight: 700; }
+/* My photo (_includes/portrait.html): beside the greeting on the home page, and
+   floated right of the opening paragraph on About, with text wrapping its circle.
+   The photo has no background of its own; the circle takes each theme's border
+   color (the 900 px JPEG in the structured data uses the light one). */
+.portrait { display: block; flex: none; border-radius: 50%; object-fit: cover; background: var(--border); }
+.intro-head { display: flex; align-items: center; gap: 1.25rem; margin: 0 0 1rem; }
+.intro-head h1 { margin: 0; }
+.portrait-home { width: 96px; height: 96px; }
+.prose img.portrait-about { float: right; width: 160px; height: 160px; margin: .25rem 0 .75rem 1.5rem; border-radius: 50%; shape-outside: circle(50%); }
 .lead { font-size: 1.15rem; color: var(--muted); margin: 0 0 1.25rem; max-width: 36rem; }
 .ai-note { font-size: .875rem; color: var(--muted); margin: -.5rem 0 1.25rem; max-width: 36rem; opacity: .85; }
 .ai-note a, .ai-footer a { color: inherit; text-decoration: underline; text-underline-offset: .15em; }
@@ -249,6 +258,9 @@ div.highlighter-rouge pre { margin: 0; }
   .site-nav { gap: .9rem; }
   .post-row { flex-direction: column; gap: .1rem; }
   .file-note { white-space: normal; } /* a long note would overflow the screen */
+  .portrait-home { width: 72px; height: 72px; }
+  .intro-head { gap: 1rem; }
+  .prose img.portrait-about { width: 112px; height: 112px; margin-left: 1rem; }
 }
 
 /* Math (MathJax): wide displayed equations scroll instead of overflowing the page. */

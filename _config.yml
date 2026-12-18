@@ -20,6 +20,9 @@ author:
   # am, as structured data on the home and About pages, which every post
   # names as its author. The one-line description is each language's About
   # page's `description`.
+  # My photo, as a square of at least 696 px; the home and About pages show
+  # smaller copies of it (_includes/portrait.html).
+  image: /assets/images/portrait/portrait-900.jpg
   alumni_of:
     - { name: Stanford University, url: "https://www.stanford.edu/" }
     - { name: Middle East Technical University, url: "https://www.metu.edu.tr/" }

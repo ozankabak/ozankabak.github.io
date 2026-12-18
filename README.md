@@ -35,6 +35,7 @@ Personal homepage and blog, built with [Jekyll](https://jekyllrb.com/) and publi
 | `assets/js/clamp.js` | Clamps long paragraphs or bullets to three lines with click to expand, and folds marked sections from their headings (see ["5. Long passages"](#5-long-passages)). |
 | `Gemfile` | Jekyll 4 and its plugins, used both locally and by the deploy workflow. |
 | `_includes/person.html`, `_plugins/seo.rb` | Who I am as structured data for search engines, and every post's author link to it (see ["Search engines"](#search-engines)). |
+| `_includes/portrait.html`, `assets/images/portrait/` | My photo on the home and About pages (WebP with a transparent background, in three sizes) and in the structured data (900 px JPEG). |
 | `assets/icons/`, `favicon.ico` | The site's icon in the sizes browsers and search engines ask for. |
 | `script/indexnow`, `<key>.txt` | Tells IndexNow engines which pages changed after each deploy; the text file proves the site is mine (see ["Search engines"](#search-engines)). |
 | `cloudflare/` | The Cloudflare Worker that relays visit counts to GoatCounter, and its Wrangler settings (see ["Analytics"](#analytics)). |
@@ -78,7 +79,7 @@ In the repository's **Settings → Pages**, under "Build and deployment", set **
 
 jekyll-seo-tag writes each page's title, description, canonical URL, preview card and structured data, and jekyll-sitemap lists every public page and post, including Turkish ones, in `/sitemap.xml`. On top of that:
 
-- **Who I am.** `_includes/person.html` adds a schema.org Person to the home and About pages (as a ProfilePage on About), in each language. Its one-line description is the About page's `description`; its schools, topics and extra profiles are under `author` in `_config.yml`, and its other profile links come from `social`. Every post, and the site on every page, names this Person as its author by its `@id` (`_plugins/seo.rb`), and each post shows my name, linked to About, at the top.
+- **Who I am.** `_includes/person.html` adds a schema.org Person to the home and About pages (as a ProfilePage on About), in each language. Its one-line description is the About page's `description`; its photo, schools, topics and extra profiles are under `author` in `_config.yml`, and its other profile links come from `social`. Every post, and the site on every page, names this Person as its author by its `@id` (`_plugins/seo.rb`), and each post shows my name, linked to About, at the top.
 - **Preview card.** Pages and posts without an `image` use the site card, `_includes/figures/site/cover.svg` (and `cover.tr.svg`), set as the default `image` in `_config.yml`.
 - **Icons.** `assets/icons/` holds the favicon as SVG and PNGs, and `favicon.ico` sits at the root. Search engines show the icon only from a crawlable square file of at least 48x48 px.
 - **Home page title and description.** The title is "title | tagline": `tagline` in `_config.yml` and in each language's block in `_data/i18n.yml`. Keep it short; search results cut long titles. The description, in `index.html` and `tr/index.html`, says who I am and what I write about; other pages without one use the site description.

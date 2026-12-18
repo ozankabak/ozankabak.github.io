@@ -9,7 +9,7 @@ permalink: /about/
 collapse_sublists: true
 ---
 
-Hello 👋 I'm [{{ site.author.name }}]({{ site.resume.url | relative_url }} "Resume (PDF)")<span class="file-note">(resume, updated {{ site.resume.updated | date: "%b %-d, %Y" }})</span>. Most recently, I was co-founder and CEO of [Synnada](https://www.synnada.ai/), where we built data and AI infrastructure: [ML model compilers](https://patents.google.com/patent/US12705037B1/en), SQL query engines and execution harnesses for agents. I'm a PMC member of [Apache DataFusion](https://datafusion.apache.org/), and a co-author of its [SIGMOD 2024 paper](https://dl.acm.org/doi/10.1145/3626246.3653368). I hold a [Ph.D.](https://searchworks.stanford.edu/view/11061412) from Stanford, and I like working where research meets systems that people actually run. I'm taking a few months off before what's next.
+{% include portrait.html class="portrait-about" sizes="(max-width: 34rem) 112px, 160px" %}Hello 👋 I'm [{{ site.author.name }}]({{ site.resume.url | relative_url }} "Resume (PDF)")<span class="file-note">(resume, updated {{ site.resume.updated | date: "%b %-d, %Y" }})</span>. Most recently, I was co-founder and CEO of [Synnada](https://www.synnada.ai/), where we built data and AI infrastructure: [ML model compilers](https://patents.google.com/patent/US12705037B1/en), SQL query engines and execution harnesses for agents. I'm a PMC member of [Apache DataFusion](https://datafusion.apache.org/), and a co-author of its [SIGMOD 2024 paper](https://dl.acm.org/doi/10.1145/3626246.3653368). I hold a [Ph.D.](https://searchworks.stanford.edu/view/11061412) from Stanford, and I like working where research meets systems that people actually run. I'm taking a few months off before what's next.
 
 ## Work
 
