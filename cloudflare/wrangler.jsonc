@@ -1,0 +1,15 @@
+// Wrangler config for the GoatCounter relay Worker, deployed by
+// .github/workflows/worker.yml when anything in this folder changes.
+// This file is the source of truth: a deploy overwrites edits made in the
+// Cloudflare web UI.
+{
+  "name": "goatcounter-relay",
+  "main": "goatcounter-relay.js",
+  "compatibility_date": "2026-12-18",
+  "routes": [
+    { "pattern": "relay.ozan.page", "custom_domain": true }
+  ],
+  // Reachable only at relay.ozan.page: no workers.dev address, no preview URLs.
+  "workers_dev": false,
+  "preview_urls": false
+}
