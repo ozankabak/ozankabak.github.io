@@ -119,3 +119,4 @@ exclude:
   - .bundle
   - resume   # LaTeX source; only publish the built PDF
   - script   # repository tools, such as script/check-updates
+  - cloudflare   # Cloudflare Worker source; deployed manually, not with the site

@@ -37,6 +37,7 @@ Personal homepage and blog, built with [Jekyll](https://jekyllrb.com/) and publi
 | `_includes/person.html`, `_plugins/seo.rb` | Who I am as structured data for search engines, and every post's author link to it (see ["Search engines"](#search-engines)). |
 | `assets/icons/`, `favicon.ico` | The site's icon in the sizes browsers and search engines ask for. |
 | `script/indexnow`, `<key>.txt` | Tells IndexNow engines which pages changed after each deploy; the text file proves the site is mine (see ["Search engines"](#search-engines)). |
+| `cloudflare/goatcounter-relay.js` | The Cloudflare Worker that relays visit counts to GoatCounter (see ["Analytics"](#analytics)). |
 | `.github/workflows/pages.yml` | Builds the site and deploys it to GitHub Pages on every push to `master`. |
 
 To add another page, drop a Markdown file in the root (for example `projects.md`) with `title` and `permalink` front matter, and add it to each language's `nav` in `_data/i18n.yml`. Its Turkish version goes at the same path in `tr/` (`tr/projects.md`, permalink `/tr/projects/`).
@@ -81,6 +82,10 @@ jekyll-seo-tag writes each page's title, description, canonical URL, preview car
 - **Icons.** `assets/icons/` holds the favicon as SVG and PNGs, and `favicon.ico` sits at the root. Search engines show the icon only from a crawlable square file of at least 48x48 px.
 - **Home page title.** It is "title | tagline": `tagline` in `_config.yml` and in each language's block in `_data/i18n.yml`. Keep it short; search results cut long titles.
 - **IndexNow.** After each deploy, the workflow sends the URLs that changed since the last push to IndexNow (Bing, which ChatGPT search and Copilot use, Yandex and others), built by `script/indexnow`. The key is `indexnow_key` in `_config.yml`, and the site serves it from the file `<key>.txt` in the repository root. If you change the key, rename that file too.
+
+## Analytics
+
+GoatCounter counts visits (dashboard: <https://ozankabak.goatcounter.com>), in production builds only. Ad blockers block goatcounter.com and gc.zgo.at, so the page loads GoatCounter's script from `https://relay.ozan.page/r.js` and sends counts to `https://relay.ozan.page/r` (`_includes/head.html`). The script is GoatCounter's frozen `count.v5.js`, and the page pins it with its published SRI hash, so the browser won't run a changed file. To move to a newer version, change both the Worker's URL and the hash. A Cloudflare Worker on that subdomain, `cloudflare/goatcounter-relay.js`, forwards both to GoatCounter, with the visitor's IP in `Fly-Client-Ip` so locations and unique visitors stay right. The Worker is deployed manually in the Cloudflare dashboard (Workers & Pages → goatcounter-relay → Edit code); after changing the file here, paste it there and deploy. Only `relay.ozan.page` goes through Cloudflare's proxy; the site's own DNS records stay "DNS only", pointing at GitHub Pages. The Worker's `workers.dev` address is off, and a rate limiting rule (Security rules in the zone) blocks an IP for 10 seconds after 50 requests in 10 seconds. The Workers Free plan allows 100,000 requests a day and never bills; past that, counts fail until midnight UTC while the site stays up.
 
 ## Writing posts
 
