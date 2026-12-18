@@ -42,9 +42,11 @@ Bazı konuşmalarım, söyleşilerim ve yazılarım (İngilizce):
 
 Türkçe olanlar:
 
+- [Yapay zeka insanlığı böldü](https://www.nefes.com.tr/yapay-zeka-insanligi-boldu-150488), *Nefes* gazetesinin, yapay zekânın insanlığın sonunu getirebileceği kaygıları üzerine benim de aralarında olduğum uzmanlara danıştığı haber (2026).
 - [From San Francisco Bay Area to Ankara: Story of Synnada.ai](https://luma.com/cox5p483), AI Meetup Ankara #3'te yaptığım konuşma (2024).
 - [Ozan ve Samican ile Synnada'nın Var Olma Yolculuğu](https://www.spreaker.com/episode/ozan-ve-samican-ile-synnada-nin-var-olma-yolculugu--48535544), Synnada'daki kurucu ortağım Samican Tandoğdu ile konuk olduğumuz *Üretim Bandı* podcast'i (2022).
 - [Synnada ekibiyle gerçek zamanlı veri sistemleri ve yapay zekâ](https://www.spreaker.com/episode/2-13-synnada-ekibiyle-gercek-zamanli-veri-sistemleri-ve-yapay-zekayi-konustuk--48386423), Samican ile konuk olduğumuz *Girişimci Muhabbeti* podcast'i (2022).
+- [Silikon Vadisi'ndeki Türkler anlattı](https://www.indyturk.com/node/37941), *Independent Türkçe*'nin Silikon Vadisi'ndeki Türklerle oraya nasıl gittiklerini ve bu yolculuğun onlar için ne ifade ettiğini incelediği söyleşi dizisi (2019).
 
 [^aggjoin]: Toplayıcı join, [groupjoin](https://www.vldb.org/pvldb/vol4/p843-moerkotte.pdf)'e benzer şekilde, bir toplama işlemini altındaki join'in içine katıyor. Join, satırları birikimli toplama durumlarına ekleyip atıyor. Böylece join sonucunu hiçbir zaman bellekte oluşturmuyor. Bu yöntem, join üzerinde toplama yapan zor sorguları ucuzlatıyor ve Aras akan bir join'in yalnızca bir tarafını budayabildiğinde bile bu sorguları sınırlı bellekte tutuyor.
 

@@ -44,9 +44,11 @@ Some talks, interviews and writing:
 
 In Turkish:
 
+- [Yapay zeka insanlığı böldü](https://www.nefes.com.tr/yapay-zeka-insanligi-boldu-150488), a *Nefes* newspaper story on fears that AI could end humanity, with me among the experts it asked (2026).
 - [From San Francisco Bay Area to Ankara: Story of Synnada.ai](https://luma.com/cox5p483), a talk at AI Meetup Ankara #3 (2024).
 - [Ozan ve Samican ile Synnada'nın Var Olma Yolculuğu](https://www.spreaker.com/episode/ozan-ve-samican-ile-synnada-nin-var-olma-yolculugu--48535544), with my Synnada co-founder Samican Tandoğdu on the *Üretim Bandı* podcast (2022).
 - [Synnada ekibiyle gerçek zamanlı veri sistemleri ve yapay zekâ](https://www.spreaker.com/episode/2-13-synnada-ekibiyle-gercek-zamanli-veri-sistemleri-ve-yapay-zekayi-konustuk--48386423), with Samican on the *Girişimci Muhabbeti* podcast (2022).
+- [Silikon Vadisi'ndeki Türkler anlattı](https://www.indyturk.com/node/37941), an *Independent Türkçe* interview series with Turks in Silicon Valley about how they got there and what the move meant to them (2019).
 
 [^aggjoin]: Similar to [groupjoins](https://www.vldb.org/pvldb/vol4/p843-moerkotte.pdf), an aggregative join fuses an aggregation into the join below it: the join folds rows into running aggregate states and drops them, so it never materializes the join result. This makes hard aggregate-over-join queries cheap, and keeps them in bounded memory even when Aras can prune only one side of a streaming join.
 
