@@ -3,4 +3,5 @@
 <path d="M190 175 C198 265 225 292 315 300 C225 308 198 335 190 425 C182 335 155 308 65 300 C155 292 182 265 190 175 Z" style="fill:var(--accent)"/>
 <text x="380" y="290" font-family="Inter" font-size="76" font-weight="700" letter-spacing="-1.5" style="fill:var(--text)">Mehmet Ozan Kabak</text>
 <text x="382" y="358" font-family="Inter" font-size="36" font-weight="500" style="fill:var(--muted)">Engineer and researcher</text>
+<text x="382" y="418" font-family="Inter" font-size="30" font-weight="500" style="fill:var(--accent)">ozan.page</text>
 </svg>

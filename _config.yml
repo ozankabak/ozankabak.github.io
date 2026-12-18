@@ -4,7 +4,7 @@ description: >-
 # The home page's title is "<title> | <tagline>"; keep it short for search
 # results. Each language's is in _data/i18n.yml.
 tagline: Engineer and researcher
-url: https://ozankabak.github.io
+url: https://ozan.page
 baseurl: ""
 # GitHub repository; links in a post's list of updates point to its commits.
 repository: ozankabak/ozankabak.github.io

@@ -1,6 +1,6 @@
 # ozankabak.github.io
 
-Personal homepage and blog, built with [Jekyll](https://jekyllrb.com/) and published by GitHub Pages at <https://ozankabak.github.io>. It uses no theme gem. Every push to `master` runs a GitHub Actions workflow that builds the site with Jekyll 4 and deploys it.
+Personal homepage and blog, built with [Jekyll](https://jekyllrb.com/) and published by GitHub Pages at <https://ozan.page>. It uses no theme gem. Every push to `master` runs a GitHub Actions workflow that builds the site with Jekyll 4 and deploys it.
 
 ## What's where
 
