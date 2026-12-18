@@ -1097,5 +1097,5 @@
 <text x="980" y="40.0" text-anchor="middle" font-family="Inter" font-size="15" font-weight="600" letter-spacing="2.5" style="fill:var(--accent)">LABS</text>
 <line x1="70" y1="492" x2="1130" y2="492" stroke-width="2" style="stroke:var(--border)"/>
 <text x="70" y="552" font-family="Inter" font-size="40" font-weight="700" letter-spacing="-0.8" style="fill:var(--text)">The next knowledge elite</text>
-<text x="70" y="594" font-family="Inter" font-size="22" font-weight="500" style="fill:var(--muted)">Mehmet Ozan Kabak · ozankabak.github.io</text>
+<text x="70" y="594" font-family="Inter" font-size="22" font-weight="500" style="fill:var(--muted)">Mehmet Ozan Kabak · ozan.page</text>
 </svg>

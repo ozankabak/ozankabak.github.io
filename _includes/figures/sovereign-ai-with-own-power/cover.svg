@@ -218,4 +218,5 @@
 <path d="M603.3,436.9A4.3,2.2 0 0 0 607.6,434.7L607.6,411.9L603.3,414.1Z" style="fill:var(--sai-fr)"/>
 <ellipse cx="603.3" cy="411.9" rx="4.3" ry="2.2" stroke-width="0.8" style="fill:var(--sai-dk);stroke:var(--sai-ln)"/>
 </g>
+<text x="70" y="594" font-family="Inter" font-size="22" font-weight="500" style="fill:var(--muted)">Mehmet Ozan Kabak · ozan.page</text>
 </svg>
