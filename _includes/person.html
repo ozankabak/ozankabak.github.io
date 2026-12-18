@@ -3,7 +3,7 @@
   About page's `description` in the page's language), for search engines
   and AI answer engines. head.html adds it to the home and About pages, in
   each language; on About it marks the page as my profile page. jekyll-seo-tag
-  names me as every post's author with the same URL (site.author.url, set by
+  names me as every post's author with this Person's URL and @id (set by
   _plugins/seo.rb), which ties the posts to this Person.
 {%- endcomment -%}
 {%- assign t = site.data.i18n[page.lang] | default: site.data.i18n.en -%}

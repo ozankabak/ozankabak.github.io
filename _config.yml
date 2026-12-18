@@ -41,9 +41,12 @@ author:
     - Algorithmic trading
     - Interval arithmetic
     - Analog circuits
-  # Profiles of mine elsewhere, besides the `social` links below (e.g. Google
-  # Scholar, ORCID). Each should link back to this site.
-  profiles: []
+  # Profiles of mine elsewhere, besides the `social` links below: pages that
+  # identify me, such as research profiles.
+  profiles:
+    - https://orcid.org/0009-0000-5425-2834
+    - https://dblp.org/pid/376/0334.html
+    - https://dl.acm.org/profile/99661219475
 
 # Links shown on the home page and in the footer:
 social:

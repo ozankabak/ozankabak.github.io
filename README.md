@@ -78,10 +78,10 @@ In the repository's **Settings → Pages**, under "Build and deployment", set **
 
 jekyll-seo-tag writes each page's title, description, canonical URL, preview card and structured data, and jekyll-sitemap lists every public page and post, including Turkish ones, in `/sitemap.xml`. On top of that:
 
-- **Who I am.** `_includes/person.html` adds a schema.org Person to the home and About pages (as a ProfilePage on About), in each language. Its one-line description is the About page's `description`; its schools, topics and extra profiles are under `author` in `_config.yml`, and its other profile links come from `social`. Every post names the same Person as its author (`_plugins/seo.rb`) and shows my name, linked to About, at the top.
+- **Who I am.** `_includes/person.html` adds a schema.org Person to the home and About pages (as a ProfilePage on About), in each language. Its one-line description is the About page's `description`; its schools, topics and extra profiles are under `author` in `_config.yml`, and its other profile links come from `social`. Every post, and the site on every page, names this Person as its author by its `@id` (`_plugins/seo.rb`), and each post shows my name, linked to About, at the top.
 - **Preview card.** Pages and posts without an `image` use the site card, `_includes/figures/site/cover.svg` (and `cover.tr.svg`), set as the default `image` in `_config.yml`.
 - **Icons.** `assets/icons/` holds the favicon as SVG and PNGs, and `favicon.ico` sits at the root. Search engines show the icon only from a crawlable square file of at least 48x48 px.
-- **Home page title.** It is "title | tagline": `tagline` in `_config.yml` and in each language's block in `_data/i18n.yml`. Keep it short; search results cut long titles.
+- **Home page title and description.** The title is "title | tagline": `tagline` in `_config.yml` and in each language's block in `_data/i18n.yml`. Keep it short; search results cut long titles. The description, in `index.html` and `tr/index.html`, says who I am and what I write about; other pages without one use the site description.
 - **IndexNow.** After each deploy, the workflow sends the URLs that changed since the last push to IndexNow (Bing, which ChatGPT search and Copilot use, Yandex and others), built by `script/indexnow`. The key is `indexnow_key` in `_config.yml`, and the site serves it from the file `<key>.txt` in the repository root. If you change the key, rename that file too.
 
 ## Analytics

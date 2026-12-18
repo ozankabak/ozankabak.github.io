@@ -1,7 +1,7 @@
 ---
 title: Hakkımda
 description: >-
-  Veri ve yapay zekâ altyapısı üzerine çalışan mühendis ve araştırmacı. Apache DataFusion PMC
+  Yapay zekâ ve veri sistemleri üzerine çalışan mühendis ve araştırmacı. Apache DataFusion PMC
   üyesi, Synnada'nın kurucu ortağı ve eski CEO'su, Stanford doktoralı.
 permalink: /tr/about/
 collapse_sublists: true
