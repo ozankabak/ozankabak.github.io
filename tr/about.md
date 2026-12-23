@@ -42,6 +42,7 @@ Bazı konuşmalarım, söyleşilerim ve yazılarım (İngilizce):
 
 Türkçe olanlar:
 
+- [Kurumlar için egemen yapay zekâ](https://www.youtube.com/watch?v=B_3TkiqZBwE&t=1860s), gazeteci Nevşin Mengü'nün *Bugün Ne Oldu?* adlı günlük haber programında, bir kurumun yapay zekâyı kendi küçük veri merkezinde nasıl çalıştırabileceğini ve bunun neye mal olacağını anlattığım bölüm (2026).
 - [Yapay zeka insanlığı böldü](https://www.nefes.com.tr/yapay-zeka-insanligi-boldu-150488), *Nefes* gazetesinin, yapay zekânın insanlığın sonunu getirebileceği kaygıları üzerine benim de aralarında olduğum uzmanlara danıştığı haber (2026).
 - [From San Francisco Bay Area to Ankara: Story of Synnada.ai](https://luma.com/cox5p483), AI Meetup Ankara #3'te yaptığım konuşma (2024).
 - [Ozan ve Samican ile Synnada'nın Var Olma Yolculuğu](https://www.spreaker.com/episode/ozan-ve-samican-ile-synnada-nin-var-olma-yolculugu--48535544), Synnada'daki kurucu ortağım Samican Tandoğdu ile konuk olduğumuz *Üretim Bandı* podcast'i (2022).
